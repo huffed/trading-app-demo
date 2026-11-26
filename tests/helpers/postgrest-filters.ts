@@ -1,7 +1,7 @@
 /**
  * PostgREST's filters as E0's database stub (./fake-supabase.ts) applies them to a row: `eq`, `neq`, `gt`, `gte`,
- * `lt`, `lte`, `in` and `is`, each negated by `.not()`, on a column or on `<embedded table>.<column>`. As in SQL, a
- * comparison never matches NULL, and a missing column reads as NULL.
+ * `lt`, `lte`, `in`, `is` and a negated `is`, on a column or on `<embedded table>.<column>`. As in SQL, a comparison never
+ * matches NULL, and a missing column reads as NULL.
  */
 import type { Row } from "./db-checks";
 
@@ -10,8 +10,8 @@ export interface Filter {
   column: string;
   op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "is";
   value: unknown;
-  /** `.not()`: true where the operator does not hold, NULL excepted as in SQL (`not is null` aside). */
-  negate?: boolean;
+  /** `.not(…, "is", …)`; the stub records `.not()` with any other operator instead. */
+  negate: boolean;
 }
 
 export function compare(a: unknown, b: unknown): number {
@@ -42,13 +42,5 @@ function valueAt(row: Row, column: string): unknown {
 }
 
 export function matches(row: Row, f: Filter): boolean {
-  const v = valueAt(row, f.column);
-  const hit = PREDICATES[f.op](v, f.value);
-  if (!f.negate) return hit;
-  return f.op === "is" ? !hit : v != null && !hit;
-}
-
-/** Whether `op` is a filter operator the stub applies. */
-export function isOperator(op: string): op is Filter["op"] {
-  return op in PREDICATES;
+  return PREDICATES[f.op](valueAt(row, f.column), f.value) !== f.negate;
 }

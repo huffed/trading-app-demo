@@ -8,15 +8,16 @@
  * stores, records and hands out are separate copies, a read with NULL in each column a row lacks; and as in
  * supabase-js v2 a write returns rows only when `.select()` is chained.
  *
- * A select can embed a related table as `<table>!inner(...)`, joined through `<table, singular>_id` (algorithms
- * through algorithm_id), and filter on `<table>.<column>`; the embedded row comes whole, as the base row does.
+ * A read can embed `<table>!inner(<columns>)`, joined through the migrations' foreign key to it, and filter on
+ * `<table>.<column>` (./postgrest-embeds.ts); the embedded row comes whole, as the base row does.
  *
  * A call the stub does not support is recorded when it is made: an unknown method or client property (which also
- * throws), rpc, upsert, a second order(), a count without head, single() over several rows, any other embed, a
- * `.not()` with an operator the stub lacks, a filter given null or undefined. After each test of a file that imports
- * this module, the record of every stub the file opened must be empty, so a call that an engine `catch` swallows still
- * fails the test. A test marked `fails` would take that failure for the one it expects, so its calls are checked after
- * the file's last test instead, and fail the file. The stub's known gaps are docs/DEBT.md D-47.
+ * throws), rpc, upsert, a second order(), a count without head, single() over several rows, any other embed, a filter
+ * on a table the read does not embed, `.not()` other than is null, true or false, a filter given null or undefined.
+ * After each test of a file that imports this module, the record of every stub the file opened must be empty, so a call
+ * that an engine `catch` swallows still fails the test. A test marked `fails` would take that failure for the one it
+ * expects, so its calls are checked after the file's last test instead, and fail the file. The stub's known gaps are
+ * docs/DEBT.md D-47.
  */
 import { afterAll, afterEach, expect } from "vitest";
 import {
@@ -27,8 +28,10 @@ import {
   touchesUpdatedAt,
   unknownColumn,
 } from "./db-checks";
-import { compare, isOperator, matches } from "./postgrest-filters";
+import { embedded, migrationKeys, readEmbeds, withEmbeds } from "./postgrest-embeds";
+import { compare, matches } from "./postgrest-filters";
 import type { DbError, Row } from "./db-checks";
+import type { ForeignKey } from "./migration-foreign-keys";
 import type { Filter } from "./postgrest-filters";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -84,6 +87,7 @@ export class FakeDatabase {
   constructor(seed: Record<string, Row[]> = {}) {
     // Read the migrations now: a parse failure then throws here, not inside an engine call that may catch it.
     rulesOf("paper_positions");
+    migrationKeys();
     opened.push(this);
     const now = new Date().toISOString();
     for (const [table, rows] of Object.entries(seed)) {
@@ -145,8 +149,8 @@ class Query implements PromiseLike<Result> {
   private orderBy: { column: string; ascending: boolean } | null = null;
   private headCount = false;
   private returning = false;
-  /** The tables a select embeds with `<table>!inner(...)`, each through `<table, singular>_id`. */
-  private embeds: string[] = [];
+  /** The foreign keys the read's embeds are joined through. */
+  private joins: ForeignKey[] = [];
 
   constructor(
     private readonly db: FakeDatabase,
@@ -154,10 +158,9 @@ class Query implements PromiseLike<Result> {
   ) {}
 
   select(columns = "*", opts?: { count?: string; head?: boolean }): this {
-    this.embeds = [...columns.matchAll(/(\w+)!inner\(/g)].map(([, name]) => name);
-    if (columns.split("(").length - 1 > this.embeds.length) {
-      this.unsupported(`select("${columns}"), an embed other than <table>!inner(...)`);
-    }
+    const { joins, refused } = readEmbeds(this.table, columns, this.op !== "select");
+    this.joins = joins;
+    for (const what of refused) this.unsupported(what);
     if (this.op !== "select") this.returning = true;
     if (opts?.head) this.headCount = true;
     else if (opts?.count) this.unsupported("select() with a count but no head");
@@ -202,16 +205,10 @@ class Query implements PromiseLike<Result> {
     return this.where(column, "is", value);
   }
   not(column: string, op: string, value: unknown): this {
-    if (!isOperator(op)) {
-      this.unsupported(`not("${column}", "${op}")`);
-      return this;
+    if (op === "is" && (value === null || typeof value === "boolean")) {
+      return this.where(column, op, value, true);
     }
-    if (value == null && op !== "is") {
-      this.unsupported(
-        `not("${column}", "${op}", ${String(value)}), which postgrest-js sends as text`
-      );
-    }
-    this.filters.push({ column, op, value, negate: true });
+    this.unsupported(`not("${column}", "${op}", ${String(value)}), not is null, true or false`);
     return this;
   }
   order(column: string, opts?: { ascending?: boolean }): this {
@@ -251,42 +248,33 @@ class Query implements PromiseLike<Result> {
     this.db.unsupported.push(`from("${this.table}") ${what}`);
   }
 
-  private where(column: string, op: Filter["op"], value: unknown): this {
+  private where(column: string, op: Filter["op"], value: unknown, negate = false): this {
     // postgrest-js sends `eq.null` or `eq.undefined`: text, which the database casts to the column's type or refuses.
     if (value == null && op !== "is") {
       this.unsupported(`${op}("${column}", ${String(value)}), which postgrest-js sends as text`);
     }
-    this.filters.push({ column, op, value });
+    const [table, ...path] = column.split(".");
+    if (path.length > 1 || (path.length === 1 && !this.joins.some((j) => j.parent === table))) {
+      this.unsupported(`${op}("${column}"), a filter on a table the read does not embed`);
+    }
+    this.filters.push({ column, op, value, negate });
     return this;
   }
 
-  /** The row embedded under `name`: the one whose id is this row's `<name, singular>_id`. */
-  private related(row: Row, name: string): Row | undefined {
-    const key = row[`${name.replace(/s$/, "")}_id`];
-    return this.db.rows(name).find((r) => r.id === key);
-  }
-
-  /** The row with its embeds, or null when an `!inner` embed has no row. */
-  private joined(row: Row): Row | null {
-    const view: Row = { ...row };
-    for (const name of this.embeds) {
-      const other = this.related(row, name);
-      if (!other) return null;
-      view[name] = other;
-    }
-    return view;
-  }
+  private readonly rowsOf = (table: string): Row[] => this.db.rows(table);
 
   /** A read's copy of a row, with a copy of each embedded row. */
   private readView(row: Row): Row {
     const view = asRead(this.table, row);
-    for (const name of this.embeds) view[name] = asRead(name, this.related(row, name) ?? {});
+    for (const j of this.joins) {
+      view[j.parent] = asRead(j.parent, embedded(row, j, this.rowsOf) ?? {});
+    }
     return view;
   }
 
   private selected(): Row[] {
     let rows = this.db.rows(this.table).filter((r) => {
-      const view = this.joined(r);
+      const view = withEmbeds(r, this.joins, this.rowsOf);
       return view !== null && this.filters.every((f) => matches(view, f));
     });
     if (this.orderBy) {
