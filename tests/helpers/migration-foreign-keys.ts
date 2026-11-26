@@ -53,7 +53,7 @@ function addColumn(schema: Schema, table: string, def: string, where: string): v
   schema.known.add(`${table}.${bare.split(" ")[0]}`);
   if (!KEYED.test(bare)) return;
   const m = /^(\w+) .*?\breferences (?:(\w+)\.)?(\w+) ?\((\w+)\)/i.exec(bare);
-  if (!m || /^(?:constraint|foreign)$/i.test(m[1])) return cannot(where, `"${def}" in ${table}`);
+  if (!m || /\b(?:constraint|foreign)\b/i.test(bare)) return cannot(where, `"${def}" in ${table}`);
   const [, column, schemaName = "public", parent, parentColumn] = m;
   if (schemaName === "public") schema.keys.push({ table, column, parent, parentColumn });
 }

@@ -250,7 +250,7 @@ class Query implements PromiseLike<Result> {
 
   private where(column: string, op: Filter["op"], value: unknown, negate = false): this {
     // postgrest-js sends `eq.null` or `eq.undefined`: text, which the database casts to the column's type or refuses.
-    if (value == null && op !== "is") {
+    if (value === undefined || (value === null && op !== "is")) {
       this.unsupported(`${op}("${column}", ${String(value)}), which postgrest-js sends as text`);
     }
     const [table, ...path] = column.split(".");

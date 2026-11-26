@@ -128,9 +128,9 @@ describe("E0: the golden target with no quote, on bar closes alone (2026-01-19 1
   });
 
   it.fails(
-    "fills at the backtester's exit price (P2; D-02: live fills at a close past the target; D-04: with no quote, silently)",
+    "fills at its stored target, as the backtester does before slippage (P2; D-02: live fills at a close past the target; D-04: with no quote, silently)",
     () => {
-      expect(h.stored().exit_price).toBeCloseTo(golden.exit_price, 4);
+      expect(h.stored().exit_price).toBeCloseTo(h.opened.take_profit_price as number, 6);
     }
   );
 });

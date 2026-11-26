@@ -117,7 +117,7 @@ describe.each([STOP, TARGET])("E0: a golden $kind exit through the manage tick (
     expect(golden.exit_price / (1 - SLIP)).toBeCloseTo(shifted, 4);
   });
 
-  it("has golden's P&L and R from 0.42% of its equity floored to 0.01 lots, its fills and spread", () => {
+  it("has golden's P&L from 0.42% of its equity floored to 0.01 lots, its fills and spread, and its R at that 0.42%", () => {
     const budget = golden.equity_at_entry * RISK;
     const unfloored = budget / (golden.entry_price - s.stop);
     const ounces = Math.floor(unfloored);
@@ -128,7 +128,7 @@ describe.each([STOP, TARGET])("E0: a golden $kind exit through the manage tick (
   });
 
   quoteAtTheLevel(s, golden);
-  quoteThroughTheLevel(s, golden);
+  quoteThroughTheLevel(s);
 });
 
 function quoteAtTheLevel(s: Scenario, golden: Golden): void {
@@ -186,7 +186,7 @@ function quoteAtTheLevel(s: Scenario, golden: Golden): void {
   });
 }
 
-function quoteThroughTheLevel(s: Scenario, golden: Golden): void {
+function quoteThroughTheLevel(s: Scenario): void {
   describe("a quote through the level, at that bar's extreme", () => {
     beforeEach(async () => {
       await h.manage(after(s.exitBar, 2 * HOUR), s.through);
@@ -199,10 +199,14 @@ function quoteThroughTheLevel(s: Scenario, golden: Golden): void {
         exit_price: s.through,
       });
       expect(h.realizedR()).toBeCloseTo(s.throughR, 5);
+      expect(h.refusedWrites()).toEqual([]);
     });
 
-    it.fails("fills at the backtester's exit price (P2; audit A5; D-02: live at the quote)", () => {
-      expect(h.stored().exit_price).toBeCloseTo(golden.exit_price, 4);
-    });
+    it.fails(
+      "fills at its stored level, as the backtester does before slippage (audit A5; D-02: live at the quote)",
+      () => {
+        expect(h.stored().exit_price).toBeCloseTo(levelOf(s), 6);
+      }
+    );
   });
 }
