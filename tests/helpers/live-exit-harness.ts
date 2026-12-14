@@ -1,9 +1,10 @@
 /**
- * E0's exit scenarios (tests/characterisation/live-exit.test.ts and live-exit-no-quote.test.ts): two golden trades of
- * "Engulfing25+DailyBias 4h" (tests/golden/), the position the live engine stores for each, worked by hand from the
- * pinned bars and the golden file, and the harness that drives them. An entry is production's path, a scan 30 s after
- * the signal bar closes with a quote at the next bar's open; an exit is the 5-minute manage tick at a moment and a
- * quote the test picks, on the pinned bars closed by then, under a fake clock, against tests/helpers/fake-supabase.ts.
+ * E0's exit scenarios (tests/characterisation/live-exit.test.ts, live-exit-no-quote.test.ts and auto-pause.test.ts):
+ * two golden trades of "Engulfing25+DailyBias 4h" (tests/golden/), the position the live engine stores for each,
+ * worked by hand from the pinned bars and the golden file, and the harness that drives them. An entry is production's
+ * path, a scan 30 s after the signal bar closes with a quote at the next bar's open; an exit is the 5-minute manage
+ * tick, or a later scan, at a moment and a quote the test picks, on the pinned bars closed by then, under a fake clock,
+ * against tests/helpers/fake-supabase.ts, seeded with the algorithm and any rows the test adds.
  * The bar, quote, cache and calendar modules are mocked by each test file, which also makes `fetch` and the broker
  * registry throw (decision 0014, condition 3); this module only feeds those mocks.
  */
@@ -13,14 +14,14 @@ import { getCachedPrices } from "@/lib/market-data/price-cache";
 import { getFreshPricesForScan } from "@/lib/market-data/prices";
 import { fetchBatchQuotes } from "@/lib/market-data/twelve-data";
 import type { PriceBar } from "@/lib/market-data/types";
-import { scanAlgorithm } from "@/lib/scan/engine";
+import { scanAlgorithm, type ScanResult } from "@/lib/scan/engine";
 import { manageActiveAlgorithms } from "@/lib/scan/manage";
 import { loadPinnedBars } from "../../scripts/canonical/lib/pinned-eval";
 import { GOLDEN_PATH, loadRulesFixture, type GoldenFile, type GoldenTrade } from "../golden/replay";
 import { FakeDatabase, type Row } from "./fake-supabase";
 
 export const USER = "00000000-0000-4000-8000-0000000000e0";
-const ALGO_ID = "52e911a6-b4ed-4507-b0a3-5414e40ec16c";
+export const ALGO_ID = "52e911a6-b4ed-4507-b0a3-5414e40ec16c";
 const ALGO_NAME = "Engulfing25+DailyBias 4h";
 export const HOUR = 3_600_000;
 /** The paper book's risk per trade: 0.42% of $100,000. */
@@ -198,14 +199,18 @@ export class ExitHarness {
   /** A copy of the position as the scan stored it. */
   opened: Row = {};
 
-  constructor() {
+  /** `extra`: more seed tables beside the algorithm's row, none by default. */
+  constructor(extra: Record<string, Row[]> = {}) {
     const { rules, name, status } = algorithm();
     const seed = { id: ALGO_ID, user_id: USER, name, rules, status, live_trading_enabled: false };
-    this.db = new FakeDatabase({ algorithms: [{ ...seed, broker_connection_id: null }] });
+    this.db = new FakeDatabase({ algorithms: [{ ...seed, broker_connection_id: null }], ...extra });
   }
 
+  /** The position the scan opened: the last row stored, after any the test seeded. */
   stored(): Row {
-    return this.db.rows("paper_positions")[0];
+    const row = this.db.rows("paper_positions").at(-1);
+    if (!row) throw new Error("no position is stored");
+    return row;
   }
 
   /** The scan after the signal bar closes; keeps a copy of the position it opened. */
@@ -223,6 +228,14 @@ export class ExitHarness {
     const results = await manageActiveAlgorithms(this.db.client());
     expect(results.flatMap((r) => r.errors)).toEqual([]);
     return this.db.reads.slice(from);
+  }
+
+  /** One scan at `at`, as the 15-minute cron runs it; its result. */
+  async scan(at: string, quote: number | null): Promise<ScanResult> {
+    marketAt(at, quote);
+    const result = await scanAlgorithm(this.db.client(), USER, algorithm());
+    expect(result.errors).toEqual([]);
+    return result;
   }
 
   /** A tick 30 s after each H4 bar close after `from` and up to `to`, quoting the close or nothing. */
