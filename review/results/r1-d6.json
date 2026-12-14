@@ -1,0 +1,135 @@
+{
+ "trades": 862,
+ "cap_sessions": 10,
+ "total_r_actual_swap_A": 227.52405134767216,
+ "total_r_with_cap_swap_A": 201.91694817873258,
+ "cap_minus_actual": -25.607103168939574,
+ "cap_loses_more_than_it_saves": true,
+ "held_longer": {
+  "n": 98,
+  "total_r_actual": 94.5278694176148,
+  "total_r_at_cap": 68.9207662486753,
+  "r_earned_after_cap": 25.60710316893954,
+  "swap_r_paid_after_cap": 14.471321650495977,
+  "mean_sessions_held": 22.6734693877551,
+  "by_exit_reason": {
+   "stop_loss_hit": {
+    "n": 40,
+    "total_r_actual": -52.074103852119975,
+    "total_r_at_cap": 7.005406415390034,
+    "r_earned_after_cap": -59.07951026750999,
+    "swap_r_paid_after_cap": 4.844168450763608
+   },
+   "take_profit_hit": {
+    "n": 58,
+    "total_r_actual": 146.60197326973477,
+    "total_r_at_cap": 61.91535983328526,
+    "r_earned_after_cap": 84.68661343644955,
+    "swap_r_paid_after_cap": 9.627153199732371
+   }
+  }
+ },
+ "longest": [
+  {
+   "algo": "Engulfing rr3_lb6",
+   "entry": "2024-04-08T01:00:00.000Z",
+   "reason": "take_profit_hit",
+   "sessions": 114,
+   "r_actual": 2.2333891615959027,
+   "r_at_cap": -0.26830425803494806,
+   "swap_r_total": 0.7624802174035518,
+   "swap_r_to_cap": 0.06671701902281071
+  },
+  {
+   "algo": "ARB rr25_lb3",
+   "entry": "2024-04-05T13:00:00.000Z",
+   "reason": "take_profit_hit",
+   "sessions": 73,
+   "r_actual": 1.8975247626657803,
+   "r_at_cap": 0.9628894328569207,
+   "swap_r_total": 0.5974094862698498,
+   "swap_r_to_cap": 0.08872418112918555
+  },
+  {
+   "algo": "OutsideBar v2 rr3_lb3",
+   "entry": "2023-12-14T06:00:00.000Z",
+   "reason": "take_profit_hit",
+   "sessions": 68,
+   "r_actual": 2.4615183728423284,
+   "r_at_cap": 0.3589423448241341,
+   "swap_r_total": 0.5337819556103046,
+   "swap_r_to_cap": 0.0871480743853558
+  },
+  {
+   "algo": "ARB rr3_lb3",
+   "entry": "2020-04-06T17:00:00.000Z",
+   "reason": "take_profit_hit",
+   "sessions": 65,
+   "r_actual": 2.4874011842665085,
+   "r_at_cap": 1.030848055891425,
+   "swap_r_total": 0.5078379807134078,
+   "swap_r_to_cap": 0.08279967076849036
+  },
+  {
+   "algo": "ARB rr25_lb3",
+   "entry": "2020-04-06T17:00:00.000Z",
+   "reason": "take_profit_hit",
+   "sessions": 55,
+   "r_actual": 2.064705876983767,
+   "r_at_cap": 1.030848055891425,
+   "swap_r_total": 0.4305582879961501,
+   "swap_r_to_cap": 0.08279967076849036
+  },
+  {
+   "algo": "ARB rr3_lb3",
+   "entry": "2016-02-16T10:00:00.000Z",
+   "reason": "take_profit_hit",
+   "sessions": 52,
+   "r_actual": 2.4252541207686966,
+   "r_at_cap": 0.5833379438346766,
+   "swap_r_total": 0.5682669049210332,
+   "swap_r_to_cap": 0.1060764889185928
+  },
+  {
+   "algo": "Engulfing rr3_lb6",
+   "entry": "2015-08-11T05:00:00.000Z",
+   "reason": "take_profit_hit",
+   "sessions": 47,
+   "r_actual": 2.435504561536368,
+   "r_at_cap": 1.2524864773646516,
+   "swap_r_total": 0.5570747467616783,
+   "swap_r_to_cap": 0.12186010085411707
+  },
+  {
+   "algo": "OutsideBar v2 rr3_lb3",
+   "entry": "2021-10-13T13:00:00.000Z",
+   "reason": "stop_loss_hit",
+   "sessions": 45,
+   "r_actual": -1.4968617645875353,
+   "r_at_cap": 0.003796935399487139,
+   "swap_r_total": 0.49040956029191324,
+   "swap_r_to_cap": 0.10897990228709177
+  },
+  {
+   "algo": "Engulfing25 rr25_lb4",
+   "entry": "2021-10-13T13:00:00.000Z",
+   "reason": "stop_loss_hit",
+   "sessions": 45,
+   "r_actual": -1.4968617645875353,
+   "r_at_cap": 0.003796935399487139,
+   "swap_r_total": 0.49040956029191324,
+   "swap_r_to_cap": 0.10897990228709177
+  },
+  {
+   "algo": "ARB rr3_lb3",
+   "entry": "2021-10-13T21:00:00.000Z",
+   "reason": "stop_loss_hit",
+   "sessions": 44,
+   "r_actual": -1.4714693942483972,
+   "r_at_cap": 0.04803660693172136,
+   "swap_r_total": 0.4650451937909805,
+   "swap_r_to_cap": 0.1085105452178954
+  }
+ ],
+ "generated_at": "2026-12-14T23:04:31.479Z"
+}

@@ -1,0 +1,133 @@
+{
+ "checks": {
+  "ok": true,
+  "stop_reason": null,
+  "trades_in_holdout": 638,
+  "replica_mismatches": 0,
+  "ineligible_entries": 0,
+  "signal_exits": 0,
+  "force_closes": [],
+  "examples": [],
+  "last_entry_by_member": {
+   "ARB rr3_lb3": "2014-12-08T18:00:00.000Z",
+   "Engulfing rr3_lb6": "2014-10-13T17:00:00.000Z",
+   "ARB rr25_lb3": "2014-12-09T14:00:00.000Z",
+   "OutsideBar v2 rr3_lb3": "2014-12-11T14:00:00.000Z",
+   "Engulfing25 rr25_lb4": "2014-12-12T06:00:00.000Z"
+  },
+  "entries_before_start": 55
+ },
+ "in_sample": {
+  "period": "in_sample",
+  "sessions": 2891,
+  "first_session": "2015-05-25T21:00:00.000Z",
+  "last_session": "2026-07-07T21:00:00.000Z",
+  "sessions_per_year": 260.01914553065745,
+  "stack": {
+   "sharpe": 0.7479472215326125,
+   "annual_return_pct": 8.235739504848823,
+   "annual_vol_pct": 11.011123870442402,
+   "sessions_exposed": 1587
+  },
+  "mtm_identity_max_abs_usd": 6.821210263296962e-13,
+  "BH": {
+   "sharpe": 0.41234013052998236,
+   "annual_return_pct_unscaled": 6.51444191475819,
+   "share_of_sessions_long": 1,
+   "scale_k": 0.6969635025425749,
+   "stack_excess_annual_pct": 3.695411250828869,
+   "ci95_pct": [
+    -1.5354208325407654,
+    9.13504484527879
+   ],
+   "lower_one_sided_95_pct": -0.793292261274223,
+   "stack_beats": false,
+   "correlation": 0.5703582420173611
+  },
+  "BIAS": {
+   "sharpe": 0.20022035395744714,
+   "annual_return_pct_unscaled": 2.4273319657297314,
+   "share_of_sessions_long": 0.5676236596333448,
+   "scale_k": 0.9082610660328394,
+   "stack_excess_annual_pct": 6.031088386039561,
+   "ci95_pct": [
+    1.7529964699536142,
+    10.451870645031736
+   ],
+   "lower_one_sided_95_pct": 2.436805548722499,
+   "stack_beats": true,
+   "correlation": 0.697810897720752
+  },
+  "MA100": {
+   "sharpe": 0.49891117743600966,
+   "annual_return_pct_unscaled": 7.008383190940545,
+   "share_of_sessions_long": 0.7021791767554479,
+   "scale_k": 0.7838573641631771,
+   "stack_excess_annual_pct": 2.742166729752707,
+   "ci95_pct": [
+    -2.342453367411277,
+    7.97598877354425
+   ],
+   "lower_one_sided_95_pct": -1.505326235878317,
+   "stack_beats": false,
+   "correlation": 0.5613660659337499
+  }
+ },
+ "holdout": {
+  "period": "holdout",
+  "sessions": 2079,
+  "first_session": "2007-01-01T22:00:00.000Z",
+  "last_session": "2014-12-29T22:00:00.000Z",
+  "sessions_per_year": 260.14208633093523,
+  "stack": {
+   "sharpe": 0.01351957733835996,
+   "annual_return_pct": 0.14626305366566253,
+   "annual_vol_pct": 10.818611411072816,
+   "sessions_exposed": 1070
+  },
+  "mtm_identity_max_abs_usd": 6.821210263296962e-13,
+  "BH": {
+   "sharpe": 0.21254961676254291,
+   "annual_return_pct_unscaled": 4.30602242796915,
+   "share_of_sessions_long": 1,
+   "scale_k": 0.5340175876443148,
+   "stack_excess_annual_pct": -2.153228655660624,
+   "ci95_pct": [
+    -8.460391324920993,
+    4.324448958453328
+   ],
+   "lower_one_sided_95_pct": -7.3827912663095425,
+   "stack_beats": false,
+   "correlation": 0.5490258084780584
+  },
+  "BIAS": {
+   "sharpe": 0.3101246429941342,
+   "annual_return_pct_unscaled": 4.361011206367002,
+   "share_of_sessions_long": 0.5507455507455508,
+   "scale_k": 0.7693440449437068,
+   "stack_excess_annual_pct": -3.208854947885495,
+   "ci95_pct": [
+    -8.585440622837146,
+    2.171572414210504
+   ],
+   "lower_one_sided_95_pct": -7.726653912621412,
+   "stack_beats": false,
+   "correlation": 0.7195518333918248
+  },
+  "MA100": {
+   "sharpe": 0.15440423959349214,
+   "annual_return_pct_unscaled": 2.3203730714452413,
+   "share_of_sessions_long": 0.6435786435786436,
+   "scale_k": 0.7199012473212958,
+   "stack_excess_annual_pct": -1.5241764147184544,
+   "ci95_pct": [
+    -8.21797952506719,
+    5.1215788172871894
+   ],
+   "lower_one_sided_95_pct": -7.094315683620982,
+   "stack_beats": false,
+   "correlation": 0.5836903440864055
+  }
+ },
+ "generated_at": "2026-12-14T23:03:19.268Z"
+}

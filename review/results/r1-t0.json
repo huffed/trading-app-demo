@@ -1,0 +1,812 @@
+{
+ "holdout": {
+  "start": "2007-01-01T00:00:00.000Z",
+  "end_exclusive": "2015-01-01T00:00:00.000Z",
+  "decisions": {
+   "decided": "2026-12-14",
+   "weekendDrop": true,
+   "memberDrawdownStop": "off",
+   "spread": "in-sample-model"
+  },
+  "cost_cases": {
+   "headline": "the in-sample model: 0.4 bp spread and 0.5 bp slippage a side, swap A",
+   "as_it_was": "each entry year's own median spread (half a side), 0.5 bp slippage, swap C_low",
+   "harsher": "each entry year's 90th-percentile spread (half a side), 0.5 bp slippage, 0.0014% commission a side, swap A"
+  }
+ },
+ "checks": {
+  "headline_100k": {
+   "ok": true,
+   "stop_reason": null,
+   "trades_in_holdout": 638,
+   "replica_mismatches": 0,
+   "ineligible_entries": 0,
+   "signal_exits": 0,
+   "force_closes": [],
+   "examples": [],
+   "last_entry_by_member": {
+    "ARB rr3_lb3": "2014-12-08T18:00:00.000Z",
+    "Engulfing rr3_lb6": "2014-10-13T17:00:00.000Z",
+    "ARB rr25_lb3": "2014-12-09T14:00:00.000Z",
+    "OutsideBar v2 rr3_lb3": "2014-12-11T14:00:00.000Z",
+    "Engulfing25 rr25_lb4": "2014-12-12T06:00:00.000Z"
+   },
+   "entries_before_start": 55
+  },
+  "as_it_was_100k": {
+   "ok": true,
+   "stop_reason": null,
+   "trades_in_holdout": 638,
+   "replica_mismatches": 0,
+   "ineligible_entries": 0,
+   "signal_exits": 0,
+   "force_closes": [],
+   "examples": [],
+   "last_entry_by_member": {
+    "ARB rr3_lb3": "2014-12-08T18:00:00.000Z",
+    "Engulfing rr3_lb6": "2014-10-13T17:00:00.000Z",
+    "ARB rr25_lb3": "2014-12-09T14:00:00.000Z",
+    "OutsideBar v2 rr3_lb3": "2014-12-11T14:00:00.000Z",
+    "Engulfing25 rr25_lb4": "2014-12-12T06:00:00.000Z"
+   },
+   "entries_before_start": 55
+  },
+  "harsher_100k": {
+   "ok": true,
+   "stop_reason": null,
+   "trades_in_holdout": 638,
+   "replica_mismatches": 0,
+   "ineligible_entries": 0,
+   "signal_exits": 0,
+   "force_closes": [],
+   "examples": [],
+   "last_entry_by_member": {
+    "ARB rr3_lb3": "2014-12-08T18:00:00.000Z",
+    "Engulfing rr3_lb6": "2014-10-13T17:00:00.000Z",
+    "ARB rr25_lb3": "2014-12-09T14:00:00.000Z",
+    "OutsideBar v2 rr3_lb3": "2014-12-11T14:00:00.000Z",
+    "Engulfing25 rr25_lb4": "2014-12-12T06:00:00.000Z"
+   },
+   "entries_before_start": 55
+  },
+  "headline_50k_030": {
+   "ok": true,
+   "stop_reason": null,
+   "trades_in_holdout": 638,
+   "replica_mismatches": 0,
+   "ineligible_entries": 0,
+   "signal_exits": 0,
+   "force_closes": [],
+   "examples": [],
+   "last_entry_by_member": {
+    "ARB rr3_lb3": "2014-12-08T18:00:00.000Z",
+    "Engulfing rr3_lb6": "2014-10-13T17:00:00.000Z",
+    "ARB rr25_lb3": "2014-12-09T14:00:00.000Z",
+    "OutsideBar v2 rr3_lb3": "2014-12-11T14:00:00.000Z",
+    "Engulfing25 rr25_lb4": "2014-12-12T06:00:00.000Z"
+   },
+   "entries_before_start": 55
+  }
+ },
+ "decision": {
+  "statistic": "one-sided 95% lower bound of mean R, headline costs (in-sample model), swap A",
+  "mean_r": 0.004362229773382133,
+  "lower_one_sided_95": -0.19063998373806654,
+  "outcome": "not shown out of sample",
+  "independent_bets": 420,
+  "power_to_see_0_255": 0.9187543456457044,
+  "force_closes": 0,
+  "second_way_outcome": "not shown out of sample",
+  "stop_and_ask": false
+ },
+ "cases": {
+  "headline": {
+   "costs": "the in-sample model: 0.4 bp spread and 0.5 bp slippage a side, swap A",
+   "n": 638,
+   "bets": 420,
+   "mean_r": 0.004362229773382133,
+   "lower_one_sided_95": -0.19063998373806654,
+   "ci95": {
+    "lower": -0.22730292991879406,
+    "upper": 0.2586300318779768
+   },
+   "outcome": "not shown out of sample"
+  },
+  "as_it_was": {
+   "costs": "each entry year's own median spread (half a side), 0.5 bp slippage, swap C_low",
+   "n": 638,
+   "bets": 420,
+   "mean_r": 0.0006784378533851202,
+   "lower_one_sided_95": -0.1916311761839759,
+   "ci95": {
+    "lower": -0.22989204223384332,
+    "upper": 0.2530713710476924
+   },
+   "outcome": "not shown out of sample"
+  },
+  "harsher": {
+   "costs": "each entry year's 90th-percentile spread (half a side), 0.5 bp slippage, 0.0014% commission a side, swap A",
+   "n": 638,
+   "bets": 420,
+   "mean_r": -0.1199466221532576,
+   "lower_one_sided_95": -0.3080245429770003,
+   "ci95": {
+    "lower": -0.3451217236381593,
+    "upper": 0.1272590239820136
+   },
+   "outcome": "fails"
+  }
+ },
+ "first_paragraph_rule": {
+  "headline_passes": false,
+  "passes_in_neither_other_case": true,
+  "fails_to_pass_in_at_least_one_other_case": true
+ },
+ "independent_bets": 420,
+ "power_to_see_0_255": {
+  "sigma_per_bet_in_sample": 1.7181590663127453,
+  "n_bets": 420,
+  "power": 0.9187543456457044
+ },
+ "headline": {
+  "A": {
+   "n": 638,
+   "independent_bets": 420,
+   "mean_r": 0.004362229773382133,
+   "sd_r": 1.64574005179564,
+   "ci95": {
+    "lower": -0.22730292991879406,
+    "upper": 0.2586300318779768
+   },
+   "lower_one_sided_95": -0.19063998373806654,
+   "win_rate_pct": 28.526645768025077,
+   "pf": 1.0059258137617242,
+   "max_dd_pct": 27.74247160923527,
+   "total_r": 2.783102595417801,
+   "by_year": {
+    "2007": {
+     "n": 88,
+     "mean_r": 0.4990589112525345,
+     "total_r": 43.91718419022303
+    },
+    "2008": {
+     "n": 101,
+     "mean_r": -0.21651540821806062,
+     "total_r": -21.868056230024123
+    },
+    "2009": {
+     "n": 81,
+     "mean_r": 0.3098887577514625,
+     "total_r": 25.100989377868466
+    },
+    "2010": {
+     "n": 80,
+     "mean_r": -0.408798931086465,
+     "total_r": -32.7039144869172
+    },
+    "2011": {
+     "n": 104,
+     "mean_r": 0.41449601294114,
+     "total_r": 43.10758534587856
+    },
+    "2012": {
+     "n": 58,
+     "mean_r": -0.23215831243095178,
+     "total_r": -13.465182120995204
+    },
+    "2013": {
+     "n": 60,
+     "mean_r": -0.5045231903495964,
+     "total_r": -30.27139142097578
+    },
+    "2014": {
+     "n": 66,
+     "mean_r": -0.16718351605515103,
+     "total_r": -11.034112059639968
+    }
+   }
+  },
+  "C_low": {
+   "n": 638,
+   "independent_bets": 420,
+   "mean_r": 0.03441840197513419,
+   "sd_r": 1.6535668905931018,
+   "ci95": {
+    "lower": -0.19765303393014724,
+    "upper": 0.28907476003618027
+   },
+   "lower_one_sided_95": -0.16063073779623327,
+   "win_rate_pct": 28.526645768025077,
+   "pf": 1.0479105696124067,
+   "max_dd_pct": 24.783579825029584,
+   "total_r": 21.95894046013561,
+   "by_year": {
+    "2007": {
+     "n": 88,
+     "mean_r": 0.48319511020833106,
+     "total_r": 42.52116969833313
+    },
+    "2008": {
+     "n": 101,
+     "mean_r": -0.20569565932417208,
+     "total_r": -20.77526159174138
+    },
+    "2009": {
+     "n": 81,
+     "mean_r": 0.3498900685432471,
+     "total_r": 28.341095552003015
+    },
+    "2010": {
+     "n": 80,
+     "mean_r": -0.36116039364375535,
+     "total_r": -28.892831491500427
+    },
+    "2011": {
+     "n": 104,
+     "mean_r": 0.46510807183245445,
+     "total_r": 48.37123947057526
+    },
+    "2012": {
+     "n": 58,
+     "mean_r": -0.18701672439439465,
+     "total_r": -10.84697001487489
+    },
+    "2013": {
+     "n": 60,
+     "mean_r": -0.4736312417331116,
+     "total_r": -28.417874503986695
+    },
+    "2014": {
+     "n": 66,
+     "mean_r": -0.12638828270715843,
+     "total_r": -8.341626658672457
+    }
+   }
+  },
+  "C_high": {
+   "n": 638,
+   "independent_bets": 420,
+   "mean_r": 0.015739053780117546,
+   "sd_r": 1.646093792912281,
+   "ci95": {
+    "lower": -0.214927011605238,
+    "upper": 0.26817237387489534
+   },
+   "lower_one_sided_95": -0.1783905466607219,
+   "win_rate_pct": 28.526645768025077,
+   "pf": 1.0216131933606054,
+   "max_dd_pct": 26.054706303818886,
+   "total_r": 10.041516311714995,
+   "by_year": {
+    "2007": {
+     "n": 88,
+     "mean_r": 0.46009001686289247,
+     "total_r": 40.487921483934535
+    },
+    "2008": {
+     "n": 101,
+     "mean_r": -0.2168216227059624,
+     "total_r": -21.8989838933022
+    },
+    "2009": {
+     "n": 81,
+     "mean_r": 0.3317980042014429,
+     "total_r": 26.875638340316875
+    },
+    "2010": {
+     "n": 80,
+     "mean_r": -0.382886790299957,
+     "total_r": -30.63094322399656
+    },
+    "2011": {
+     "n": 104,
+     "mean_r": 0.44252307749388564,
+     "total_r": 46.02240005936411
+    },
+    "2012": {
+     "n": 58,
+     "mean_r": -0.20737073909142137,
+     "total_r": -12.02750286730244
+    },
+    "2013": {
+     "n": 60,
+     "mean_r": -0.4874576167253257,
+     "total_r": -29.247457003519543
+    },
+    "2014": {
+     "n": 66,
+     "mean_r": -0.14453873611787577,
+     "total_r": -9.5395565837798
+    }
+   }
+  },
+  "none": {
+   "n": 638,
+   "independent_bets": 420,
+   "mean_r": 0.06638509809248534,
+   "sd_r": 1.6709182621172847,
+   "ci95": {
+    "lower": -0.16993539864684268,
+    "upper": 0.3261200984849324
+   },
+   "lower_one_sided_95": -0.1323611026734806,
+   "win_rate_pct": 28.526645768025077,
+   "pf": 1.0943624293238416,
+   "max_dd_pct": 23.40070269701258,
+   "total_r": 42.353692583005646,
+   "by_year": {
+    "2007": {
+     "n": 88,
+     "mean_r": 0.5757770144274106,
+     "total_r": 50.66837726961213
+    },
+    "2008": {
+     "n": 101,
+     "mean_r": -0.17957278288940748,
+     "total_r": -18.136851071830154
+    },
+    "2009": {
+     "n": 81,
+     "mean_r": 0.36996161000397576,
+     "total_r": 29.966890410322037
+    },
+    "2010": {
+     "n": 80,
+     "mean_r": -0.3366586494884322,
+     "total_r": -26.932691959074578
+    },
+    "2011": {
+     "n": 104,
+     "mean_r": 0.4894871804714104,
+     "total_r": 50.90666676902668
+    },
+    "2012": {
+     "n": 58,
+     "mean_r": -0.1645748849933936,
+     "total_r": -9.545343329616829
+    },
+    "2013": {
+     "n": 60,
+     "mean_r": -0.45861412400961415,
+     "total_r": -27.51684744057685
+    },
+    "2014": {
+     "n": 66,
+     "mean_r": -0.10691678886146462,
+     "total_r": -7.056508064856665
+    }
+   }
+  }
+ },
+ "as_it_was_swap_C_low": {
+  "n": 638,
+  "independent_bets": 420,
+  "mean_r": 0.0006784378533851202,
+  "sd_r": 1.6517356618677546,
+  "ci95": {
+   "lower": -0.22989204223384332,
+   "upper": 0.2530713710476924
+  },
+  "lower_one_sided_95": -0.1916311761839759,
+  "win_rate_pct": 28.526645768025077,
+  "pf": 1.000915018606313,
+  "max_dd_pct": 26.233389439862524,
+  "total_r": 0.4328433504597067,
+  "by_year": {
+   "2007": {
+    "n": 88,
+    "mean_r": 0.41562266474412796,
+    "total_r": 36.57479449748326
+   },
+   "2008": {
+    "n": 101,
+    "mean_r": -0.25030317729050544,
+    "total_r": -25.28062090634105
+   },
+   "2009": {
+    "n": 81,
+    "mean_r": 0.3156173091525777,
+    "total_r": 25.56500204135879
+   },
+   "2010": {
+    "n": 80,
+    "mean_r": -0.37965373996214635,
+    "total_r": -30.372299196971706
+   },
+   "2011": {
+    "n": 104,
+    "mean_r": 0.43518151290772455,
+    "total_r": 45.25887734240335
+   },
+   "2012": {
+    "n": 58,
+    "mean_r": -0.20975728019119538,
+    "total_r": -12.165922251089333
+   },
+   "2013": {
+    "n": 60,
+    "mean_r": -0.4902836837942334,
+    "total_r": -29.417021027654005
+   },
+   "2014": {
+    "n": 66,
+    "mean_r": -0.14742374467772149,
+    "total_r": -9.729967148729617
+   }
+  }
+ },
+ "harsher_swap_A": {
+  "n": 638,
+  "independent_bets": 420,
+  "mean_r": -0.1199466221532576,
+  "sd_r": 1.6458551399676855,
+  "ci95": {
+   "lower": -0.3451217236381593,
+   "upper": 0.1272590239820136
+  },
+  "lower_one_sided_95": -0.3080245429770003,
+  "win_rate_pct": 28.526645768025077,
+  "pf": 0.8543662199150144,
+  "max_dd_pct": 53.204695567974184,
+  "total_r": -76.52594493377835,
+  "by_year": {
+   "2007": {
+    "n": 88,
+    "mean_r": 0.38492010094715146,
+    "total_r": 33.87296888334933
+   },
+   "2008": {
+    "n": 101,
+    "mean_r": -0.379399889797996,
+    "total_r": -38.319388869597596
+   },
+   "2009": {
+    "n": 81,
+    "mean_r": 0.1446820532885745,
+    "total_r": 11.719246316374536
+   },
+   "2010": {
+    "n": 80,
+    "mean_r": -0.4730385866884842,
+    "total_r": -37.84308693507874
+   },
+   "2011": {
+    "n": 104,
+    "mean_r": 0.20446210555032115,
+    "total_r": 21.2640589772334
+   },
+   "2012": {
+    "n": 58,
+    "mean_r": -0.3292265680461014,
+    "total_r": -19.09514094667388
+   },
+   "2013": {
+    "n": 60,
+    "mean_r": -0.5638860598121131,
+    "total_r": -33.83316358872679
+   },
+   "2014": {
+    "n": 66,
+    "mean_r": -0.21653695107058488,
+    "total_r": -14.291438770658601
+   }
+  }
+ },
+ "second_way_force_closes_rescored": {
+  "headline": {
+   "force_closes_rescored": 0,
+   "n": 638,
+   "bets": 420,
+   "mean_r": 0.004362229773382133,
+   "lower_one_sided_95": -0.19063998373806654,
+   "ci95": {
+    "lower": -0.22730292991879406,
+    "upper": 0.2586300318779768
+   },
+   "outcome": "not shown out of sample"
+  },
+  "as_it_was": {
+   "force_closes_rescored": 0,
+   "n": 638,
+   "bets": 420,
+   "mean_r": 0.0006784378533851202,
+   "lower_one_sided_95": -0.1916311761839759,
+   "ci95": {
+    "lower": -0.22989204223384332,
+    "upper": 0.2530713710476924
+   },
+   "outcome": "not shown out of sample"
+  },
+  "harsher": {
+   "force_closes_rescored": 0,
+   "n": 638,
+   "bets": 420,
+   "mean_r": -0.1199466221532576,
+   "lower_one_sided_95": -0.3080245429770003,
+   "ci95": {
+    "lower": -0.3451217236381593,
+    "upper": 0.1272590239820136
+   },
+   "outcome": "fails"
+  }
+ },
+ "after_run_spread_effects": {
+  "note": "trades the after-run spread turns from win to loss, or pushes past the engine's 0.25R streak line; a run with that spread would have seen them",
+  "as_it_was": {
+   "trades": 638,
+   "win_to_loss": 0,
+   "crosses_streak_line": 0
+  },
+  "harsher": {
+   "trades": 638,
+   "win_to_loss": 0,
+   "crosses_streak_line": 0
+  }
+ },
+ "without_spike_bar_trades": {
+  "decides": "nothing",
+  "spike_bars_listed": 29,
+  "spike_bars_in_holdout_window": 27,
+  "spike_bars_present_in_window_bars": 27,
+  "trades_excluded": 8,
+  "n": 630,
+  "bets": 416,
+  "mean_r": 0.016666705155298753,
+  "lower_one_sided_95": -0.17826360741750766,
+  "ci95": {
+   "lower": -0.21953024222693612,
+   "upper": 0.27354685855015487
+  },
+  "outcome": "not shown out of sample"
+ },
+ "drawdown_stop_10pct": {
+  "note": "from each member's realised equity over the whole run (warm-up from 2006 included, entries before 2015-01-01)",
+  "headline_100k_042": {
+   "engine_measure_no_swap": [
+    {
+     "member": "ARB rr3_lb3",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 100,
+     "lowest_on": null
+    },
+    {
+     "member": "Engulfing rr3_lb6",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 94.76969000000004,
+     "lowest_on": "2009-09-10"
+    },
+    {
+     "member": "ARB rr25_lb3",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 100,
+     "lowest_on": null
+    },
+    {
+     "member": "OutsideBar v2 rr3_lb3",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 99.09867000000006,
+     "lowest_on": "2014-12-05"
+    },
+    {
+     "member": "Engulfing25 rr25_lb4",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 97.01243999999998,
+     "lowest_on": "2008-12-05"
+    }
+   ],
+   "with_swap_A": [
+    {
+     "member": "ARB rr3_lb3",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 100,
+     "lowest_on": null
+    },
+    {
+     "member": "Engulfing rr3_lb6",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 93.74660520348807,
+     "lowest_on": "2009-09-10"
+    },
+    {
+     "member": "ARB rr25_lb3",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 100,
+     "lowest_on": null
+    },
+    {
+     "member": "OutsideBar v2 rr3_lb3",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 94.40529979556682,
+     "lowest_on": "2014-12-05"
+    },
+    {
+     "member": "Engulfing25 rr25_lb4",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 95.76398009286451,
+     "lowest_on": "2009-08-17"
+    }
+   ]
+  },
+  "headline_50k_030": {
+   "engine_measure_no_swap": [
+    {
+     "member": "ARB rr3_lb3",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 100,
+     "lowest_on": null
+    },
+    {
+     "member": "Engulfing rr3_lb6",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 96.48467999999998,
+     "lowest_on": "2009-02-02"
+    },
+    {
+     "member": "ARB rr25_lb3",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 100,
+     "lowest_on": null
+    },
+    {
+     "member": "OutsideBar v2 rr3_lb3",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 99.57512000000001,
+     "lowest_on": "2014-12-05"
+    },
+    {
+     "member": "Engulfing25 rr25_lb4",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 97.81604,
+     "lowest_on": "2008-12-05"
+    }
+   ],
+   "with_swap_A": [
+    {
+     "member": "ARB rr3_lb3",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 100,
+     "lowest_on": null
+    },
+    {
+     "member": "Engulfing rr3_lb6",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 95.8144232259017,
+     "lowest_on": "2009-09-10"
+    },
+    {
+     "member": "ARB rr25_lb3",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 100,
+     "lowest_on": null
+    },
+    {
+     "member": "OutsideBar v2 rr3_lb3",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 96.35141623378735,
+     "lowest_on": "2014-12-05"
+    },
+    {
+     "member": "Engulfing25 rr25_lb4",
+     "crossed": false,
+     "first_crossing_exit_day": null,
+     "lowest_equity_pct": 96.98538655178665,
+     "lowest_on": "2009-08-17"
+    }
+   ]
+  }
+ },
+ "challenge_50k_030_swap_A": {
+  "trades": 638,
+  "by_start_year": [
+   {
+    "start": "2007-01-01",
+    "phase1": {
+     "outcome": "pass",
+     "day": "2007-10-16"
+    },
+    "phase2": {
+     "outcome": "pass",
+     "day": "2007-11-05"
+    },
+    "at_12_months": "funded (2007-11-05)",
+    "at_24_months": "funded (2007-11-05)"
+   },
+   {
+    "start": "2008-01-01",
+    "phase1": {
+     "outcome": "ml",
+     "day": "2009-01-07"
+    },
+    "phase2": null,
+    "at_12_months": "running (phase 1)",
+    "at_24_months": "failed in phase 1 (max loss, 2009-01-07)"
+   },
+   {
+    "start": "2009-01-01",
+    "phase1": {
+     "outcome": "pass",
+     "day": "2011-08-19"
+    },
+    "phase2": {
+     "outcome": "ml",
+     "day": "2013-05-08"
+    },
+    "at_12_months": "running (phase 1)",
+    "at_24_months": "running (phase 1)"
+   },
+   {
+    "start": "2010-01-01",
+    "phase1": {
+     "outcome": "ml",
+     "day": "2011-01-13"
+    },
+    "phase2": null,
+    "at_12_months": "running (phase 1)",
+    "at_24_months": "failed in phase 1 (max loss, 2011-01-13)"
+   },
+   {
+    "start": "2011-01-01",
+    "phase1": {
+     "outcome": "pass",
+     "day": "2011-08-18"
+    },
+    "phase2": {
+     "outcome": "ml",
+     "day": "2013-05-08"
+    },
+    "at_12_months": "running (phase 2)",
+    "at_24_months": "running (phase 2)"
+   },
+   {
+    "start": "2012-01-01",
+    "phase1": {
+     "outcome": "ml",
+     "day": "2013-05-08"
+    },
+    "phase2": null,
+    "at_12_months": "running (phase 1)",
+    "at_24_months": "failed in phase 1 (max loss, 2013-05-08)"
+   },
+   {
+    "start": "2013-01-01",
+    "phase1": {
+     "outcome": "ml",
+     "day": "2014-10-20"
+    },
+    "phase2": null,
+    "at_12_months": "running (phase 1)",
+    "at_24_months": "failed in phase 1 (max loss, 2014-10-20)"
+   },
+   {
+    "start": "2014-01-01",
+    "phase1": {
+     "outcome": "unresolved",
+     "day": null
+    },
+    "phase2": null,
+    "at_12_months": "running (data ends 2014-12-31)",
+    "at_24_months": "running (data ends 2014-12-31)"
+   }
+  ]
+ },
+ "generated_at": "2026-12-14T22:53:19.713Z"
+}

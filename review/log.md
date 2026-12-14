@@ -214,3 +214,17 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
     - placed before it, 798 of 798 were located and accepted;
     - at an unmatched price, 862 of 862 were not located.
 - **Parity events (auto-pause), read-only at 22:25 UTC: none.** No pause event and no position opened or closed since 16:00 UTC. Two positions are open; the last scan was 22:15 UTC.
+- **Fixes after the second pass** committed at `b4aac5a` (M1, L3, L5, L6, L7, L9, L10, L11 and L12; L1, L2, L4 and L8 disclosed). `make typecheck` exit 0; `make lint` exit 0, 0 errors, 166 warnings (22:48 UTC).
+- **Round 1 ran once each**, in order, at `b4aac5a`, 22:48 to 23:05 UTC. It ran through a scratch wrapper with the Supabase URL at a closed port; every script exited 0. Results in `review/06b-round1-results.md`:
+  - **T0: not shown out of sample** (inconclusive). Mean R +0.004 with swap A, lower bound −0.19, 638 trades, 420 bets, power 0.92. "As it was" is inconclusive, "harsher" fails. No force-close, no mismatch, and no member would have crossed the 10% stop.
+  - **D1:** passes in-sample (N2 p = 0.003); fails on the hold-out (N2 p = 0.52). No fallback in either period.
+  - **D2:** in-sample, the stack beats BIAS only; on the hold-out it beats none.
+  - **D6:** the cap loses 25.6R and is dropped.
+  - **Forward:** 18 bets, p = 0.116, below the first checkpoint.
+  - By the table: no challenge on these five; the next round goes to D4 and D11.
+- **Parity events, read-only at 23:06 UTC: none.**
+- **Structural candidate A3** (the auto-pause becomes an alert) is written as `review/patches/A3-pair-quality-alert.patch` against `dev` `c1d359b`, in `wt/phase6-patches`:
+  - `tsc` exit 0;
+  - eslint on the changed files exit 0;
+  - `vitest run` exit 0: 157 files, 3,041 passed, 12 expected fail;
+  - `git apply --check -R` on the worktree exit 0.

@@ -1,6 +1,6 @@
 # 06 — Round 1: pre-registration (T0, D1, D2, D6's check, the forward test)
 
-**Date:** 2026-12-14 · **Status:** written and committed before any run (`84e7892`). Amended the same day after the skeptical reviewer's pass (Appendix A, `cb46630`), then with the operator's four decisions and five amendments of 14 December (§0), which a second reviewer pass checked (Appendix B). **Nothing has run.** Each test runs once, in the order T0, D1, D2, D6's check, the forward test. Results go in `review/06b-round1-results.md`. This file is not edited after the runs, except to say where the results are.
+**Date:** 2026-12-14 · **Status:** written and committed before any run (`84e7892`). Amended the same day after the skeptical reviewer's pass (Appendix A, `cb46630`), then with the operator's four decisions and five amendments of 14 December (§0), which a second reviewer pass checked (Appendix B). **Run once each on 14 December, 22:48 to 23:05 UTC, at `b4aac5a`. Results: `review/06b-round1-results.md`.** This file is not edited after the runs, except to say where the results are.
 
 ## 0. After the reviewer's pass: what changed, and the operator's decisions
 
@@ -314,9 +314,9 @@ Each read of pre-2015 data, what was looked at, and what it was for. A direction
 | H0b | 2026-12-14 | two `node -e` reads of the H4 and D pins | per year, the count of bars opening from Friday 17:00 to Sunday 17:00 New York, flat or not, and for eight non-flat ones their New York time, tick count and range as a percentage of price. No return | the weekend-bar rule (§1) |
 | H0c | 2026-12-14 | one `node -e` read of the H4 pin, after the reviewer's pass | with weekend bars dropped: H4 counts by year, and every intraweek gap over 6 bars (dates and New York times) | whether the start-date rule as written gives 2007 on the cleaned bars: it does (§0, decision 1) |
 | H0d | 2026-12-14 | the second reviewer's pass: one `git grep` that did not exclude `review/data/` (accidental) | about 2 KB reached the reviewer's context: the header of the D hold-out pin and its first eight or so daily bars, 2006-03-19 to 2006-03-27, all before S. The full match output (about 19.7 MB, which probably held hold-out and second-locked-window pin contents) was written to the reviewing session's tool-output store, never opened, and deleted unopened by this session at about 22:42 UTC | nothing; reported by the reviewer itself (Appendix B) |
-| H1 | (to run) | T0 | the deployed set's trades and challenge paths in three cost cases; the force-closes; each member's equity path against the 10% stop; the spike-bar list, read by the script for the exclusion and never printed | T0's decision; the other cases, the second way and the spike-bar exclusion decide nothing |
-| H2 | (to run) | D1 | eligible bars, the replica's outcomes, deployed versus placebo means | D1's hold-out decision |
-| H3 | (to run) | D2 | session closes, the stack and three comparators | D2's hold-out comparison |
+| H1 | 2026-12-14, results in 06b | T0 | the deployed set's trades and challenge paths in three cost cases; the force-closes; each member's equity path against the 10% stop; the spike-bar list, read by the script for the exclusion and never printed | T0's decision; the other cases, the second way and the spike-bar exclusion decide nothing |
+| H2 | 2026-12-14, results in 06b | D1 | eligible bars, the replica's outcomes, deployed versus placebo means | D1's hold-out decision |
+| H3 | 2026-12-14, results in 06b | D2 | session closes, the stack and three comparators | D2's hold-out comparison |
 
 **Correction to H0 (reviewer L6).** The manifest file also holds the OHLC of up to 40 bars per series whose close moved more than a threshold (29 such H4 bars in all; 20 in 2008). "No returns" in `review/log.md` was wrong for the file. The session read only the count of these bars, not their list (on 14 December it also read the field names of one entry, to write the exclusion, and no value). The reviewer read the first two (May 2006, before S). No rule for bad ticks is applied, by the operator's decision; the canonical pins had none either.
 

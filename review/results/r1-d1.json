@@ -1,0 +1,120 @@
+{
+ "checks": {
+  "ok": true,
+  "stop_reason": null,
+  "trades_in_holdout": 638,
+  "replica_mismatches": 0,
+  "ineligible_entries": 0,
+  "signal_exits": 0,
+  "force_closes": [],
+  "examples": [],
+  "last_entry_by_member": {
+   "ARB rr3_lb3": "2014-12-08T18:00:00.000Z",
+   "Engulfing rr3_lb6": "2014-10-13T17:00:00.000Z",
+   "ARB rr25_lb3": "2014-12-09T14:00:00.000Z",
+   "OutsideBar v2 rr3_lb3": "2014-12-11T14:00:00.000Z",
+   "Engulfing25 rr25_lb4": "2014-12-12T06:00:00.000Z"
+  },
+  "entries_before_start": 55
+ },
+ "in_sample": {
+  "period": "in_sample_2015_to_2026-07-09",
+  "deployed": {
+   "trades": 862,
+   "bets": 557,
+   "mean_r_A": 0.2639490154845384
+  },
+  "N1_month_matched": {
+   "draws": 2000,
+   "mean_of_means": 0.1017220330107809,
+   "p05": -0.009598205122521648,
+   "p50": 0.10016964730483789,
+   "p95": 0.21366529399237713,
+   "p99": 0.26149333591363305,
+   "p_value_one_sided": 0.009495252373813094,
+   "share_of_trades_by_fallback": {
+    "slot_to_month": 0,
+    "split_siblings": 0,
+    "with_replacement": 0
+   }
+  },
+  "N2_month_and_slot_matched_PRIMARY": {
+   "draws": 2000,
+   "mean_of_means": 0.06395794708592724,
+   "p05": -0.04261539463360501,
+   "p50": 0.064628981133325,
+   "p95": 0.1685506430841306,
+   "p99": 0.21176211733840425,
+   "p_value_one_sided": 0.0029985007496251873,
+   "share_of_trades_by_fallback": {
+    "slot_to_month": 0,
+    "split_siblings": 0,
+    "with_replacement": 0
+   }
+  },
+  "n2_degenerate": {
+   "share_not_slot_matched": 0,
+   "threshold": 0.1,
+   "degenerate": false
+  },
+  "passes": true,
+  "eligible_bars_by_member": {
+   "ARB rr3_lb3": 4919,
+   "Engulfing rr3_lb6": 5445,
+   "ARB rr25_lb3": 4919,
+   "OutsideBar v2 rr3_lb3": 7146,
+   "Engulfing25 rr25_lb4": 7146
+  }
+ },
+ "holdout": {
+  "period": "holdout_2007_to_2014",
+  "deployed": {
+   "trades": 638,
+   "bets": 420,
+   "mean_r_A": 0.002990854805624326
+  },
+  "N1_month_matched": {
+   "draws": 2000,
+   "mean_of_means": 0.014731020782778798,
+   "p05": -0.10949129297972697,
+   "p50": 0.01500736590004513,
+   "p95": 0.14040371007340188,
+   "p99": 0.20415099819018936,
+   "p_value_one_sided": 0.5577211394302849,
+   "share_of_trades_by_fallback": {
+    "slot_to_month": 0,
+    "split_siblings": 0,
+    "with_replacement": 0
+   }
+  },
+  "N2_month_and_slot_matched_PRIMARY": {
+   "draws": 2000,
+   "mean_of_means": 0.006371688378351966,
+   "p05": -0.1164636066920929,
+   "p50": 0.0063958096960908956,
+   "p95": 0.13129305549385759,
+   "p99": 0.1903454552005263,
+   "p_value_one_sided": 0.5177411294352824,
+   "share_of_trades_by_fallback": {
+    "slot_to_month": 0,
+    "split_siblings": 0,
+    "with_replacement": 0
+   }
+  },
+  "n2_degenerate": {
+   "share_not_slot_matched": 0,
+   "threshold": 0.1,
+   "degenerate": false
+  },
+  "passes": false,
+  "eligible_bars_by_member": {
+   "ARB rr3_lb3": 2823,
+   "Engulfing rr3_lb6": 3382,
+   "ARB rr25_lb3": 2823,
+   "OutsideBar v2 rr3_lb3": 5037,
+   "Engulfing25 rr25_lb4": 5037
+  }
+ },
+ "fails_in_either_period": true,
+ "generated_at": "2026-12-14T22:59:57.150Z"
+}

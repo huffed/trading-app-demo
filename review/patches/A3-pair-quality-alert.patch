@@ -1,0 +1,422 @@
+A3 — the pair-quality rule alerts instead of auto-pausing on the scan path
+=========================================================================
+
+Applies to: dev at c1d359b (#355). Check with git apply --check before use; dev has moved since (#356 to #358).
+Status: a proposal from the skeptical audit (review/01-audit.md A3; Phase 6 structural candidates). Not merged,
+not pushed as a branch. A PR carrying it changes fenced live paths, so its title needs
+"[changes fenced live paths]" and it waits for review/VERDICT.md on dev (decisions 0006, 0015).
+
+What it changes
+- src/lib/scan/pair-quality.ts: evaluatePairQuality evaluates each watchlisted pair and writes nothing;
+  evaluateAndPrune now uses it and still pauses (it is called only by the manual admin route).
+- src/lib/scan/engine.ts: after a scan-path close, a pair that fails the rule (>= 8 decided trades, win rate
+  <= 30%) is logged as pair_quality_alert and keeps trading. Rows already paused stay paused.
+- supabase/migrations/00053_pair_quality_alert_event.sql: allows the new event type in activity_log's check.
+- Types, labels and icons for the event; tests for both paths.
+
+Why
+- 01 A3: this live-only, self-modifying pause, replayed over the deployed union (872 trades), left 46 trades and
+  paused every algorithm between 2015-09 and 2016-01. The backtest has no such rule, so with this patch live and
+  backtest agree on it; no new backtest is needed for the change itself.
+
+What it does not do
+- It does not unpause anything. It does not change the hour filter (off since 25 November by configuration).
+- The alert repeats on each scan-path close while the pair stays below the line; there is no de-duplication.
+
+Checked in the throwaway worktree (wt/phase6-patches, pnpm install --frozen-lockfile done when it was created):
+- pnpm exec tsc --noEmit -p tsconfig.json: exit 0
+- pnpm exec eslint on the changed files: exit 0 (0 errors; 2 warnings on untouched lines)
+- pnpm exec vitest run: exit 0, 157 files, 3041 passed, 12 expected fail
+Not checked: the migration against a database (no session applies migrations); the UI by eye.
+
+diff --git a/src/components/algorithms/algo-activity-panel.tsx b/src/components/algorithms/algo-activity-panel.tsx
+index 9b0d1a5..acb8932 100644
+--- a/src/components/algorithms/algo-activity-panel.tsx
++++ b/src/components/algorithms/algo-activity-panel.tsx
+@@ -45,6 +45,7 @@ const EVENT_ICONS: Record<ActivityEventType, React.ReactNode> = {
+   take_profit_hit: <Target className="h-3.5 w-3.5 text-[var(--profit)]" />,
+   error: <AlertCircle className="h-3.5 w-3.5 text-destructive" />,
+   pair_auto_paused: <PauseCircle className="h-3.5 w-3.5 text-yellow-500" />,
++  pair_quality_alert: <PauseCircle className="h-3.5 w-3.5 text-yellow-500" />,
+   daily_loss_halt: <ShieldAlert className="h-3.5 w-3.5 text-[var(--loss)]" />,
+   portfolio_halt: <ShieldAlert className="h-3.5 w-3.5 text-[var(--loss)]" />,
+   drift_halt: <TrendingDown className="h-3.5 w-3.5 text-[var(--loss)]" />,
+diff --git a/src/components/algorithms/algo-evaluation-log-section.tsx b/src/components/algorithms/algo-evaluation-log-section.tsx
+index 7d6e85a..442723b 100644
+--- a/src/components/algorithms/algo-evaluation-log-section.tsx
++++ b/src/components/algorithms/algo-evaluation-log-section.tsx
+@@ -27,6 +27,7 @@ const EVENT_BADGE: Record<string, { label: string; variant: BadgeVariant }> = {
+   drift_halt: { label: "drift halt", variant: "destructive" },
+   portfolio_halt: { label: "portfolio halt", variant: "destructive" },
+   pair_auto_paused: { label: "pair paused", variant: "destructive" },
++  pair_quality_alert: { label: "pair alert", variant: "secondary" },
+   broker_reconciliation_drift: { label: "reconcile drift", variant: "destructive" },
+   error: { label: "error", variant: "destructive" },
+ };
+diff --git a/src/components/dashboard/activity-panel.tsx b/src/components/dashboard/activity-panel.tsx
+index 7fad4c4..f63d6ea 100644
+--- a/src/components/dashboard/activity-panel.tsx
++++ b/src/components/dashboard/activity-panel.tsx
+@@ -43,6 +43,7 @@ const EVENT_ICONS: Record<ActivityEventType, React.ReactNode> = {
+   take_profit_hit: <Target className="h-3.5 w-3.5 text-[var(--profit)]" />,
+   error: <AlertCircle className="h-3.5 w-3.5 text-destructive" />,
+   pair_auto_paused: <PauseCircle className="h-3.5 w-3.5 text-yellow-500" />,
++  pair_quality_alert: <PauseCircle className="h-3.5 w-3.5 text-yellow-500" />,
+   daily_loss_halt: <ShieldAlert className="h-3.5 w-3.5 text-[var(--loss)]" />,
+   portfolio_halt: <ShieldAlert className="h-3.5 w-3.5 text-[var(--loss)]" />,
+   drift_halt: <TrendingDown className="h-3.5 w-3.5 text-[var(--loss)]" />,
+diff --git a/src/hooks/use-evaluation-log.ts b/src/hooks/use-evaluation-log.ts
+index 0616193..f29a8ac 100644
+--- a/src/hooks/use-evaluation-log.ts
++++ b/src/hooks/use-evaluation-log.ts
+@@ -34,6 +34,7 @@ export const EVALUATION_EVENT_TYPES = [
+   "drift_halt",
+   "portfolio_halt",
+   "pair_auto_paused",
++  "pair_quality_alert",
+   "broker_reconciliation_drift",
+   "error",
+ ] as const;
+diff --git a/src/lib/constants/algorithm.ts b/src/lib/constants/algorithm.ts
+index 9818e75..5f3e5b3 100644
+--- a/src/lib/constants/algorithm.ts
++++ b/src/lib/constants/algorithm.ts
+@@ -112,6 +112,7 @@ export const ACTIVITY_TYPE_LABELS: Record<string, string> = {
+   take_profit_hit: "Take Profit Hit",
+   error: "Error",
+   pair_auto_paused: "Pair Auto-Paused",
++  pair_quality_alert: "Pair Quality Alert",
+   daily_loss_halt: "Daily Loss Halt",
+   portfolio_halt: "Portfolio Halt",
+   drift_halt: "Drift Halt",
+diff --git a/src/lib/scan/engine.test.ts b/src/lib/scan/engine.test.ts
+index 4f01cf4..94e971f 100644
+--- a/src/lib/scan/engine.test.ts
++++ b/src/lib/scan/engine.test.ts
+@@ -68,7 +68,7 @@ import { scanAlgorithm } from "./engine";
+ import { processTicker } from "./engine-process-ticker";
+ import { logActivity } from "./helpers";
+ import { resolveBrokerContext } from "./live-execution";
+-import { evaluateAndPrune } from "./pair-quality";
++import { evaluatePairQuality } from "./pair-quality";
+ import type { SupabaseClient } from "@supabase/supabase-js";
+ 
+ vi.mock("@/lib/market-data/interval", () => ({
+@@ -96,7 +96,7 @@ vi.mock("./helpers", () => ({ logActivity: vi.fn() }));
+ vi.mock("./live-execution", () => ({
+   resolveBrokerContext: vi.fn().mockResolvedValue(null),
+ }));
+-vi.mock("./pair-quality", () => ({ evaluateAndPrune: vi.fn() }));
++vi.mock("./pair-quality", () => ({ evaluatePairQuality: vi.fn() }));
+ 
+ const mockedTimeframeInterval = vi.mocked(timeframeToInterval);
+ const mockedGetCached = vi.mocked(getCachedPrices);
+@@ -109,7 +109,7 @@ const mockedExecuteDriftHalt = vi.mocked(executeDriftHalt);
+ const mockedProcessTicker = vi.mocked(processTicker);
+ const mockedLogActivity = vi.mocked(logActivity);
+ const mockedResolveBroker = vi.mocked(resolveBrokerContext);
+-const mockedEvalPrune = vi.mocked(evaluateAndPrune);
++const mockedEvalQuality = vi.mocked(evaluatePairQuality);
+ 
+ // ---- Supabase mock — only used for loadOpenPositions + last_scanned_at + backtest_results
+ interface SupabaseMockBag {
+@@ -227,7 +227,7 @@ beforeEach(() => {
+   });
+   mockedLogActivity.mockResolvedValue(undefined);
+   mockedResolveBroker.mockResolvedValue(null);
+-  mockedEvalPrune.mockResolvedValue([]);
++  mockedEvalQuality.mockResolvedValue([]);
+   mockedGetCached.mockResolvedValue(makeBars(30));
+   mockedFetchDaily.mockResolvedValue(makeBars(30));
+ });
+@@ -450,43 +450,43 @@ describe("scanAlgorithm — per-ticker processing", () => {
+ // ======================================================================
+ 
+ describe("scanAlgorithm — post-close analytics gating", () => {
+-  it("positions_closed > 0 → runPostCloseAnalytics fires (evaluateAndPrune + detectDrift)", async () => {
++  it("positions_closed > 0 → runPostCloseAnalytics fires (evaluatePairQuality + detectDrift)", async () => {
+     const { supabase } = makeSupabaseMock();
+     mockedProcessTicker.mockImplementation(async (_s, _u, _a, _t, _p, result) => {
+       result.tickers_scanned++;
+       result.positions_closed++;
+     });
+     await scanAlgorithm(supabase, "user-1", makeAlgo());
+-    expect(mockedEvalPrune).toHaveBeenCalledWith(expect.anything(), "algo-1");
++    expect(mockedEvalQuality).toHaveBeenCalledWith(expect.anything(), "algo-1");
+     expect(mockedDetectDrift).toHaveBeenCalled();
+   });
+ 
+   it("positions_closed = 0 → runPostCloseAnalytics SKIPPED (no DB round-trip on quiet ticks)", async () => {
+     const { supabase } = makeSupabaseMock();
+     await scanAlgorithm(supabase, "user-1", makeAlgo());
+-    expect(mockedEvalPrune).not.toHaveBeenCalled();
++    expect(mockedEvalQuality).not.toHaveBeenCalled();
+     expect(mockedDetectDrift).not.toHaveBeenCalled();
+   });
+ 
+-  it("pair-quality auto-pause → logActivity for each pruned (except already_paused)", async () => {
++  it("pair quality → an alert for each flagged pair not already paused, and no pause (audit A3)", async () => {
+     const { supabase } = makeSupabaseMock();
+     mockedProcessTicker.mockImplementation(async (_s, _u, _a, _t, _p, result) => {
+       result.tickers_scanned++;
+       result.positions_closed++;
+     });
+-    mockedEvalPrune.mockResolvedValue(
+-      asFixture<Awaited<ReturnType<typeof evaluateAndPrune>>>([
+-        { ticker: "XAU/USD", pruned: true, reason: "low_winrate", stats: { wr: 0.1 } },
+-        { ticker: "EUR/USD", pruned: true, reason: "already_paused", stats: {} }, // skipped
+-        { ticker: "GBP/USD", pruned: false, reason: "ok", stats: { wr: 0.6 } }, // not pruned
++    mockedEvalQuality.mockResolvedValue(
++      asFixture<Awaited<ReturnType<typeof evaluatePairQuality>>>([
++        { watchlistId: "w1", ticker: "XAU/USD", alreadyPaused: false, flagged: true, reason: "low_winrate", stats: null },
++        { watchlistId: "w2", ticker: "EUR/USD", alreadyPaused: true, flagged: true, reason: "low_winrate", stats: null }, // skipped
++        { watchlistId: "w3", ticker: "GBP/USD", alreadyPaused: false, flagged: false, reason: null, stats: null }, // not flagged
+       ])
+     );
+     await scanAlgorithm(supabase, "user-1", makeAlgo());
+-    const autoPauseLogs = mockedLogActivity.mock.calls.filter(
+-      (c) => (c[2] as { event_type: string }).event_type === "pair_auto_paused"
+-    );
+-    expect(autoPauseLogs).toHaveLength(1); // only the low_winrate one
+-    expect((autoPauseLogs[0][2] as { ticker: string }).ticker).toBe("XAU/USD");
++    const events = mockedLogActivity.mock.calls.map((c) => c[2] as { event_type: string; ticker?: string });
++    const alerts = events.filter((e) => e.event_type === "pair_quality_alert");
++    expect(alerts).toHaveLength(1);
++    expect(alerts[0].ticker).toBe("XAU/USD");
++    expect(events.filter((e) => e.event_type === "pair_auto_paused")).toHaveLength(0);
+   });
+ 
+   it("drift severity=halt → logActivity (drift_halt) + executeDriftHalt called", async () => {
+diff --git a/src/lib/scan/engine.ts b/src/lib/scan/engine.ts
+index 485f368..d0a693b 100644
+--- a/src/lib/scan/engine.ts
++++ b/src/lib/scan/engine.ts
+@@ -24,7 +24,7 @@ import { processTicker } from "./engine-process-ticker";
+ import { checkExitTrigger } from "./exit-trigger";
+ import { logActivity } from "./helpers";
+ import { resolveBrokerContext } from "./live-execution";
+-import { evaluateAndPrune } from "./pair-quality";
++import { evaluatePairQuality } from "./pair-quality";
+ import type { SupabaseClient } from "@supabase/supabase-js";
+ 
+ // CB.H1 pass 17 (2026-06-22): position-management + per-ticker processing
+@@ -224,8 +224,9 @@ async function loadIntermarketIfNeeded(
+   return { silver, yield10y, vix };
+ }
+ 
+-/** Post-close housekeeping — pair-quality eval (auto-pause losers) +
+- *  drift detector (halt on severe decay vs backtest baseline). Drift
++/** Post-close housekeeping — pair-quality eval (alert on losers; audit A3:
++ *  the pair is no longer auto-paused here, pausing stays the operator's
++ *  call) + drift detector (halt on severe decay vs backtest baseline). Drift
+  *  halt disables live_trading_enabled but lets open positions play out
+  *  (distinct from DLL force-close). */
+ async function runPostCloseAnalytics(
+@@ -233,12 +234,12 @@ async function runPostCloseAnalytics(
+   userId: string,
+   algo: AlgorithmWithWatchlist
+ ): Promise<void> {
+-  const evals = await evaluateAndPrune(supabase, algo.id);
++  const evals = await evaluatePairQuality(supabase, algo.id);
+   for (const e of evals) {
+-    if (e.pruned && e.reason !== "already_paused") {
++    if (e.flagged && !e.alreadyPaused) {
+       await logActivity(supabase, userId, {
+         algorithm_id: algo.id,
+-        event_type: "pair_auto_paused",
++        event_type: "pair_quality_alert",
+         ticker: e.ticker,
+         details: { reason: e.reason, stats: e.stats },
+       });
+diff --git a/src/lib/scan/pair-quality.test.ts b/src/lib/scan/pair-quality.test.ts
+index 9acf2cb..113ef65 100644
+--- a/src/lib/scan/pair-quality.test.ts
++++ b/src/lib/scan/pair-quality.test.ts
+@@ -12,6 +12,7 @@
+ import { beforeEach, describe, expect, it, vi } from "vitest";
+ import {
+   evaluateAndPrune,
++  evaluatePairQuality,
+   getPairStats,
+   shouldPrune,
+   type PairStats,
+@@ -192,6 +193,18 @@ describe("evaluateAndPrune", () => {
+     expect((updates[0].payload as { auto_paused: boolean }).auto_paused).toBe(true);
+   });
+ 
++  it("evaluatePairQuality flags a failing ticker and writes nothing (audit A3: the scan path alerts)", async () => {
++    const { supabase, updates } = makeSupabase({
++      watchlist: [{ id: "w1", ticker: "XAU/USD", auto_paused: false }],
++      pairData: Array.from({ length: 10 }, (_, k) => ({ ticker: "XAU/USD", realized_pnl: k < 2 ? 10 : -10 })),
++    });
++    const r = await evaluatePairQuality(supabase, "algo-1");
++    expect(r).toHaveLength(1);
++    expect(r[0].flagged).toBe(true);
++    expect(r[0].alreadyPaused).toBe(false);
++    expect(updates).toHaveLength(0);
++  });
++
+   it("empty watchlist → returns empty array, no queries beyond watchlist load", async () => {
+     const { supabase } = makeSupabase({ watchlist: [] });
+     const r = await evaluateAndPrune(supabase, "algo-1");
+diff --git a/src/lib/scan/pair-quality.ts b/src/lib/scan/pair-quality.ts
+index 6a65d87..38bb721 100644
+--- a/src/lib/scan/pair-quality.ts
++++ b/src/lib/scan/pair-quality.ts
+@@ -146,52 +146,72 @@ export function shouldPrune(
+   return { prune: false, reason: null };
+ }
+ 
++export interface PairEvaluation {
++  watchlistId: string;
++  ticker: string;
++  stats: PairStats | null;
++  /** The row is already auto-paused (manual unpause is required before it trades again). */
++  alreadyPaused: boolean;
++  /** The pair fails the quality rule: what the auto-pause would act on. */
++  flagged: boolean;
++  reason: string | null;
++}
++
+ /**
+- * Sweep an algorithm's watchlist, evaluate each ticker, and auto-pause
+- * the ones that fail. Returns one entry per ticker evaluated so callers
+- * can log/report what changed.
++ * Evaluate each watchlisted ticker of an algorithm against the quality rule without changing anything.
++ * The scan path uses this to alert (audit A3: a live-only, self-modifying pause would have shut every
++ * deployed algorithm down on history); `evaluateAndPrune` uses it to pause on request.
+  */
+-export async function evaluateAndPrune(
++export async function evaluatePairQuality(
+   supabase: SupabaseClient,
+   algorithmId: string,
+   config: PairQualityConfig = DEFAULT_PAIR_QUALITY_CONFIG
+-): Promise<{ ticker: string; stats: PairStats | null; pruned: boolean; reason: string | null }[]> {
++): Promise<PairEvaluation[]> {
+   const { data: watchlist } = await supabase
+     .from("algorithm_watchlist")
+     .select("id, ticker, auto_paused")
+     .eq("algorithm_id", algorithmId);
+   const rows = (watchlist ?? []) as { id: string; ticker: string; auto_paused: boolean }[];
+   if (rows.length === 0) return [];
+-
+   const allStats = await getAllPairStats(supabase, algorithmId);
+-  const results: { ticker: string; stats: PairStats | null; pruned: boolean; reason: string | null }[] =
+-    [];
++  return rows.map((row) => {
++    const stats = allStats.get(row.ticker) ?? null;
++    const decision = shouldPrune(stats, config);
++    return { watchlistId: row.id, ticker: row.ticker, stats, alreadyPaused: row.auto_paused, flagged: decision.prune, reason: decision.reason };
++  });
++}
+ 
+-  for (const row of rows) {
+-    if (row.auto_paused) {
++/**
++ * Sweep an algorithm's watchlist, evaluate each ticker, and auto-pause
++ * the ones that fail. Returns one entry per ticker evaluated so callers
++ * can log/report what changed. Since audit A3 only the manual admin route
++ * calls this; the scan path alerts through `evaluatePairQuality`.
++ */
++export async function evaluateAndPrune(
++  supabase: SupabaseClient,
++  algorithmId: string,
++  config: PairQualityConfig = DEFAULT_PAIR_QUALITY_CONFIG
++): Promise<{ ticker: string; stats: PairStats | null; pruned: boolean; reason: string | null }[]> {
++  const evals = await evaluatePairQuality(supabase, algorithmId, config);
++  const results: { ticker: string; stats: PairStats | null; pruned: boolean; reason: string | null }[] = [];
++  for (const e of evals) {
++    if (e.alreadyPaused) {
+       // Already paused — skip re-evaluating; manual unpause is required
+       // before the algo can trade this ticker again.
+-      results.push({ ticker: row.ticker, stats: allStats.get(row.ticker) ?? null, pruned: true, reason: "already_paused" });
++      results.push({ ticker: e.ticker, stats: e.stats, pruned: true, reason: "already_paused" });
+       continue;
+     }
+-    const stats = allStats.get(row.ticker) ?? null;
+-    const decision = shouldPrune(stats, config);
+-    if (decision.prune) {
++    if (e.flagged) {
+       await supabase
+         .from("algorithm_watchlist")
+         .update({
+           auto_paused: true,
+           auto_paused_at: new Date().toISOString(),
+-          auto_paused_reason: decision.reason,
++          auto_paused_reason: e.reason,
+         })
+-        .eq("id", row.id);
++        .eq("id", e.watchlistId);
+     }
+-    results.push({
+-      ticker: row.ticker,
+-      stats,
+-      pruned: decision.prune,
+-      reason: decision.reason,
+-    });
++    results.push({ ticker: e.ticker, stats: e.stats, pruned: e.flagged, reason: e.reason });
+   }
+   return results;
+ }
+diff --git a/src/types/activity.ts b/src/types/activity.ts
+index 4baa054..f5a9183 100644
+--- a/src/types/activity.ts
++++ b/src/types/activity.ts
+@@ -9,6 +9,7 @@ export type ActivityEventType =
+   | "take_profit_hit"
+   | "error"
+   | "pair_auto_paused"
++  | "pair_quality_alert"
+   | "daily_loss_halt"
+   | "portfolio_halt"
+   | "drift_halt"
+diff --git a/supabase/migrations/00053_pair_quality_alert_event.sql b/supabase/migrations/00053_pair_quality_alert_event.sql
+new file mode 100644
+index 0000000..9750565
+--- /dev/null
++++ b/supabase/migrations/00053_pair_quality_alert_event.sql
+@@ -0,0 +1,44 @@
++-- 00053 — pair_quality_alert event (audit A3).
++--
++-- The scan path no longer auto-pauses a pair that fails the pair-quality rule
++-- (>= 8 decided trades, win rate <= 30%); it logs `pair_quality_alert` and the
++-- pair keeps trading until the operator decides. The audit (review/01-audit.md
++-- A3) found that this live-only, self-modifying pause, replayed over the
++-- deployed union, would have paused every algorithm between 2015-09 and
++-- 2016-01. `pair_auto_paused` stays allowed: the manual admin route
++-- (/api/admin/evaluate-pairs) still pauses on request, and old rows keep it.
++
++alter table public.activity_log
++  drop constraint activity_log_event_type_check;
++
++alter table public.activity_log
++  add constraint activity_log_event_type_check
++  check (event_type in (
++    'scan_started',
++    'scan_completed',
++    'signal_detected',
++    'signal_no_action',
++    'position_opened',
++    'position_closed',
++    'stop_loss_hit',
++    'take_profit_hit',
++    'error',
++    'pair_auto_paused',
++    'pair_quality_alert',
++    'daily_loss_halt',
++    'portfolio_halt',
++    'drift_halt',
++    'divergence_halt',
++    'live_order_placed',
++    'live_order_failed',
++    'live_order_closed',
++    'live_close_failed',
++    'scan_overdue',
++    'broker_reconciliation_drift',
++    'manage_tick',
++    'cron_idle',
++    'alpha_decay_pause',
++    'wfo_rules_updated',
++    'regime_route_switched',
++    'alpha_decay_tick'
++  ));
