@@ -169,4 +169,11 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
   - G2a: 0 of 862 entries were ineligible.
   - G2b first failed, because `daily_loss_halt_pct: 0` halts on any loss (`prop-firm-backtest.ts:291-299`). With `daily_loss_limit: 0` it passed at 100% both ways for all five members. The debug script used to find this, `_debug-g2.ts`, was deleted after use.
   - G3: harness swap A gives 0.2570 against 02a's 0.2549 (actual against nominal notional).
+- **The pull (`pnpm exec tsx review/scripts/fetch-holdout-pins.ts`, exit 0, 17:29 UTC).**
+  - OANDA has XAU/USD from 2006-03-19.
+  - January 2015 is identical to the canonical pins bar for bar: D 21 of 21, H4 125 of 125, H1 494 of 494, M30 973 of 973.
+  - Pinned, with hashes: the hold-out D, H4, H1 and M30 (2,627, 14,410, 55,387 and 108,453 bars); the second locked window (32, 192, 732 and 1,463 bars); FRED FEDFUNDS monthly (869 rows).
+  - Manifest: `review/data/holdout-manifest-2026-12-14.json`.
+  - **S = 2007-01-01** by the rule. "Too short" does not apply: about 208 bets expected.
+  - **Weekend bars** (720 H4 and 318 D from 2007, most of them flat) are dropped on load by a rule added before any run (06-improvements §1). The pooled spread quantiles could not be computed, because bid and ask were not kept per bar; the median of the yearly figures stands in (headline 1.478 bp a side, harsher 4.506). Both are recorded as departures from the rules as written.
 - **The pull asks for price=MBA.** Only mid prices are pinned, the canonical price type. Bid and ask at each bar's close feed only the manifest's spread table, which the spread rule above needs. That reads "state the spread assumption for the early years" as wanting it measured, not assumed.

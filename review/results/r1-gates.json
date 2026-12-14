@@ -1,0 +1,107 @@
+{
+ "g1_replica_exits": {
+  "trades": 862,
+  "identical": 862,
+  "share": 1,
+  "mismatch_kinds": {},
+  "examples": [],
+  "r_replica_minus_engine_nominal": {
+   "mean": 0.008978555003833827,
+   "sd": 0.07520470765570451,
+   "max_abs": 0.6237396613141764
+  }
+ },
+ "g2_eligibility": {
+  "union_entries_not_eligible": 0,
+  "union_entries": 862,
+  "always_true_engine": [
+   {
+    "member": "ARB rr3_lb3",
+    "engine_entries": 364,
+    "entries_not_eligible": 0,
+    "eligible_bars": 4919,
+    "flat_eligible_bars_from_300": 363,
+    "of_which_engine_entered": 363,
+    "share": 1
+   },
+   {
+    "member": "Engulfing rr3_lb6",
+    "engine_entries": 243,
+    "entries_not_eligible": 0,
+    "eligible_bars": 5445,
+    "flat_eligible_bars_from_300": 242,
+    "of_which_engine_entered": 242,
+    "share": 1
+   },
+   {
+    "member": "ARB rr25_lb3",
+    "engine_entries": 415,
+    "entries_not_eligible": 0,
+    "eligible_bars": 4919,
+    "flat_eligible_bars_from_300": 409,
+    "of_which_engine_entered": 409,
+    "share": 1
+   },
+   {
+    "member": "OutsideBar v2 rr3_lb3",
+    "engine_entries": 509,
+    "entries_not_eligible": 0,
+    "eligible_bars": 7146,
+    "flat_eligible_bars_from_300": 508,
+    "of_which_engine_entered": 508,
+    "share": 1
+   },
+   {
+    "member": "Engulfing25 rr25_lb4",
+    "engine_entries": 490,
+    "entries_not_eligible": 0,
+    "eligible_bars": 7146,
+    "flat_eligible_bars_from_300": 484,
+    "of_which_engine_entered": 484,
+    "share": 1
+   }
+  ]
+ },
+ "g3_swap": {
+  "mean_r_swap_free": 0.34299902284250194,
+  "mean_r_A_harness": 0.2570399447634329,
+  "mean_r_A_02a_first_order": 0.2549,
+  "notional_check": {
+   "n": 862,
+   "from_pnl": 862,
+   "agree_within_tol": 522,
+   "median_ratio": 0.9848460770727393
+  }
+ },
+ "inputs": {
+  "independent_bets": 557,
+  "bets_per_year": {
+   "2015": 37,
+   "2016": 60,
+   "2017": 46,
+   "2018": 44,
+   "2019": 51,
+   "2020": 42,
+   "2021": 26,
+   "2022": 38,
+   "2023": 52,
+   "2024": 54,
+   "2025": 80,
+   "2026": 27
+  },
+  "min_full_year": {
+   "year": "2021",
+   "bets": 26,
+   "per_month": 2.1666666666666665
+  },
+  "per_bet_r_A": {
+   "mean": 0.2561496568083274,
+   "sd": 1.7181590663127453
+  },
+  "per_trade_r_A": {
+   "mean": 0.2570399447634329,
+   "sd": 1.7419171710814794
+  }
+ },
+ "generated_at": "2026-12-14T17:12:52.549Z"
+}
