@@ -75,7 +75,7 @@ export function statements(sql: string): string[] {
 const DEPTH: Partial<Record<string, number>> = { "(": 1, ")": -1 };
 
 /** Splits at the commas outside parentheses and quotes. */
-function topLevel(list: string): string[] {
+export function topLevel(list: string): string[] {
   const parts: string[] = [];
   let depth = 0;
   let quoted = false;
@@ -93,9 +93,10 @@ function topLevel(list: string): string[] {
   return [...parts, current.trim()].filter(Boolean);
 }
 
-function cannot(where: string, what: string): never {
+/** Refuses, naming the migration, what this module or ./migration-foreign-keys.ts does not read. */
+export function cannot(where: string, what: string): never {
   throw new Error(
-    `${where}: the E0 database stub cannot read ${what} (tests/helpers/migration-schema.ts)`
+    `${where}: the E0 database stub cannot read ${what} (tests/helpers/migration-*.ts)`
   );
 }
 
