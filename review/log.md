@@ -176,6 +176,7 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
   - Manifest: `review/data/holdout-manifest-2026-12-14.json`.
   - **S = 2007-01-01** by the rule. "Too short" does not apply: about 208 bets expected.
   - **Weekend bars** (720 H4 and 318 D from 2007, most of them flat) are dropped on load by a rule added before any run (06-improvements §1). The pooled spread quantiles could not be computed, because bid and ask were not kept per bar; the median of the yearly figures stands in (headline 1.478 bp a side, harsher 4.506). Both are recorded as departures from the rules as written.
+- **The pull asks for price=MBA.** Only mid prices are pinned, the canonical price type. Bid and ask at each bar's close feed only the manifest's spread table, which the spread rule above needs. That reads "state the spread assumption for the early years" as wanting it measured, not assumed.
 - **Pre-registration committed before any run** (`84e7892`): `review/06-improvements.md`, the scripts `r1-*.ts`, the hold-out and locked2 pins, the manifest, the paper record input (25 trades, −$5,779.88, read-only from the database) and the gate results.
 - **The skeptical-reviewer pass (fresh context, read-only, about 14 minutes).**
   - Verdict "do not run": 2 Critical, 1 High, 6 Medium and 8 Low, verbatim in 06-improvements Appendix A.
@@ -186,7 +187,6 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
   - `make typecheck` exit 0; `make lint` exit 0, 0 errors, 166 warnings (17:54 UTC).
 - **Parity events (auto-pause), read-only at about 17:40 UTC: none.** No watchlist row is auto-paused and no position opened or closed since 16:20 UTC. The two ARB positions of 4 December are still open; the last scan was 17:30:20 UTC.
 - **Patch worktree** created for the structural candidates: `~/Documents/trading-app/wt/phase6-patches`, detached at `origin/dev` `c1d359b` (`dev` moved during the session: #355 merged). `pnpm install --frozen-lockfile` exit 0. No patch written yet.
-- **The pull asks for price=MBA.** Only mid prices are pinned, the canonical price type. Bid and ask at each bar's close feed only the manifest's spread table, which the spread rule above needs. That reads "state the spread assumption for the early years" as wanting it measured, not assumed.
 - **The operator's four decisions and five amendments (14 December, second message).** In full in 06-improvements §0:
   - weekend bars dropped (S = 2007);
   - the member drawdown stop off on the hold-out, with each member's crossing reported;
@@ -202,3 +202,15 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
     - the cost cases, yearly spreads and outcomes came out as specified.
   - To read the spike list's field names for the exclusion, one `node -e` printed the keys and types of the first entry and the list's length, and no value.
 - **The parity list** now has a file, `review/parity-list.md`. It records the quota answer: the quota runs out only on busy days (two or more algorithms holding), which every day since 5 December has been (inferred).
+- **The second skeptical-reviewer pass** (fresh context, read-only, about 16 minutes, on `git diff 84e7892 f460d16 -- review/`).
+  - Verdict "run": no Critical or High, one Medium, twelve Low. Verbatim in 06-improvements Appendix B.
+  - Fixed: M1 (a force-close must sit strictly before the replica's own exit), L3, L5, L6, L7, L9, L10, L11 and L12. Disclosed: L1, L2, L4 and L8.
+  - **An accidental read during the pass.** One of the reviewer's `git grep` calls did not exclude `review/data/`.
+    - About 2 KB reached its context: the D hold-out pin's header and its first eight or so daily bars, 2006-03-19 to 2006-03-27, all before S.
+    - The full output went to the session's tool-output store. Its size (19.7 MB) and time (22:35 UTC) were checked, not its content, and it was deleted unopened at about 22:42 UTC.
+    - Entered in the hold-out ledger as H0d.
+  - `pnpm exec tsx review/scripts/r1-helper-check.ts` (in-sample pins only), exit 0. Synthetic force-closes:
+    - placed at the replica's exit bar, 862 of 862 were flagged;
+    - placed before it, 798 of 798 were located and accepted;
+    - at an unmatched price, 862 of 862 were not located.
+- **Parity events (auto-pause), read-only at 22:25 UTC: none.** No pause event and no position opened or closed since 16:00 UTC. Two positions are open; the last scan was 22:15 UTC.

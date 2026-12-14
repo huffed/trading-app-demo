@@ -176,6 +176,9 @@ function runPeriod(p: PeriodInput, seed: number): Record<string, unknown> {
           k = all[Math.floor(rng() * all.length)];
           withReplacement++;
         }
+        if (monthOf(p.h4[k].date) !== b.month || !pools.get(l)!.rOf.has(k)) {
+          throw new Error("split placebo bar outside the member's month pool");
+        }
         used.get(l)!.add(k);
         rs.push(pools.get(l)!.rOf.get(k)!);
       }

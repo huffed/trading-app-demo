@@ -168,8 +168,11 @@ export function applySwap<T extends BacktestTrade>(trades: T[], rows: SwapRow[],
   });
 }
 
-/** The trade list with a spread charged after the run: notional x 2 x bps/1e4 off pnl, bps chosen per trade (the
- *  engine charges spread on P&L only, never in fills, so this equals running with that spread). */
+/** The trade list with a spread charged after the run: notional x 2 x bps/1e4 off pnl, bps chosen per trade. The
+ *  engine charges spread on P&L only, never in fills, so the fills equal a run with that spread; but the engine's
+ *  path logic reads each trade's P&L before this charge (the re-entry cooldown after a loss, the 0.25R loss streak
+ *  behind the soft daily halt, the daily-loss and portfolio halts, compounded size), so a true run's trade list can
+ *  differ slightly (second reviewer L1). */
 export function applySpread<T extends BacktestTrade>(trades: T[], rows: SwapRow[], bpsOf: (t: T) => number): T[] {
   return trades.map((t, i) => ({ ...t, pnl: t.pnl - (rows[i].notional * 2 * bpsOf(t)) / 10_000 }));
 }

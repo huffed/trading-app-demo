@@ -21,7 +21,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import type { BacktestTrade } from "../../src/lib/market-data/types";
-import { dateIndexOf, loadDeployedMembers, nominalR, runSiblingAware, type Member } from "./lib/harness";
+import { dateIndexOf, loadDeployedMembers, nominalR, reconstructGeometry, runSiblingAware, type Member } from "./lib/harness";
 import { COST_CASES, HOLDOUT, HOLDOUT_DECISIONS, holdoutMembers, holdoutSeries, inHoldout, postHocSpreadBps, type CostCase } from "./lib/holdout";
 import { drawdownCrossings, engineExitBar, holdoutChecks } from "./lib/r1-checks";
 import { byExit, challengeByYear, powerOneSided, t0Outcome, T0_WORDS, tradeStats, type TradeStats } from "./lib/r1-stats";
@@ -149,8 +149,28 @@ async function main(): Promise<void> {
     decides: "nothing",
     spike_bars_listed: spikesH4.spikes_total,
     spike_bars_in_holdout_window: [...spikeMs].filter((ms) => ms >= Date.parse(HOLDOUT.start) && ms < Date.parse(HOLDOUT.endExclusive)).length,
+    // A listed spike bar that was a weekend bar is dropped on load and can never match a trade (second reviewer L6).
+    spike_bars_present_in_window_bars: h4.filter((b) => spikeMs.has(Date.parse(b.date)) && b.date >= HOLDOUT.start && b.date < HOLDOUT.endExclusive).length,
     trades_excluded: runs.headline.trades.length - clean.length,
     ...summary(tradeStats(costed(runs.headline, clean, "A"), CAP, RISK)),
+  };
+
+  // What the after-run spread changes that a run with that spread would have seen (second reviewer L1): trades it
+  // turns from a win into a loss (the engine's re-entry cooldown and streak reset read the sign), and losses it
+  // pushes past the engine's 0.25R line for the consecutive-loss streak (SIGNIFICANT_LOSS_R_THRESHOLD).
+  const afterRunEffects = (r: Run): { trades: number; win_to_loss: number; crosses_streak_line: number } => {
+    const rulesOf = rulesOfRun(r);
+    const rows = swapRows(r.trades, rulesOf, h4, idx, r.cap, r.risk, exitBarOf(r));
+    let winToLoss = 0;
+    let crosses = 0;
+    r.trades.forEach((t, k) => {
+      const g = reconstructGeometry(t, rulesOf.get(t.algo)!, h4, idx);
+      const oneR = g ? rows[k].notional * (g.slDistance / t.entry_price) : NaN;
+      const post = t.pnl - (rows[k].notional * 2 * postHocSpreadBps(t.entry_date, r.c)) / 10_000;
+      if (t.pnl > 0 && post < 0) winToLoss++;
+      if (oneR > 0 && t.pnl > -0.25 * oneR && post <= -0.25 * oneR) crosses++;
+    });
+    return { trades: r.trades.length, win_to_loss: winToLoss, crosses_streak_line: crosses };
   };
 
   // Whether and when each member would have crossed the 10% drawdown stop (switched off in these runs).
@@ -200,6 +220,7 @@ async function main(): Promise<void> {
     as_it_was_swap_C_low: caseStats.as_it_was,
     harsher_swap_A: caseStats.harsher,
     second_way_force_closes_rescored: secondWay,
+    after_run_spread_effects: { note: "trades the after-run spread turns from win to loss, or pushes past the engine's 0.25R streak line; a run with that spread would have seen them", as_it_was: afterRunEffects(runs.as_it_was), harsher: afterRunEffects(runs.harsher) },
     without_spike_bar_trades: withoutSpikes,
     drawdown_stop_10pct: { note: "from each member's realised equity over the whole run (warm-up from 2006 included, entries before 2015-01-01)", headline_100k_042: crossings(runs.headline), headline_50k_030: crossings(c50) },
     challenge_50k_030_swap_A: { trades: c50A.length, by_start_year: challenges },

@@ -4,9 +4,11 @@
  * only; these repeat them on the hold-out trades:
  *  - every trade's entry bar is eligible under `eligibleBars`;
  *  - every trade's exit is reproduced by the replica (same exit day, price to 1e-6, reason), except a `force_close`
- *    (the engine's daily-loss or portfolio halt, which the replica cannot reproduce): that trade is kept as the
- *    engine closed it, its exit bar is located (the bar of the exit day whose close, with exit slippage, is the exit
- *    price) and it is listed;
+ *    (on these rules, with max_positions 1, always the portfolio halt, which reads the siblings' solo-run P&L; the
+ *    replica cannot reproduce it): that trade is kept as the engine closed it and listed. Its exit bar must be the
+ *    one bar of the exit day whose close, with exit slippage, is the exit price, and the replica must exit strictly
+ *    after that bar (the engine settles exits on a bar before it applies the halt); otherwise it is a mismatch
+ *    (second reviewer M1, L3, L5);
  *  - no trade exits by `signal_exit` (with the member drawdown stop off there should be none);
  *  - more than five force_closes stops the run (the operator's rule: stop and ask);
  *  - each member's last entry date, and the trades entered before S (warm-up, not counted).
@@ -29,25 +31,34 @@ export function replicaMatches(t: BacktestTrade, s: SimTrade | null, h4: PriceBa
 }
 
 /** The engine's exit bar for a trade entered at bar `i`: the replica's when it reproduces the engine's exit; for a
- *  `force_close`, the first bar after entry on the exit day whose close with exit slippage equals the exit price;
- *  otherwise null. */
+ *  `force_close`, the only bar after entry on the exit day whose close with exit slippage equals the exit price
+ *  (null when none or more than one matches); otherwise null. */
 export function engineExitBar(t: BacktestTrade, rules: AlgorithmRules, h4: PriceBar[], i: number): number | null {
   if (t.exit_reason === "force_close") {
     const slip = rules.prop_firm?.slippage_bps ?? 0;
     const day = t.exit_date.slice(0, 10);
+    const matches: number[] = [];
     for (let j = i + 1; j < h4.length; j++) {
       const d = h4[j].date.slice(0, 10);
       if (d > day) {
         break;
       }
       if (d === day && Math.abs(applySlippage(h4[j].close, slip, false) - t.exit_price) <= 1e-6 * t.exit_price) {
-        return j;
+        matches.push(j);
       }
     }
-    return null;
+    return matches.length === 1 ? matches[0] : null;
   }
   const s = simulateLong(rules, h4, i);
   return replicaMatches(t, s, h4) ? s.exitIdx : null;
+}
+
+/** A force_close is consistent with the replica when its exit bar is located and the replica, from the same entry,
+ *  is still open at that bar (it exits strictly later). */
+export function forceCloseConsistent(t: BacktestTrade, rules: AlgorithmRules, h4: PriceBar[], i: number): { bar: number | null; replicaExit: number | null; consistent: boolean } {
+  const j = engineExitBar(t, rules, h4, i);
+  const s = simulateLong(rules, h4, i);
+  return { bar: j, replicaExit: s ? s.exitIdx : null, consistent: j !== null && s !== null && s.exitIdx > j };
 }
 
 export interface ForceCloseRow {
@@ -57,6 +68,7 @@ export interface ForceCloseRow {
   exit_price: number;
   located_bar: string | null;
   replica: { exit: string; price: number; reason: string } | null;
+  consistent: boolean;
 }
 
 export interface HoldoutChecks {
@@ -99,10 +111,13 @@ export function holdoutChecks(members: Member[], h4: PriceBar[], daily: PriceBar
     const s = simulateLong(rules, h4, i);
     const replica = s ? { exit: h4[s.exitIdx].date, price: s.exitPrice, reason: s.reason } : null;
     if (t.exit_reason === "force_close") {
-      const j = engineExitBar(t, rules, h4, i);
-      forceCloses.push({ algo: t.algo, entry: t.entry_date, exit_day: t.exit_date, exit_price: t.exit_price, located_bar: j === null ? null : h4[j].date, replica });
-      if (j === null) {
+      const fc = forceCloseConsistent(t, rules, h4, i);
+      forceCloses.push({ algo: t.algo, entry: t.entry_date, exit_day: t.exit_date, exit_price: t.exit_price, located_bar: fc.bar === null ? null : h4[fc.bar].date, replica, consistent: fc.consistent });
+      if (!fc.consistent) {
         mismatches++;
+        if (examples.length < 10) {
+          examples.push({ algo: t.algo, entry: t.entry_date, engine: { exit: t.exit_date, price: t.exit_price, reason: t.exit_reason, located_bar: fc.bar === null ? null : h4[fc.bar].date }, replica });
+        }
       }
       continue;
     }

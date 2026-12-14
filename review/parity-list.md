@@ -36,3 +36,4 @@ Each auto-pause is recorded here with its row and time, whenever the database is
 | Read at (UTC) | Auto-paused rows | Note |
 |---|---|---|
 | 2026-12-14, about 17:40 | none | Engulfing r080 (1 of 8) and OutsideBar (2 of 8) past the line, Engulfing25 at 1 of 7 (status of 14 December §4) |
+| 2026-12-14, 22:25 | none | no pause event and no position opened or closed since 16:00 UTC; two open; last scan 22:15 UTC |

@@ -1,0 +1,69 @@
+{
+ "ok": true,
+ "failures": [],
+ "in_sample_trades": 862,
+ "exit_bar_located": 862,
+ "synthetic_force_close": {
+  "at_replica_exit": {
+   "tried": 862,
+   "flagged_inconsistent": 862
+  },
+  "before_replica_exit": {
+   "tried": 798,
+   "located_at_bar": 798,
+   "rejected_as_ambiguous": 0,
+   "consistent": 798,
+   "wrong": 0
+  },
+  "unmatched_price": {
+   "tried": 862,
+   "not_located": 862
+  }
+ },
+ "cases": [
+  {
+   "case": "headline",
+   "spread_bps": 0.4,
+   "slippage_bps": 0.5,
+   "commission_pct": 0,
+   "max_drawdown": 0
+  },
+  {
+   "case": "as_it_was",
+   "spread_bps": 0,
+   "slippage_bps": 0.5,
+   "commission_pct": 0,
+   "max_drawdown": 0
+  },
+  {
+   "case": "harsher",
+   "spread_bps": 0,
+   "slippage_bps": 0.5,
+   "commission_pct": 0.0014,
+   "max_drawdown": 0
+  }
+ ],
+ "spreads": {
+  "headline_2007": 0,
+  "as_it_was_2007": 3.401360544217687,
+  "harsher_2008": 12.840926601263547,
+  "as_it_was_2014": 1.131060514187638
+ },
+ "outcomes": [
+  "passes",
+  "inconclusive",
+  "inconclusive",
+  "fails",
+  "fails"
+ ],
+ "drawdown_walk": [
+  {
+   "member": "x",
+   "crossed": true,
+   "first_crossing_exit_day": "2007-01-03",
+   "lowest_equity_pct": 90,
+   "lowest_on": "2007-01-03"
+  }
+ ],
+ "generated_at": "2026-12-14T22:44:12.652Z"
+}

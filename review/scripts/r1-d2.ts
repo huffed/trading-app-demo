@@ -206,7 +206,7 @@ async function main(): Promise<void> {
   const inSample = periodReturns({ key: "in_sample", h4, raw, members: base, trades: inUnion, firstSession: 102, lastSessionExclusive: raw.length });
   // Hold-out window: sessions that start at or after S and close (the next session's start) by 2015-01-01.
   const holdout = periodReturns({ key: "holdout", h4: ho.h4, raw: hoRaw, members: hoMembers, trades: hoAll.filter((t) => inHoldout(t.entry_date)), firstSession: first, lastSessionExclusive: last < 0 ? hoRaw.length : last });
-  const out = { in_sample: inSample, holdout, generated_at: new Date().toISOString() };
+  const out = { checks, in_sample: inSample, holdout, generated_at: new Date().toISOString() };
   writeFileSync("review/results/r1-d2.json", JSON.stringify(out, null, 1));
   console.log(JSON.stringify(out, null, 1));
 }
