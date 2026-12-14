@@ -4,7 +4,8 @@
  *  Swap per trade = (nights it is open at a 17:00 New York rollover, Wednesday counted three times)
  *    × a fraction of the entry price, charged on the whole position, in R = units × fraction × price / SL distance.
  *  A (the operator's reading, the headline): 0.0156% of price a night.
- *  B: 0.0196%, what one real FTMO long paid on Tuesday 24 February 2026 (10.04 on 0.1 lot at 5,126.69).
+ *  B: 0.0196% of price a night, the rate one real FTMO long paid in February 2026 (a third-party journal;
+ *     only the derived rate is kept here).
  *  C: the fed funds rate plus a markup, annualised over 360 days: C-low is calibrated to A's reading in
  *     November 2026 (markup 1.72 points), C-high to B (markup 3.41 points). Neither markup reproduces both
  *     readings, so A to C is a range, not a model.
@@ -25,7 +26,7 @@ const H4_MS = 4 * 3_600_000;
 const FED_FUNDS_ANNUAL: Record<number, number> = { 2015: 0.13, 2016: 0.4, 2017: 1.0, 2018: 1.83, 2019: 2.16, 2020: 0.38, 2021: 0.08, 2022: 1.68, 2023: 5.02, 2024: 5.14, 2025: 4.21 };
 const FED_FUNDS_2026: Record<number, number> = { 1: 3.64, 2: 3.64, 3: 3.64, 4: 3.64, 5: 3.63, 6: 3.63, 7: 3.63, 8: 3.63, 9: 3.75, 10: 3.88 };
 const MARKUP_LOW = SWAP_FRACTION * 100 * 360 - 3.88; // A's reading against October 2026's 3.88
-const FRACTION_B = 10.04 / 10 / 5126.69;
+const FRACTION_B = 0.0001958378602958244; // the derived rate, February 2026 (0.0196% of price a night)
 const MARKUP_HIGH = FRACTION_B * 100 * 360 - 3.64; // B against February 2026's 3.64
 
 type T = BacktestTrade & { algo: string };
@@ -94,7 +95,7 @@ async function main(): Promise<void> {
     { key: "A", label: "A: 0.0156% a night (operator, 18 Nov 2026), the headline", trades: adjusted(() => SWAP_FRACTION) },
     { key: "A_commission_rt", label: "A + commission 0.0014% round turn", trades: adjusted(() => SWAP_FRACTION, 0.000014) },
     { key: "A_commission_side", label: "A + commission 0.0014% per side (0.0028%)", trades: adjusted(() => SWAP_FRACTION, 0.000028) },
-    { key: "B", label: "B: 0.0196% a night (FTMO long of 24 Feb 2026)", trades: adjusted(() => FRACTION_B) },
+    { key: "B", label: "B: 0.0196% a night (an FTMO long, February 2026)", trades: adjusted(() => FRACTION_B) },
     { key: "C_low", label: "C: fed funds + 1.72 points, /360", trades: adjusted((ms) => fractionC(ms, MARKUP_LOW)) },
     { key: "C_high", label: "C: fed funds + 3.41 points, /360", trades: adjusted((ms) => fractionC(ms, MARKUP_HIGH)) },
   ];

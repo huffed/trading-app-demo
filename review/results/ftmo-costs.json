@@ -766,7 +766,7 @@
    }
   },
   "B": {
-   "label": "B: 0.0196% a night (FTMO long of 24 Feb 2026)",
+   "label": "B: 0.0196% a night (an FTMO long, February 2026)",
    "n": 862,
    "mean_r": 0.2320980742799893,
    "sd_r": 1.7335283977489304,
@@ -1315,5 +1315,5 @@
    }
   }
  },
- "generated_at": "2026-11-25T18:00:53.421Z"
+ "generated_at": "2026-12-14T16:44:37.779Z"
 }

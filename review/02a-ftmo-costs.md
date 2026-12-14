@@ -9,11 +9,11 @@
 | Item | Value | Status |
 |---|---|---|
 | Long swap | −58.41 points a night, $0.5841 an ounce, 0.0156% of price, 5.7% a year | the operator's reading, 18 November 2026 |
-| Long swap, second reading | $1.004 an ounce a night, 0.0196% of price, 7.1% a year | one real trade: a long of 0.1 lot at 5,126.69 held over the rollover of Tuesday 24 February 2026 was charged 10.04. It is in the operator's friend's MT5 journal (local file, gitignored) |
+| Long swap, second reading | 0.0196% of price a night, 7.1% a year | the rate one real FTMO long was charged over a rollover in February 2026, derived from the operator's friend's MT5 journal (local file, gitignored). Only the derived rate and the month are kept in the repo (redacted 2026-12-14) |
 | Short swap | −4.2 points a night | the operator's reading; not used, no short trades here |
 | Triple-swap night | Wednesday | unverified; FTMO's swap article says it is Wednesday for most instruments, not XAU/USD by name |
 | Commission | 0.0014% of volume | in the journal, 22 of 22 gold trades carry exactly 0.0014% of entry notional in the Commissions column. That reads as a round turn; if the column is the opening leg only, it is half of one. Both cases are reported |
-| Session | Monday to Friday, 01:05 to 23:50 platform time | operator's reading; one trade closed at 01:05:00 exactly on 25 February, the session open |
+| Session | Monday to Friday, 01:05 to 23:50 platform time | operator's reading; one journal trade in February 2026 closed exactly at 01:05:00, the session open |
 | Platform clock | GMT+2 in winter, GMT+3 from the US summer-time change | confirmed for GMT+2 and for the US calendar in March 2026 (below); the autumn change only from FTMO's notice |
 
 **The platform clock, checked against FTMO fills in this repo.** This is independent of FTMO's notices.
