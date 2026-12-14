@@ -1,37 +1,79 @@
 # The window: the sheet
 
-It replaces `2026-11-21-window-sheet.md`, which stays as the record of the 21 and 22 November plan. It holds for a window on either day and on any weekend.
+**This sheet is for a cut-down window on Saturday 19 December 2026** (operator, 2026-12-14). It runs only if you confirm it by Friday 18 December 18:00 UK. If you do not confirm it, nothing runs and nothing else changes. The full-window version of this sheet is in this file's history (`c7bba01`), and the 21 November sheet stays as the record of that plan.
 
-For the operator and for the session started in `../qt-window`. The plan is `docs/PHASE_D_PLAN.md`, section "The next window", on `dev`; this sheet only points at it. Nothing merges into `dev` from Friday 20:00 UK until step 2 has merged #342 (operator, 2026-11-25), or, if #342 is not on the list, step 1 does not pass or a Sunday deadline below is missed, until the window is over or moved. Nothing starts before Friday 22:00 UK; whatever is unfinished by Sunday 18:00 UK waits a week, except a step already started (below). Every host command prompts, and the session runs one only when you ask.
+**For whom:** you, and the session you start in `../qt-window`.
 
-The window is one block, on Saturday or on Sunday (below: **the day**). The operator confirms the day by Friday 18:00 UK; if neither, it moves a week and nothing else changes. A Sunday window leaves out 2d and 2e, which wait for the next window that runs on a Saturday. On a Sunday, the latest starts: step 1 passed by 13:30 UK; #342 merged by 14:00 (step 2 ends by about 15:45); the deploy by 15:30 and the reboot by 17:10, with or without #342; step 3 by 15:45; step 4 by 17:25; step 5 by 17:45; step 6 by 17:55; step 7 by 17:15. They hold for any step run on the window's Sunday, a Saturday window's too. Missing 13:30, or #342 not merged by 14:00, takes #342 off READY TO MERGE until the next window and holds steps 2, 3 and 5 for a week; if #342 merged late all the same, step 3 runs by 15:45 and the deploy, the reboot and step 5 wait. Missing 15:45 holds step 3 alone, which then runs first in the next window; a missed deploy or reboot start holds that step; step 4 or 5 that misses its time waits a week (step 6 then follows step 4); step 6 or 7 that misses its time is dropped. A step already started is finished that evening, or put back by its own rollback, before 22:00 UK, and past that you decide; a deploy's rollback cannot start from 21:00 UK. A Saturday window may overrun into the Sunday until 18:00, but `verify-full` and the paused-pairs install start only on the Saturday. A Saturday window reads step 6 on the Sunday, by 12:00 UK, and needs you then, for the read and any rollback; a read after 12:00 is still made.
+**The plan:** `docs/PHASE_D_PLAN.md`, section "The next window", on `dev` (`4187fe2`). This sheet only points at it.
+- What is in and what is out comes from your message of 14 December.
+- The plan says it in its own words once #360 (the cut-down window's text) is on `dev`. Until then, where the plan says #342 merges or steps 3, 4 and 7 run, this sheet and that message decide.
 
-Three values are filled in after the last merge before the hold, and nowhere else:
-- `<dev head>`: what `git fetch origin && git rev-parse --short=12 origin/dev` prints after the last merge before the hold.
-- `<#342 head>`: what `gh pr view 342 --json headRefOid --jq '.headRefOid[0:7]'` prints after its last rebase, as listed in READY TO MERGE.
-- `<expected list>`: what the plan's step 2 second command prints with `COMMIT` set to `<dev head>` (the plan says what each file means; here each file gets a reason, all workstation tools or CI).
+**Nothing merges into `dev`** from Friday 18 December 20:00 UK until step 2's deploy has finished, or until the window is over or moved (operator, 2026-12-14). "Finished" is read as: the deploy reported verified, was rolled back, or failed before its restart. A PR that changes `ops/` or `scripts/ops/` waits until the window is over.
+
+**Times:**
+- Nothing starts before Friday 22:00 UK.
+- Step 1 runs after 03:00 UTC (the plan). The deploy and the reboot keep clear of 06:00–07:00 UTC: the host's daily upgrade restarted the service at 06:35 UTC on 14 December, and, inferred from its runtime, at about 06:10 on 10 December. Starting step 1 after 07:00 UTC (07:00 UK in December) is the simplest way to keep clear of it.
+- Anything unfinished by Sunday 18:00 UK waits a week, except a step already started: it is finished, or put back by its own rollback, that evening.
+- Every host command prompts, and the session runs one only when you ask.
+
+**In:**
+- step 1, the pre-flight;
+- step 2 without the merge: the deploy of `dev`, the reboot, `verify-full` and the paused-pairs count;
+- step 5, the clean-ups;
+- step 6, read on the Sunday morning.
+
+**Out, until the first full window after the audit's verdict:**
+- #342's merge (2a). #342 stays on READY TO MERGE at `<#342 head>`, out of any merge until step 2 of the first full window after the audit's verdict;
+- step 3, the kill switch's paper re-test;
+- step 4, the firewall;
+- step 7, the ntfy topic.
+
+**Also not in this window:**
+- sudoers (D-23);
+- drill (b), the disaster-recovery drill on a throwaway server;
+- D-38's fix;
+- any other merge into `dev` until the hold ends, and a PR that changes `ops/` or `scripts/ops/` until the window is over.
+
+**Values, filled in after the last merge before the hold** (14 December, #357). If `dev` moves before Friday 20:00 UK, the session fills them in again and says so:
+- `<dev head>` = `4187fe25464f`.
+- `<expected list>`, what step 2's second command prints for `4187fe25464f`. None of these three files is run by the host:
+  - `.lintstagedrc.mjs`: the commit-time hooks (#345, #353);
+  - `eslint.config.mjs`: lint (#350), which `next build` no longer runs;
+  - `scripts/ci/live-path-fence.sh`: a GitHub job (#353).
+- Step 2's third command prints nothing (read 14 December).
+- `<#342 head>` = `b29265f`: rebased on `4187fe2` and green on 14 December. It is not merged in this window.
 
 | # | Step | Where it is written | Who, and where | You approve or type | Passed when | About |
 |---|---|---|---|---|---|---|
-| 0 | The window's checkout and session | The plan's bullet "Run every workstation command from the root of a checkout of `origin/dev`…" (two commands) | You, in your terminal, at the main checkout's root | The two commands | A session is running in `../qt-window`, newly started there, so it runs `dev`'s guards (60 s; a guard that times out or cannot start refuses the call). The long-running sessions run no window step | 5 min |
-| 1 | Pre-flight | The plan, "Step 1 passes when", and the four commands after it | The session, in `../qt-window` | Four prompts | The plan's four bullets: service active, all three commits `2a7d7f7210de`, `reboot: REQUIRED`, an `OK` night for every night the two backup logs hold (14 on a Saturday, 8 on a Sunday) and no `FAILED`, `held-by-kill-switch=0`, `crons=12`. The day, after 03:00 UTC; on a Sunday after 07:10 UTC, once that day's summary is in the new `ops-health.log` | 10 min |
-| 2a | #342 merges | The plan, "Step 2, on the workstation", first bullet | The session | "merge the queue" | #342 merged at `<#342 head>`, or at the head after GitHub's rebase if `dev` moved before the hold | 5 min; 15 with a rebase and its CI |
-| 2b | Deploy | Same section, "Then the check", four commands | The session | Each prompt, `make deploy` among them | The second diff is exactly `<expected list>` (any other file: stop), the third is empty; the deploy reports itself verified | 10 to 45 min |
-| 2c | Reboot | Same section, "Then the reboot", six commands | The session; you at the Hetzner console only if the host is not back in about five minutes | Each prompt | The plan's pass line: active, restarts 0, `reboot: not required`, 12 entries, the listener and the tailnet socket, `http=200` ticks | 30 to 50 min, with the wait for a :15 or :45 tick |
-| 2d | `verify-full`; Saturday window only, started on the Saturday | The plan's `CLEAN` check, then `docs/runbooks/d6-backups.md`, "`verify-full`, in the next window that runs on a Saturday" | The session | Each prompt | `db-public ok`, `db-auth ok` and one `OK nightly/<date>` | 20 min |
-| 2e | Paused-pairs count (#351); Saturday window only, started on the Saturday; it needs the certificate 2d installs | `docs/runbooks/d4-alerts-and-rotation.md`, "The paused-pairs count (2026-11-17)"; after 2d, before step 5 | The session | Each prompt | An extra daily summary with `paused-pairs=` and a number | 10 min |
-| 3 | Paper re-test of the kill switch | `docs/runbooks/kill-switch.md`, "Paper re-test with a synthetic position", as #342 leaves it | The session runs the three targets; each write is yours in the Supabase SQL editor, or the session's when your message in that turn authorises it (decision 0012) | Each `make kill-switch`, `make resume` and `make unpause` prompt; each write | The runbook's step 13: nothing to resume, `before=active engaged=0`, service active, crontab 12. The market is closed on either day until Sunday 22:00 UK; keep clear of 21:30 UTC | 1 h 30 |
-| 4 | Firewall | The plan, "Step 4, in the console, then on the workstation" | You, in the Hetzner Cloud console; then the session | The rules (22/tcp, 41641/udp, outbound allow-all, sources your choice); two prompts | `make status` answers, the ticks after the attach show `http=200`, and the dashboard opens over the tailnet | 20 min |
-| 5 | Clean-ups | The plan, "Step 5" and "The saved crontab" | The session reads; it removes only what the read showed | The read's prompts, then the removes' | The listing has only the owners and dates the plan expects; `12` and `SAME` (and `REMOVED` only if step 3 did not run) | 10 min |
-| 6 | Rotation check | The plan, "Step 6" | The session. Saturday window: on the window's Sunday, after 02:30 UTC, read by 12:00 UK. Sunday window: on the day, after step 5 | One prompt | `backup.log`'s status line dated the window's Sunday, a `backup.log.1`, a new `backup.log`, and `OK nightly/<date>` last, dated the window's Sunday (if step 2 installed `verify-full`, its first scheduled night) | 5 min |
-| 7 | ntfy topic rotated | The plan, "Step 7", sub-steps a to f | You, in your own terminal and the web pages (a to d, f); the session runs e's two checks when you ask | The new topic, typed only in your terminal and the pages, never in the session | The phone gets the healthchecks.io test, the dead-man `TEST` alert and an extra summary on the new topic, and nothing new on the old | 45 min; last on the day (after step 5 on a Saturday, after step 6 on a Sunday); dropped if it cannot finish by Sunday 18:00 UK |
+| 0 | The window's checkout and session | The plan's bullet "Run every workstation command from the root of a checkout of `origin/dev`…" (two commands) | You, in your terminal, at the main checkout's root | The two commands | A session is running in `../qt-window`, newly started there | 5 min |
+| 1 | Pre-flight | The plan, "Step 1 passes when", and the four commands after it | The session | Four prompts | The plan's four bullets. Run after 03:00 UTC. `make status`: the service `active (enabled)`, all three commits `2a7d7f7210de`, `ops 12 entries; root 0 entries`, `reboot: REQUIRED`, and `http=200` scan, manage and heartbeat ticks. An `OK` line for each of the 14 nights the two backup logs hold (6 to 19 December), and no `FAILED`. The latest summary: `held-by-kill-switch=0`, `crons=12`, and a `backup=` of the night before. The fourth command (the 14 November journal) may print nothing by then; it is not a pass criterion | 10 min |
+| 2b | Deploy | The plan, "Step 2", "Then the check", four commands | The session | Each prompt, `make deploy` among them | The second command prints exactly `<expected list>`, the third nothing; the deploy reports itself verified. Any other file: stop | 10 to 45 min |
+| 2c | Reboot | The plan, "Then the reboot", six commands | The session. You at the Hetzner console only if the host is not back in about five minutes | Each prompt | Active, restarts 0, `reboot: not required`, 12 entries, the listener and the tailnet socket, `http=200` ticks | 30 to 50 min |
+| 2d | `verify-full` | The plan's `CLEAN` check, then `docs/runbooks/d6-backups.md`, "`verify-full`, in the next window that runs on a Saturday" | The session | Each prompt | `db-public ok`, `db-auth ok` and one `OK nightly/<date>` | 20 min |
+| 2e | Paused-pairs count (#351) | `docs/runbooks/d4-alerts-and-rotation.md`, "The paused-pairs count (2026-11-17)", after 2d | The session | Each prompt | An extra daily summary with `paused-pairs=` and a number, not `?` | 10 min |
+| 5 | Clean-ups | The plan, "Step 5" and "The saved crontab" | The session reads; it removes only what the read showed | The read's prompts, then the removes' | The listing shows only the owners and dates the plan expects. Then `12` and `SAME`, and `REMOVED`: step 3 does not run, so the 7 November crontab copy goes | 10 min |
+| 6 | Rotation check | The plan, "Step 6" | The session, on Sunday 20 December, after 02:30 UTC; read by 12:00 UK | One prompt | `backup.log`'s status line dated 20 December, a `backup.log.1`, a new `backup.log`, and `OK nightly/2026-12-20` last, `verify-full`'s first scheduled night | 5 min |
 
-At the floors and the ceilings (2a 5 to 15 with a rebase and its CI, 2b 10 to 45, 2c 30 to 50), a Saturday is 4 h 15 to 5 h 20 (steps 0 to 5 and 7), with step 6's 5 minutes on the Sunday; a Sunday is 3 h 50 to 4 h 55, all on the day. With step 3 at its latest start, 15:45, step 6 ends by 17:50 and step 7 is dropped. The times are estimates; step 3's comes from its runbook.
+**How long:** about 1 h 35 to 2 h 30 on the Saturday, at the floors and the ceilings (steps 0, 1, 2b, 2c, 2d, 2e and 5), plus 5 minutes on the Sunday. These are estimates.
 
-**In after Friday's cutoff:** steps 1 to 7; #342, on READY TO MERGE at `<#342 head>` (rebased on `<dev head>`, green); the reboot; and, on a Saturday window, `verify-full` and the paused-pairs count (#351, merged 18 November).
+**What to expect:**
+- After the reboot, the M1 band check's false "first run" push, which is urgent while its band is OUTSIDE (D-38: the reboot empties `/tmp`).
+- No healthchecks.io alert. It calls the host down only about 20 minutes after the last ping (period 5 + grace 15, `docs/runbooks/d4-alerts-and-rotation.md`), which is longer than the reboot should take. A "down" means the host has been off that long: look at it, do not dismiss it.
+- An extra daily summary from 2e.
 
-**Out:** on a Sunday window, `verify-full` and the paused-pairs count; sudoers (D-23), in a later window, after the first scheduled `verify-full` night has been read, its PR on READY TO MERGE by 20:00 UK on the Friday after the window that produces its ledger; drill (b), on the before-mirroring list; D-38's fix and kernel reboots outside a window, both proposals; and any other merge into `dev` until the hold above ends. If #342 is not on the list by Friday 20:00 UK, the rest of step 2 runs without it, step 3 is dropped, and step 5 removes the 7 November crontab copy (the plan's #342 bullet).
+**At hand before step 1 (names only):**
+- the workstation, with `ssh qt` answering and `gh` logged in;
+- the Hetzner Cloud console login and its second factor;
+- the server's root password from the 7 November window's step 9a, for the console;
+- the phone, with the ntfy app;
+- the healthchecks.io login;
+- the password manager.
 
-**At hand before step 1 (names only):** the workstation, with `ssh qt` answering over Tailscale and `gh` logged in; the Hetzner Cloud console login and its second factor; the server's root password from the 7 November window's step 9a, for the console; the Supabase dashboard login, if you run step 3's writes yourself; the phone, with the ntfy app subscribed to the host's topic; the healthchecks.io login; the ntfy.sh account, if the topic is reserved; the password manager.
+Not needed this time: the Supabase dashboard (no step 3) and the ntfy.sh account (no step 7).
 
-**After the window:** the session opens the window's ledger PR from the rows the deploy driver left uncommitted in `../qt-window` (keep that worktree until then), with the stale targets of D-18, D-23, D-24, D-25, D-27, D-28, D-35 and D-38; if step 2 ran and anything waits, it also rewrites step 1's commits and reboot line, the rollback target and the base of step 2's check.
+**The dashboard on this Mac:** `ssh qt` goes to the server's public address, so the window does not depend on Tailscale. Opening the dashboard over the tailnet from this Mac needs the work VPN disconnected: while it is connected, its route takes the whole tailnet range (status file of 14 December, section C).
+
+**After the window:** the session opens the window's ledger PR from the rows the deploy driver left uncommitted in `../qt-window` (keep that worktree until then). The PR records:
+- what ran and what was left out;
+- the stale targets of D-18, D-23, D-24, D-25, D-27, D-28, D-35 and D-38;
+- step 1's commits and reboot line, the rollback target and the base of step 2's check, all rewritten to the new deployed commit.
