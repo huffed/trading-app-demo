@@ -74,27 +74,39 @@ All times are UTC.
 
 ## 4. The quote scenario (E0, lead 1)
 
-It is being built locally, on `test/e0-quote-fallback` in `wt/e0q`.
-- **Base:** the auto-pause branch; it is rebased onto `a7b8ac2` before it opens.
-- **Fetch:** a `fetch` fake that answers only Twelve Data's `/price` query for the fixture's watchlist, with a dummy key. Every other call throws, and the file asserts every URL `fetch` was called with.
-- **What it pins,** for the manage tick and for the scan (`engine.ts:172`):
-  - a 200 with a price;
-  - a non-OK status;
-  - a 200 with an error body;
-  - what each logs and records.
-- **The replies:**
-  - the 429 and its body from section 1;
-  - the same body under a 200, the shape D-04 and the audit describe.
-  - The header says which shape `/price` sends is unsettled.
-- **When it opens:** after its own review, at most three rounds. It merges only after #362. Decision 0002 is met: the auto-pause PR has merged.
+**#363 is open, at `f82ccd0`, on `a7b8ac2`.** It merges only after #362. Decision 0002 is met: the auto-pause PR has merged.
+- **The fetch fake** answers exactly `https://api.twelvedata.com/price?symbol=XAU%2FUSD&apikey=e0-dummy-key`. Every other URL rejects, and each test asserts every URL `fetch` was called with.
+- **What you asked to know, for the manage tick, the entry scan and a scan at the stop:**
+  - **Logged:** nothing, at any console level. Your expectation holds.
+  - **Recorded:** a refusal leaves no row, column or field that says the quote failed. Each refusal run writes and logs exactly what a 200 quoting that bar's close does. A twin database checks this.
+  - **What the engine does instead:**
+    - The manage tick does not take the stop. It marks the position at the last 4h close: 4452.96 on 7 January, a bar whose low went through the stop.
+    - The entry scan opens at the signal bar's close, 4468.09, against the quote's 4468.165.
+    - The scan at the stop also leaves the position open.
+  - **Beside them, a 200 with a price** closes at the stored stop exactly, −1 R.
+- **Both refusal shapes behave the same** at the engine. Two direct calls show the routes differ: the 429 makes `fetchBatchQuotes` reject; the 200 gives an empty Map.
+- **Six `it.fails`** (D-04, the fallback is silent), each checked by an unmarked copy.
+- **The replies and their sources:**
+  - the 429 is today's read, unverified at `/price`;
+  - the 200 pair was never observed; it rests on D-04 and the audit's code read;
+  - the priced reply's shape is Twelve Data's documented `{"price": "…"}`, with only the value constructed.
+- **Review:** one round, with no Critical or High, so it was the last. Three Mediums and nine Lows, all fixed, or recorded in D-47 where the fix belongs to a later PR.
+- **Checks:** `make check` passed on `f82ccd0`: 3133 passed, 32 expected fail. CI is green, and the PR is `CLEAN`. When #362 merges, #363 is one behind `dev` and is rebased first, as the merge rule says.
+- **Size:** 531 lines, a little over the ~500 guide.
 
 ## 5. Question 7's rows
 
-These are on the local branch `docs/restart-and-key-rows` (`82cda3a`, on `a7b8ac2`), under review.
+These are on the local branch `docs/restart-and-key-rows` (`82cda3a`, then `56020c1`, on `a7b8ac2`). They are reviewed: one round, as docs, with no Critical or High. Four Mediums and nine Lows are fixed. The Mediums:
+- D-50 now answers the 06:35:00 tick (below).
+- A lost manage tick can change whether and where a paper position exits, not only when. The exit check compares only the quote with the stop and target, so a level touched only in the ten-minute gap is not seen.
+- With a broker attached, the broker holds the stop and target. What waits for the next tick is the engine's own exits and the sync of broker-side closes.
+- `make status`'s `since` already shows a restart; the daily push does not.
+- D-50 counts the restarts as read once (14 December), inferred once (10 December), and one start of 14 November whose cause was not read.
 - **Where they go:** into the window's ledger PR if the window runs on Saturday. Otherwise they open as a docs PR by Friday 18 December 18:00 UK.
 - **D-50, the upgrade's restarts, marked before mirroring.**
   - **A refused tick is lost.** Each wrapper calls curl once, with no `--retry` in any wrapper (`manage-cron.sh:33`, `scan-cron.sh:32`, `heartbeat-cron.sh:46`). It logs `http=000`, exits 1, and the work waits for the next tick.
-  - **A request in flight at the stop is finished, not cut.** That is read from the code, and it is not your reading. Next 16.2.4, which `package.json` and the deployed commit's lockfile both pin, catches SIGTERM itself: it stops taking connections, lets pending requests finish, then calls `process.exit(143)` (`node_modules/next/dist/server/lib/start-server.js:331-376`). So 143 is Next's own exit after a clean shutdown; the process does not die on the signal.
+  - **A request in flight at the stop gets its response.** That is read from the code, and it is not your reading. Next 16.2.4, which `package.json` and the deployed commit's lockfile both pin, catches SIGTERM itself: it stops taking connections, lets pending requests finish, then calls `process.exit(143)` (`node_modules/next/dist/server/lib/start-server.js:322-391`). So 143 is Next's own exit after a clean shutdown; the process does not die on the signal. systemd would already count a death by SIGTERM as clean, so `SuccessExitStatus=143` is there only for Next's own exit.
+  - **That exit cuts only work left running without being awaited.** Today that is the price-cache writes, so only the cache is affected.
   - **The bound is systemd's stop timeout.** The unit sets none, so the host's default applies: 90 s unless changed there, which I have not read.
   - **The end state is written as you put it.** The retry is in the fenced wrappers, so the choice waits for the verdict. Windows keep clear of 06:00–07:00.
 - **The 06:35:00 manage tick is not settled by what I hold.**
@@ -104,6 +116,12 @@ These are on the local branch `docs/restart-and-key-rows` (`82cda3a`, on `a7b8ac
 - **D-51, `restarts=`.** The 07:05 summaries of 10 and 14 December both say `restarts=0` after a morning restart. That is read from `ops-health.log`. The fix is in `scripts/ops/ops-health.sh`, and its PR waits until the cut-down window is over (#360's rule).
 - **D-52, the Tailscale key:** it expires 2027-02-23 17:17:56. The row stays open with its date until you say expiry is off.
 - **STACK.md, "UI access":** the tunnel with the VPN connected, and the tailnet address without it. The laptop stays as it is.
+
+## Proposals, at the end of the queue (the session's own findings)
+
+- **The app sends the Twelve Data key as a URL query parameter** (`apikey=`, `twelve-data.ts`), not in the header Twelve Data recommends. So any logged or reported URL carries the key. This is a DEBT row to write; the fix is in the engine's market-data code, after the verdict.
+- **0004's README row and Status line do not mention 0015,** which amends it. A one-line docs fix.
+- **Two older DEBT rows have extra table cells:** D-35 and D-47, from pipes inside code spans. GitHub drops the text past the sixth cell. The fix is to escape the pipes, in a docs PR.
 
 ## What I did not do or check
 
