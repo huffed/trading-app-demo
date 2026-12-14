@@ -161,7 +161,7 @@ The tooling session's report after three weeks away. Today I made no change exce
 | GitHub's change of 2 December: `pull_request_target` workflows are blocked by default in public repositories unless an Actions event policy allows them | passed | Our policy (id 17708) was created on 25 November. No PR has had a push or an open since 26 November, so the fence has probably not run since 2 December (inferred), and the required check's condition is not yet met | section 6: the policy reads active, and fence runs since 2 December |
 | The sudoers PR "by 20:00 UK on the Friday after the window that produces its ledger" | not reached | No window, so no ledger, so no date yet | nothing |
 | The sandbox trial (17 to 24 November) | ended | Its report (#358) recommends nothing on committed settings, because only 2 of 7 days ran. Nothing has changed since | nothing until you decide on its follow-ups |
-| The pending reboot | at least since 17 November | Four more weeks of package updates are probably waiting (inferred); the flag file is rewritten daily | section 6 |
+| The pending reboot | at least since 17 November | Four more weeks of package updates are probably waiting (inferred). On 25 November the flag file's time was that morning's, so it is probably rewritten daily (inferred) | section 6 |
 | The backup logs | weekly rotation, 8 kept | The nights since 25 November now span 4 files, 3 of them rotated. Window step 1 reads only the two newest | section 6 |
 | Claude Code | 2.1.311 on 26 November | 2.1.332 today (read). How hooks and prompts behave may have changed. The guards are frozen and were tested on older versions | the hook and guard tests, before relying on a guard |
 | GitHub login | — | `gh` is logged in as huffed with scopes gist, read:org, repo and workflow (read today) | nothing more |
@@ -170,7 +170,29 @@ The tooling session's report after three weeks away. Today I made no change exce
 
 ## 6. The server and GitHub, read-only, today
 
-Pending: these reads prompt you, and come in the next push of this file.
+Five reads, from 16:15:11 to 16:16:02 UTC. Each one prompted you, and you approved each one once. The transcript records each as `user_temporary`, scope `once` (read today).
+
+| What | Reading | Routine? |
+|---|---|---|
+| `make status` | The service is `active (enabled)` since 2026-12-14 06:35:13 UTC, restarts 0. The checkout, the live and the verified commit are all `2a7d7f7`; the last deploy was 7 November. Scan, manage and heartbeat ticks `http=200` at 16:00–16:15Z. `reboot: REQUIRED`. Disk 26% used. Crontab: ops 12 entries, root 0. Listening on localhost and the tailnet, the socket matching the host's addresses. The host has been up 5 weeks and 2 days (no reboot). | everything but the start time and the reboot |
+| Backup lines since 25 November: four files, `backup.log` and three rotated (two compressed), read with `zgrep` | `OK nightly/<date>` for every night from 22 November to 14 December (23 lines). None is missing, and there is no `FAILED` line. | routine |
+| Daily summaries since 25 November: `ops-health.log` and its three rotated files | One summary for each of the 20 days from 25 November to 14 December. Each reads `service=active restarts=0 crons=12`, live and verified `2a7d7f7` (25 commits behind `dev`), `held-by-kill-switch=0`, `failed-units=none`, `backup=` that night, disk 26%. Each was sent at `high`, because of the pending reboot. `paused-pairs=?` every day. | routine, apart from the reboot |
+| The fence's Actions policy | One policy: id 17708, "fence: allow pull_request_target", enforcement `active`, unchanged since its creation on 25 November at 18:24 UTC. | routine |
+| Fence runs on or after 2 December | None. There are 15 fence runs in all; the latest was on 26 November at 09:12 UTC (#356's last push). | expected, since no PR has changed since; see below |
+
+**Not routine:**
+1. **The service started again today at 06:35:13 UTC, without a reboot.**
+   - On 25 November it read "since 2026-11-14 06:31:09Z". Both starts are just after 06:30 UTC.
+   - "restarts 0" counts only systemd's own automatic restarts.
+   - The cause is not read. The likely one is unattended-upgrades and needrestart restarting the service after a library update (inferred, not checked). The plan's step 1 already reads the 14 November start in the journal for this reason.
+   - The ticks since are `http=200`, and the 07:05 summary is normal.
+   - The same read for today (a journal read from 06:00 to 06:40 UTC) would settle it. It is question 10 in section 7.
+2. **The reboot has been pending since at least 17 November,** four weeks now. Every daily summary has gone out at `high` for it.
+3. **No fence run since 2 December.** Policy 17708 is active, but whether GitHub now runs `pull_request_target` under it is seen only at the next push to a PR. Until then the required check's condition ("seen on a PR on or after 2 December") is not met.
+
+**Expected, not a fault:**
+- `paused-pairs=?`: the count needs the certificate that window step 2 installs on a Saturday. Without it, the script reports `?` and never 0 (`scripts/ops/ops-health.sh:55-60` on `dev`).
+- Being 25 commits behind `dev`: there has been no deploy since 7 November.
 
 ## 7. Waiting on you
 
@@ -184,6 +206,7 @@ Pending: these reads prompt you, and come in the next push of this file.
 7. **The sandbox trial's missing runs** (M1 to M6). Recommended: do not run them now. Keep the guards frozen and leave the committed-settings question open.
 8. **The required check:** once the first PR after 2 December shows a fence run with the policy in place, may I run decision 0015's ruleset `PUT`? It prompts you. Recommended: yes.
 9. **The E0 stop-and-target PR as one PR of about 1,100 lines.** Recommended: keep it as one; a split would make the second half wait for the first to merge.
+10. **Today's 06:35 UTC service start (section 6):** may I read the host journal from 06:00 to 06:40 UTC today? It is one read, and it prompts you. Recommended: yes, before the window, so step 2 can keep clear of whatever restarts it.
 
 ## 8. Least sure of, and not checked
 
@@ -212,7 +235,7 @@ Pending: these reads prompt you, and come in the next push of this file.
 ## 9. If you said "carry on" now
 
 The first three things I would do:
-1. **Re-run the guard and hook tests and `make check` on `dev`** (through the heavy-job script) under the new Claude Code. This shows the tooling still works after three weeks, before anything relies on it.
+1. **Re-run the guard and hook tests and `make check` on `dev`** (through the heavy-job script) under the new Claude Code. This shows the tooling still works after three weeks, before anything relies on it. With your yes to question 10, also the journal read of today's service start.
 2. **Rebase #342 onto `dev`,** get it green and put it on READY TO MERGE, so it is ready whatever day the window is. It is rebased again after #356 merges if that is needed.
 3. **Bring #356 and the sheet up to date** with anything section 6 shows (for example the reboot or the backup files), with one review of that diff.
 
@@ -233,3 +256,8 @@ Not without asking you again:
 **The next window:** none has run since 7 November. The earliest is the weekend of 19/20 December, confirmed by Friday 18 December 18:00 UK.
 
 **Section 6** is the only part that reads the server.
+- Routine since 25 November: every backup night is OK, every daily summary is there, nothing is held, and nothing has failed.
+- Not routine:
+  - the service started at 06:35 UTC today without a reboot (cause not read);
+  - the reboot has been pending for four weeks or more;
+  - the fence has not run since 2 December. Its policy reads active.
