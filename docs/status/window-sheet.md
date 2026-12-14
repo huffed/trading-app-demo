@@ -71,7 +71,7 @@
 
 Not needed this time: the Supabase dashboard (no step 3) and the ntfy.sh account (no step 7).
 
-**The dashboard on this Mac:** `ssh qt` goes to the server's public address, so the window does not depend on Tailscale. Opening the dashboard over the tailnet from this Mac needs the work VPN disconnected: while it is connected, its route takes the whole tailnet range (status file of 14 December, section C).
+**The dashboard on this Mac:** `ssh qt` goes to the server's public address, so the window does not depend on Tailscale. Opening the dashboard over the tailnet from this Mac needs the work VPN disconnected: while it is connected, its route takes the whole tailnet range (`2026-12-14-queue-and-server.md`, next to this file, section C).
 
 **After the window:** the session opens the window's ledger PR from the rows the deploy driver left uncommitted in `../qt-window` (keep that worktree until then). The PR records:
 - what ran and what was left out;
