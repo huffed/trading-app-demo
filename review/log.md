@@ -187,3 +187,18 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
 - **Parity events (auto-pause), read-only at about 17:40 UTC: none.** No watchlist row is auto-paused and no position opened or closed since 16:20 UTC. The two ARB positions of 4 December are still open; the last scan was 17:30:20 UTC.
 - **Patch worktree** created for the structural candidates: `~/Documents/trading-app/wt/phase6-patches`, detached at `origin/dev` `c1d359b` (`dev` moved during the session: #355 merged). `pnpm install --frozen-lockfile` exit 0. No patch written yet.
 - **The pull asks for price=MBA.** Only mid prices are pinned, the canonical price type. Bid and ask at each bar's close feed only the manifest's spread table, which the spread rule above needs. That reads "state the spread assumption for the early years" as wanting it measured, not assumed.
+- **The operator's four decisions and five amendments (14 December, second message).** In full in 06-improvements §0:
+  - weekend bars dropped (S = 2007);
+  - the member drawdown stop off on the hold-out, with each member's crossing reported;
+  - the headline at the in-sample cost model, with "as it was" and "harsher" beside it. The operator chose this after the yearly spread figures were known, recorded as asked;
+  - §8 and §9 approved.
+
+  The amendments: T0's three outcomes; force-closes kept and re-scored a second way; re-runs after a bug; the N2-degenerate rule; T0 without the spike bars.
+- **Amendments written** (`review/scripts/lib/holdout.ts`, `lib/r1-checks.ts`, `lib/r1-stats.ts`, `r1-t0.ts`, `r1-d1.ts`, `r1-d2.ts`, 06-improvements).
+  - `make typecheck` exit 0; `make lint` exit 0, 0 errors, 166 warnings (22:19 UTC).
+  - A scratch check of the new helpers on the in-sample pins only (no hold-out file, no R statistic), with the Supabase URL pointed at a closed port, exit 0:
+    - the engine's exit bar was located for 862 of 862 trades and equals the replica's in all;
+    - 200 of 200 synthetic force-closes were located at their bar;
+    - the cost cases, yearly spreads and outcomes came out as specified.
+  - To read the spike list's field names for the exclusion, one `node -e` printed the keys and types of the first entry and the list's length, and no value.
+- **The parity list** now has a file, `review/parity-list.md`. It records the quota answer: the quota runs out only on busy days (two or more algorithms holding), which every day since 5 December has been (inferred).

@@ -84,6 +84,19 @@ export function tradeStats<T extends BacktestTrade>(tradesIn: T[], capital: numb
   };
 }
 
+/** T0's three outcomes (the operator's amendment of 2026-12-14 to the decision table): passes when the one-sided 95%
+ *  lower bound is above zero; fails when the mean is at or below zero; inconclusive when the mean is above zero and
+ *  the bound is not. Inconclusive is treated as "fails" for what happens next, and reported as "not shown out of
+ *  sample", never "no edge". */
+export type T0Outcome = "passes" | "fails" | "inconclusive";
+export function t0Outcome(meanR: number, lowerOneSided95: number): T0Outcome {
+  if (lowerOneSided95 > 0) {
+    return "passes";
+  }
+  return meanR <= 0 ? "fails" : "inconclusive";
+}
+export const T0_WORDS: Record<T0Outcome, string> = { passes: "passes", fails: "fails", inconclusive: "not shown out of sample" };
+
 const DAY = 86_400_000;
 const dayFloor = (ms: number): number => Math.floor(ms / DAY) * DAY;
 

@@ -1,17 +1,20 @@
 /**
- * Round 1, D2 (review/06-improvements.md §D2): the stack against three fixed comparators, on daily returns,
+ * Round 1, D2 (review/06-improvements.md §6, as amended by the operator's decisions of 2026-12-14): the stack against three fixed comparators, on daily returns,
  * in each period (in-sample from the first session where all comparators are defined to 2026-07-09; the
  * hold-out S to 2014-12-31). A benchmark of the stack, not a search for a trend rule: no parameter is varied.
  *  - Stack: the deployed sibling-aware union at $100K / 0.42% (Phase 2's run in-sample, T0's run on the
  *    hold-out), swap A, marked to market at each New York session close and de-compounded by each trade's
  *    equity at entry; spread (and commission) on the exit session; each rollover's swap on the session it ends.
+ *    Both periods carry the in-sample cost model (the rules' 0.4 bp spread and 0.5 bp slippage a side): on the
+ *    hold-out that is T0's headline (the operator's decision 3). Each trade's exit is placed at the engine's own exit
+ *    bar (the replica's where it reproduces the engine's; a force_close's located bar), and its swap runs to that bar.
  *  - BH: long gold every session.
  *  - BIAS: long in session k when the engine's own daily_bias (detectDailyBias, 20 sessions) on the sessions up
  *    to k-1 is bullish, flat otherwise.
  *  - MA100: long in session k when the 100-session simple average of closes up to k-1 is above the one up to
  *    k-2, flat otherwise.
  *  Comparators pay 0.9 bp each time they go long or flat (the engine's 0.5 bp slippage plus 0.4 bp spread a
- *  side) and swap A on every rollover they hold through.
+ *  side), in both periods, and swap A on every rollover they hold through.
  * For each comparator: its annualised Sharpe; the stack's annualised Sharpe; the scale k = sd(stack)/sd(comp)
  * that matches volatility; the stack's excess e = stack - k x comp, annualised, with the circular block
  * bootstrap (10,000, seed 7, default block) two-sided 95% interval and one-sided 95% lower bound; and the
@@ -25,10 +28,9 @@ import { bootstrapStatBlock } from "../../src/lib/stats/bootstrap";
 import { pearson } from "../../scripts/canonical/lib/pinned-eval";
 import { rollovers, SWAP_FRACTION } from "./lib/ftmo";
 import { dateIndexOf, loadDeployedMembers, mean, runSiblingAware, sd, type Member } from "./lib/harness";
-import { HOLDOUT, HOLDOUT_DECISIONS, holdoutDailyRaw, holdoutMembers, holdoutSeries, inHoldout, meanHeadlineSpread, postHocSpreadBps, runSpreadBps } from "./lib/holdout";
-import { holdoutChecks } from "./lib/r1-checks";
+import { HOLDOUT, holdoutDailyRaw, holdoutMembers, holdoutSeries, inHoldout } from "./lib/holdout";
+import { engineExitBar, holdoutChecks } from "./lib/r1-checks";
 import { CANONICAL_PINS, loadPinnedFile, sessionDaily } from "./lib/pins";
-import { simulateLong } from "./lib/replica";
 import { swapRows } from "./lib/swap";
 
 const CAP = 100_000;
@@ -44,10 +46,6 @@ interface Period {
   trades: T[];
   firstSession: number; // index into raw
   lastSessionExclusive: number;
-  /** A comparator's cost each time it goes long or flat: slippage plus the period's spread, a side (reviewer M3). */
-  switchCost: number;
-  /** Extra spread a side (bp) charged after the run on a stack trade entered at `date` (per-year spread). */
-  postSpreadBps: (date: string) => number;
 }
 
 function periodReturns(p: Period): Record<string, unknown> {
@@ -73,19 +71,20 @@ function periodReturns(p: Period): Record<string, unknown> {
   const stack = new Array(n).fill(0);
   const idx = dateIndexOf(p.h4);
   const rulesOf = new Map(p.members.map((m) => [m.label, m.rules]));
-  const rows = swapRows(p.trades, rulesOf, p.h4, idx, CAP, RISK);
+  const exitBarOf = (t: T, i: number): number | null => engineExitBar(t, rulesOf.get(t.algo)!, p.h4, i);
+  const rows = swapRows(p.trades, rulesOf, p.h4, idx, CAP, RISK, exitBarOf);
   let identityMax = 0;
   p.trades.forEach((t, k) => {
     const rules = rulesOf.get(t.algo)!;
-    const sim = simulateLong(rules, p.h4, idx.get(t.entry_date)!);
-    if (!sim) {
-      throw new Error(`no replica exit for ${t.algo} ${t.entry_date}`);
+    const exitIdx = exitBarOf(t, idx.get(t.entry_date)!);
+    if (exitIdx === null) {
+      throw new Error(`the engine's exit bar is not located for ${t.algo} ${t.entry_date}`);
     }
     const eq = t.equity_at_entry ?? CAP;
     const notional = rows[k].notional;
     const qty = notional / t.entry_price;
     const fillMs = Date.parse(t.entry_date) + 4 * 3_600_000;
-    const exitMs = Date.parse(p.h4[sim.exitIdx].date);
+    const exitMs = Date.parse(p.h4[exitIdx].date);
     const kf = sessionOf(fillMs);
     const kx = sessionOf(exitMs);
     const contrib = new Map<number, number>();
@@ -103,8 +102,6 @@ function periodReturns(p: Period): Record<string, unknown> {
     }
     const pf = rules.prop_firm;
     add(kx, -notional * (2 * (pf?.spread_bps ?? 0)) / 10_000 - notional * (2 * (pf?.commission_pct ?? 0)) / 100);
-    const post = (notional * 2 * p.postSpreadBps(t.entry_date)) / 10_000;
-    add(kx, -post);
     let swap = 0;
     for (const r of rows[k].charged) {
       const c = r.units * SWAP_FRACTION * notional;
@@ -116,7 +113,7 @@ function periodReturns(p: Period): Record<string, unknown> {
       stack[s] += v / eq;
       total += v;
     }
-    identityMax = Math.max(identityMax, Math.abs(total - (t.pnl - post - swap)));
+    identityMax = Math.max(identityMax, Math.abs(total - (t.pnl - swap)));
   });
 
   const rolls = rollovers(opens[0], opens[n - 1]);
@@ -129,7 +126,7 @@ function periodReturns(p: Period): Record<string, unknown> {
     for (let k = 1; k < n; k++) {
       let r = pos[k] * (close[k] / close[k - 1] - 1);
       if (pos[k] !== pos[k - 1]) {
-        r -= p.switchCost;
+        r -= SWITCH_COST;
       }
       if (pos[k] === 1 && k + 1 < n && pos[k + 1] === 1) {
         r -= rollUnitsAtSession[k] * SWAP_FRACTION;
@@ -185,10 +182,10 @@ function periodReturns(p: Period): Record<string, unknown> {
 
 async function main(): Promise<void> {
   const base = await loadDeployedMembers();
-  // Hold-out first, so that a pending decision or a failed check stops the script before anything is computed.
+  // Hold-out first, so that a failed check stops the script before anything is computed.
   const ho = holdoutSeries();
   const hoRaw = holdoutDailyRaw();
-  const hoMembers = holdoutMembers(base, runSpreadBps("headline"), 0);
+  const hoMembers = holdoutMembers(base, "headline");
   const hoAll = runSiblingAware(hoMembers, ho.h4, ho.daily, CAP, { uniformRisk: RISK }).union as T[];
   const checks = holdoutChecks(hoMembers, ho.h4, ho.daily, hoAll);
   if (!checks.ok) {
@@ -201,17 +198,14 @@ async function main(): Promise<void> {
   if (first < 102) {
     throw new Error("hold-out window starts before MA100 is defined");
   }
-  // Comparators' switch cost on the hold-out: slippage 0.5 bp plus the hold-out's spread a side. Under the per-year
-  // spread, the mean of the eight yearly headline spreads stands for the whole period (comparators trade rarely).
-  const hoSwitchCost = (0.5 + (HOLDOUT_DECISIONS.spread === "per-year" ? meanHeadlineSpread() : HOLDOUT.spreadBpsHeadline)) / 10_000;
   // In-sample.
   const h4 = loadPinnedFile(CANONICAL_PINS.h4).bars;
   const raw = loadPinnedFile(CANONICAL_PINS.d).bars;
   const inUnion = runSiblingAware(base, h4, sessionDaily(raw), CAP, { uniformRisk: RISK }).union as T[];
   // In-sample window: from the first session where MA100's slope is defined (index 102) to the pin's end.
-  const inSample = periodReturns({ key: "in_sample", h4, raw, members: base, trades: inUnion, firstSession: 102, lastSessionExclusive: raw.length, switchCost: SWITCH_COST, postSpreadBps: () => 0 });
+  const inSample = periodReturns({ key: "in_sample", h4, raw, members: base, trades: inUnion, firstSession: 102, lastSessionExclusive: raw.length });
   // Hold-out window: sessions that start at or after S and close (the next session's start) by 2015-01-01.
-  const holdout = periodReturns({ key: "holdout", h4: ho.h4, raw: hoRaw, members: hoMembers, trades: hoAll.filter((t) => inHoldout(t.entry_date)), firstSession: first, lastSessionExclusive: last < 0 ? hoRaw.length : last, switchCost: hoSwitchCost, postSpreadBps: (d) => postHocSpreadBps(d, "headline") });
+  const holdout = periodReturns({ key: "holdout", h4: ho.h4, raw: hoRaw, members: hoMembers, trades: hoAll.filter((t) => inHoldout(t.entry_date)), firstSession: first, lastSessionExclusive: last < 0 ? hoRaw.length : last });
   const out = { in_sample: inSample, holdout, generated_at: new Date().toISOString() };
   writeFileSync("review/results/r1-d2.json", JSON.stringify(out, null, 1));
   console.log(JSON.stringify(out, null, 1));
