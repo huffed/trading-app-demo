@@ -143,3 +143,30 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
 - **The operator's answers (2026-12-14):** picks D1, D2 and D6's one-hour check, with T0 (the deployed set frozen on the pre-2015 hold-out) ahead of them; the pre-2015 pull and a second locked window (29 Oct to 11 Dec 2026) yes; M1 bars not yet; the friend's trade redacted, no history rewrite; server reads are the other session's.
 - **Merged `origin/dev`** (`32533f3`, #353) as `71cfbb1`. CI, docs and tests only; nothing under `review/`, `src/` or `scripts/canonical/`.
 - **Redaction.** `02a-ftmo-costs.md` §1 and `review/scripts/ftmo-costs.ts` no longer carry the individual journal trade (size, price, date, charge) or the date and time of a second one; only the derived rate (0.0196% a night) and the month (February 2026) remain. `FRACTION_B` is now the derived constant itself, equal to the old expression to the last bit. Re-run with the Supabase URL pointed at a closed port: `pnpm exec tsx review/scripts/ftmo-costs.ts`, exit 0; `review/results/ftmo-costs.json` identical to the committed one, parsed, apart from `generated_at` and the B label. The figures stay in the branch's history; no rewrite, per the operator.
+- **The tidy-up's checks.** At 16:46 UTC on the code of `444172a` (the tidy-up changes text only):
+  - `make typecheck` exit 0; `make lint` exit 0 (0 errors, 166 warnings).
+  - With `NEXT_PUBLIC_SUPABASE_URL` pointed at a closed port, these all exit 0:
+    - `bash review/scripts/phase2.sh`
+    - `pnpm exec tsx review/scripts/phase3-regime.ts`
+    - `pnpm exec tsx review/scripts/phase3-stress.ts`
+    - `pnpm exec tsx review/scripts/ftmo-break.ts`
+    - `pnpm exec tsx review/scripts/ftmo-costs.ts`
+  - Eleven regenerated result files compared with the committed ones, parsed, ignoring `generated_at`, `ms` and `seconds`: all identical. The rewritten files were restored to their committed text.
+  - The 06a and 02a text fixes are listed in 06a "Corrections of 14 December" and in 02a's "For the planner". Each line of the status file's §8 is closed or explained in its new §10.
+- **Rules fixed before the pull runs (written 2026-12-14, before any pre-2015 bar was fetched).** They turn the manifest into the hold-out's dates and T0's costs; the manifest holds counts, gaps, alignment, oddities and spreads only, no returns.
+  - *Start date S.* S is 1 January of the earliest year Y such that every calendar year from Y to 2014 has an H4 bar count of at least 95% of the median yearly H4 count of 2010–2014, and no intraweek H4 gap after S is longer than 6 bars (one day) apart from the year-end and Easter holidays, and the D pin holds at least 150 sessions before S (the warm-up the regime filter needs: 110 sessions, plus the 20-session bias). The hold-out ends with the last bar before the canonical pins' first bar. To let trades open at the end close, the run continues on the canonical bars to 2015-03-31, and only trades entered from S to 2014-12-31 count.
+  - *Too short.* If (months from S to December 2014) × (the in-sample rate of independent trades per month in the in-sample calendar year with the fewest) is below 150, stop and tell the operator before anything runs. If T0's actual independent count turns out below 150 anyway, T0 is reported but the decision table is not applied until the operator says so.
+  - *Spread for T0.* The headline keeps the harness's slippage (0.5 bp a side, in prices) and sets the spread to the larger of the harness's 0.4 bp a side and half of the hold-out's median H4 close spread from the manifest (bid and ask at bar close, all hold-out years pooled). The harsher case uses half of the pooled 90th percentile, plus FTMO's commission at 0.0014% a side.
+- **The fills booked at a bar's close (the operator's 30 minutes, read-only).**
+  - **Code read.** The manage job asks Twelve Data for one quote per algorithm with an open position every 5 minutes (`src/lib/scan/manage.ts:118-124`). `fetchBatchQuotes` (`src/lib/market-data/twelve-data.ts`) returns an empty map when the reply has no `price`, which is what a quota-exhausted HTTP 200 error body gives, and nothing is logged. The exit check then uses the last completed 4h bar's close (`src/lib/scan/engine-position-mgmt.ts:77`, `livePrice ?? closes[last]`).
+  - **Logs read.** `manage_tick` details carry counts only (`positions_inspected`, `positions_updated`, `errors_count`), not the price used; errors were 0 on every tick since 25 November.
+  - **Arithmetic (inferred).** It uses the free tier's 800 credits a day (`src/lib/market-data/prices.ts:10`), 1 credit per quote, a reset at 00:00 UTC, scans at 480 credits a day and manage at 288 a day per algorithm holding a position (04 F1). On that basis the quota runs out at about 18:10 UTC on 7 December (two rows holding) and about 14:15 UTC on 10 December (three rows, five from 14:00).
+  - **The fit.** All 7 fills equal to a bar close (7, 9 and 10 December, at 22:00–22:15 UTC) come after those times. All quote fills (4 December 22:00 with no row holding before it, 9 December 02:35, 10 December 14:00, 14 December 14:00 and 15:55) come before them.
+  - **Not checked.** Twelve Data's usage dashboard, which is the operator's.
+  - **On the parity list** with A11 and F1. The fix is not a review matter (fenced).
+- **Gates for round 1 (`review/scripts/r1-gates.ts`, in-sample mechanics only, before the pre-registration).**
+  - G1: the replica reproduced 862 of 862 exits exactly.
+  - G2a: 0 of 862 entries were ineligible.
+  - G2b first failed, because `daily_loss_halt_pct: 0` halts on any loss (`prop-firm-backtest.ts:291-299`). With `daily_loss_limit: 0` it passed at 100% both ways for all five members. The debug script used to find this, `_debug-g2.ts`, was deleted after use.
+  - G3: harness swap A gives 0.2570 against 02a's 0.2549 (actual against nominal notional).
+- **The pull asks for price=MBA.** Only mid prices are pinned, the canonical price type. Bid and ask at each bar's close feed only the manifest's spread table, which the spread rule above needs. That reads "state the spread assumption for the early years" as wanting it measured, not assumed.

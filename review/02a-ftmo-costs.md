@@ -62,7 +62,7 @@ N = 96, σ 0.044 (one Layer-B family): 0.995 → 0.863 under A.
 
 ## 3. Entries in FTMO's nightly break
 
-**The code, settled.** In the backtester the entry price is the signal bar's close (`src/lib/market-data/portfolio-backtest.ts:990`, `applySlippage(state.closes[i], …)`) and the trade's `entry_date` is that bar's opening stamp (`:1046`). The fill time is therefore `entry_date` + 4 hours: the bar's close. Live, the scan runs a few seconds after the bar closes (paper entries open within the same minute, or within a few). An entry dated 17:00 UTC is filled at 21:00 UTC in summer. So the only exposed slot is the bar that opens at 13:00 New York and closes at 17:00: 17:00 UTC in summer, 18:00 UTC in winter, 22:00 UTC once fills are counted in UTC.
+**The code, settled.** In the backtester the entry price is the signal bar's close (`src/lib/market-data/portfolio-backtest.ts:990`, `applySlippage(state.closes[i], …)`) and the trade's `entry_date` is that bar's opening stamp (`:1046`). The fill time is therefore `entry_date` + 4 hours: the bar's close. Live, most paper entries open at the first scan after the bar closes, within seconds. But not all do: 01 A10 found 3 of 14 entries fired 121 to 210 minutes after the close, because the deterministic path has no act-once-per-bar throttle. One December entry opened at 22:15 UTC, 15 minutes after its bar closed (`review/status-2026-12-14.md` §4). *(Corrected 2026-12-14: this sentence first said all live entries open within minutes.)* In the backtest, an entry dated 17:00 UTC is filled at 21:00 UTC in summer. So the only exposed slot is the bar that opens at 13:00 and closes at 17:00 New York. Its `entry_date` is 17:00 UTC in summer or 18:00 UTC in winter, and its fill is at 21:00 or 22:00 UTC. *(Corrected 2026-12-14: the first version ran these together.)*
 
 **Which times count as the break.** FTMO's XAU/USD is closed from 23:50 to 01:05 platform time, Monday to Friday. With the US clock that is 16:50 to 18:05 New York, plus the weekend from Friday 16:50 to Sunday 18:05. A fill at 17:00 New York on Monday to Thursday falls in the nightly break; on Friday it falls in the weekend.
 
@@ -121,3 +121,22 @@ An exit inside those minutes is not a fill on FTMO as the backtest booked it. A 
 - The autumn clock change, by anything but FTMO's notice.
 - The commission's two-sided reading: if the journal's Commissions column is the opening leg only, the commission is 0.0028% a round turn. The 0.0014% row and the 0.0028% row differ by 0.002R.
 - The path effect of the swap on sizing and halts (first order only).
+
+## For the planner
+
+- **What this file settled.**
+  - Phase 2's headline with FTMO's swap: mean R 0.255, interval [0.093, 0.418], against 0.343. The honest range across swap models is 0.232 to 0.278.
+  - The deflated Sharpe with swap: 0.02–0.03 at σ 0.060.
+  - The fill time is `entry_date` + 4 hours.
+  - 85 of 862 entries fill at 17:00 New York, inside FTMO's break.
+  - FTMO's platform clock is on the US calendar (checked against fills).
+- **Least sure of.**
+  - The swap's level: two readings differ by a quarter, and the triple-swap weekday is unverified for XAU/USD.
+  - The autumn clock change, which rests on FTMO's notice alone.
+- **Not modelled.**
+  - Fills at the reopen for the 69 nightly entries, and no fill for the 16 weekend ones.
+  - The 44 exits in straddling M30 bars; M1 bars would settle them, and the operator said not yet on 14 December.
+  - The swap's path effects. From 14 December the review harness carries the swap per trade (`review/06-improvements.md` says how), but the engine's own halts still do not see it.
+- **Corrections since first written.**
+  - §1 was redacted on 14 December: only the derived rate and the month remain from a third party's journal.
+  - §3's two sentences on live entry timing and on the exposed slot were corrected the same day.
