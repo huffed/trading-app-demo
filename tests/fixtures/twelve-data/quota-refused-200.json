@@ -1,5 +1,5 @@
 {
-  "source": "Not observed with this status. docs/DEBT.md D-04 (as at 4187fe2) and the audit's review/log.md (branch review/skeptical-audit-2026-10, 'a quota-exhausted HTTP 200 error body') say the quota refusal is an HTTP 200 error body; the body is the 429 body read 2026-12-14T22:10:44Z (quota-refused-429.json). Twelve Data does send error bodies with a 2xx status: scripts/archive/2026-06-18/wf-run-20260501-154122.log line 15, from /time_series.",
+  "source": "Not observed. D-04 says quote failures include HTTP-200 error bodies; the audit's review/log.md:161 (branch review/skeptical-audit-2026-10) says a quota-exhausted reply is one, from a code read, not a reply read. This status-and-body pair was never observed: the body is the 429 body read 2026-12-14T22:10:44Z at /api_usage (quota-refused-429.json). As evidence only, Twelve Data does send error bodies with a 2xx status: scripts/archive/2026-06-18/wf-run-20260501-154122.log line 15, from /time_series.",
   "status": 200,
   "body": "{\"code\":429,\"message\":\"You have run out of API credits for the day. 1028 API credits were used, with the current limit being 800. Wait for the next day or consider switching to a paid plan that will remove daily limits at https://twelvedata.com/pricing\",\"status\":\"error\"}"
 }

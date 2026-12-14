@@ -1,5 +1,5 @@
 /**
- * Twelve Data's /price for E0, under decision 0016 (amends 0014 condition 3; PR open, not merged): a `fetch` that
+ * Twelve Data's /price for E0, under decision 0016 (#362; amends decision 0014's condition 3): a `fetch` that
  * answers one upstream address, exactly as `fetchBatchQuotes` (src/lib/market-data/twelve-data.ts:85-123) builds it
  * for XAU/USD alone with a dummy key, scheme, host, path and query alike, and rejects every other call; and `observe`,
  * which records what one engine call asked, logged and wrote. Used by tests/characterisation/quote-fallback.test.ts.
@@ -7,15 +7,16 @@
  * The replies are held in tests/fixtures/twelve-data/, each file with its source. A held reply does not change once
  * merged: a different reply is a new file.
  * - quota-refused-429.json: HTTP 429 and its body, as Twelve Data answered the host's key on 2026-12-14 at 22:10:44Z.
- *   That call was to /api_usage, and was itself refused.
- * - quota-refused-200.json: the same body with HTTP 200, the shape docs/DEBT.md D-04 and the audit's
- *   review/log.md (branch review/skeptical-audit-2026-10) give the quota refusal. Not observed with that status.
- *   Twelve Data does send error bodies with a 2xx status: the message at scripts/archive/2026-06-18/
- *   wf-run-20260501-154122.log line 15 came from /time_series through code that reads it only after `res.ok`
- *   (twelve-data.ts as at 358dda0, lines 152-158).
+ *   That call was to /api_usage, and was itself refused. At /price this reply, status and body alike, is unverified:
+ *   it was read at /api_usage (decision 0016).
+ * - quota-refused-200.json: the same body with HTTP 200. D-04 says quote failures include HTTP-200 error bodies; the
+ *   audit's review/log.md:161 (branch review/skeptical-audit-2026-10) says a quota-exhausted reply is one, from a code
+ *   read, not a reply read. This status-and-body pair was never observed. As evidence only: Twelve Data does send
+ *   error bodies with a 2xx status, since the message at scripts/archive/2026-06-18/wf-run-20260501-154122.log line 15
+ *   came from /time_series through code that reads it only after `res.ok` (twelve-data.ts as at 358dda0, lines
+ *   152-158).
  * Which of the two /price sends when the day's credits are spent is not settled: the /api_usage read says 429; D-04 and
- * the audit say 200. A 200 with a price, `{"price":"<price>"}`, is built below: the one-symbol shape
- * `fetchBatchQuotes` reads (its comment, twelve-data.ts:104).
+ * the audit say 200.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -32,28 +33,43 @@ export interface Reply {
   body: string;
 }
 
-/** A held reply: tests/fixtures/twelve-data/<name>.json. */
+/** A held reply: tests/fixtures/twelve-data/<name>.json, which must give a numeric `status` and a string `body`. */
 export function heldReply(name: string): Reply {
   const path = join(__dirname, "..", "fixtures", "twelve-data", `${name}.json`);
-  const { status, body } = JSON.parse(readFileSync(path, "utf8")) as Reply;
+  const { status, body } = JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
+  if (typeof status !== "number" || typeof body !== "string") {
+    throw new Error(`${path}: a held reply needs a numeric status and a string body`);
+  }
   return { status, body };
 }
 
-/** A 200 with a price, in the one-symbol shape. */
+/**
+ * A 200 with a price. Its shape is the one-ticker reply of Twelve Data's /price docs
+ * (https://twelvedata.com/docs/market-data/real-time-price, "Latest price", read 2026-12-14): `{"price": "200.99001"}`,
+ * one attribute, `price`, a string, "Real-time or the latest available price"; the page shows no multi-ticker reply.
+ * Only the price's value is constructed.
+ */
 export const priced = (price: number): Reply => ({
   status: 200,
   body: JSON.stringify({ price: String(price) }),
 });
 
-/** A `fetch` stand-in: PRICE_URL gets the reply last set; any other call rejects, as decision 0014's stub does. */
+/**
+ * A `fetch` stand-in: PRICE_URL gets the reply last set, and rejects while none is; any other call rejects, as
+ * decision 0014's stub does. `reset()` clears the reply.
+ */
 export class PriceFeed {
-  reply: Reply = priced(0);
+  reply: Reply | null = null;
 
-  readonly fetch = vi.fn((input: unknown) =>
-    input === PRICE_URL
-      ? Promise.resolve(new Response(this.reply.body, { status: this.reply.status }))
-      : Promise.reject(new Error("E0 stub: network"))
-  );
+  readonly fetch = vi.fn((input: unknown) => {
+    if (input !== PRICE_URL) return Promise.reject(new Error("E0 stub: network"));
+    if (this.reply === null) return Promise.reject(new Error("E0 stub: no reply set"));
+    return Promise.resolve(new Response(this.reply.body, { status: this.reply.status }));
+  });
+
+  reset(): void {
+    this.reply = null;
+  }
 }
 
 /** What one engine call did: the calls `fetch` got, the console lines, and the writes, their random ids masked. */

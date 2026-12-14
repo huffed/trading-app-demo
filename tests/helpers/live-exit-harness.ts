@@ -192,7 +192,14 @@ function marketAt(at: string, quote: Quote): void {
   vi.mocked(getCachedPrices).mockImplementation((_t, _s, interval) =>
     Promise.resolve(interval === "1day" ? d1 : null)
   );
-  if (quote === "upstream") return;
+  if (quote === "upstream") {
+    if (vi.isMockFunction(fetchBatchQuotes)) {
+      throw new Error(
+        'a quote of "upstream" needs the real fetchBatchQuotes, and this file mocks it'
+      );
+    }
+    return;
+  }
   vi.mocked(fetchBatchQuotes).mockResolvedValue(
     new Map(quote === null ? [] : [["XAU/USD", quote]])
   );

@@ -1,5 +1,5 @@
 /**
- * E0 (decision 0014, condition 3 as amended by decision 0016 (amends 0014 condition 3; PR open, not merged);
+ * E0 (decision 0014, its condition 3 as amended by decision 0016 (#362; amends decision 0014's condition 3);
  * docs/MODERNISATION.md E0): the quote's own code. Lead 1 of the audit's status of 2026-12-14 is that live fills were
  * booked at a 4h bar's close, which is what the engine does when it has no quote. The other E0 files mock
  * `fetchBatchQuotes` (src/lib/market-data/twelve-data.ts:85-123) as a module, so its code never runs. Here it runs,
@@ -10,16 +10,19 @@
  * tests/helpers/live-exit-harness.ts, its levels worked by hand there and in the comments below.
  *
  * `fetch` answers one upstream address, exactly: Twelve Data's /price as `fetchBatchQuotes` builds it for the
- * fixture's one ticker with a dummy key, https://api.twelvedata.com/price?symbol=XAU%2FUSD&apikey=e0-dummy-key. Every
- * other call rejects, and every test checks each call made. The replies are held in tests/fixtures/twelve-data/, and
- * tests/helpers/twelve-data-feed.ts gives each one's source: the day's-credits refusal as HTTP 429 with the body
- * Twelve Data sent the host's key on 2026-12-14 (read at /api_usage), and the same body as HTTP 200 (what DEBT D-04 and
- * the audit say; not observed). Which of the two /price sends is not settled, so both are pinned. A held
+ * fixture's one ticker with a dummy key, `https://api.twelvedata.com/price?symbol=XAU%2FUSD&apikey=e0-dummy-key`.
+ * Every other call rejects, and every test checks each call made. The replies are held in tests/fixtures/twelve-data/,
+ * and tests/helpers/twelve-data-feed.ts gives each one's source. The day's-credits refusal as HTTP 429 with the body
+ * Twelve Data sent the host's key on 2026-12-14: read at /api_usage, so at /price its status and body alike are
+ * unverified (decision 0016). The same body as HTTP 200: D-04 says quote failures include HTTP-200 error bodies, and
+ * the audit's review/log.md:161 says a quota-exhausted reply is one, from a code read, not a reply read; this
+ * status-and-body pair was never observed. Which of the two /price sends is not settled, so both are pinned. A held
  * reply does not change once merged: a different reply is a new file. The broker registry throws if called; the bar,
  * cache and calendar modules are mocked as in live-exit.test.ts. The database is tests/helpers/fake-supabase.ts.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getBrokerAdapter } from "@/lib/brokers/registry";
+import { fetchBatchQuotes } from "@/lib/market-data/twelve-data";
 import type { ScanResult } from "@/lib/scan/engine";
 import { ExitHarness, HOUR, STOP, USER, after } from "../helpers/live-exit-harness";
 import {
@@ -87,6 +90,7 @@ afterEach(() => {
     for (const call of feed.fetch.mock.calls) expect(call).toEqual([PRICE_URL]);
     expect(getBrokerAdapter).not.toHaveBeenCalled();
   } finally {
+    feed.reset();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
@@ -115,6 +119,22 @@ const LAST_CLOSE = 4452.96;
 const MARK_PNL = -144.335616;
 
 const storedStop = (x: ExitHarness): number => x.opened.stop_loss_price as number;
+
+describe("E0: fetchBatchQuotes itself on each held refusal: two routes to no price", () => {
+  it('rejects on the 429 with "Twelve Data batch price failed: 429", asking the one address once', async () => {
+    feed.reply = heldReply("quota-refused-429");
+    await expect(fetchBatchQuotes(["XAU/USD"])).rejects.toThrow(
+      "Twelve Data batch price failed: 429"
+    );
+    expect(feed.fetch.mock.calls).toEqual([[PRICE_URL]]);
+  });
+
+  it("resolves the 200 to an empty Map, with no throw, asking the one address once", async () => {
+    feed.reply = heldReply("quota-refused-200");
+    await expect(fetchBatchQuotes(["XAU/USD"])).resolves.toEqual(new Map());
+    expect(feed.fetch.mock.calls).toEqual([[PRICE_URL]]);
+  });
+});
 
 describe("E0: the manage tick two hours into the bar that trades the stop (2026-01-07 16:00Z)", () => {
   describe("Twelve Data quoting the stored stop", () => {
@@ -291,7 +311,14 @@ describe("E0: a scan two hours into the bar that trades the stop (2026-01-07 16:
         closed_at: AT_STOP,
       });
       expect(h.realizedR()).toBeCloseTo(-1, 6);
-      expect(writes(t)).toContain("stop_loss_hit");
+      expect(writes(t)).toEqual([
+        "scan_started",
+        "paper_positions update",
+        "stop_loss_hit",
+        "signal_no_action",
+        "scan_completed",
+        "algorithms update",
+      ]);
       expect(t.logged).toEqual([]);
       expect(h.refusedWrites()).toEqual([]);
     });
@@ -315,11 +342,7 @@ describe("E0: a scan two hours into the bar that trades the stop (2026-01-07 16:
 
     it("asks the one address once and reports the position updated, not closed, with no error", () => {
       expect(t.asked).toEqual([[PRICE_URL]]);
-      expect([result.errors, result.positions_closed, result.positions_updated]).toEqual([
-        [],
-        0,
-        1,
-      ]);
+      expect(result).toMatchObject({ errors: [], positions_closed: 0, positions_updated: 1 });
     });
 
     it("stays open, marked at the last close, 4452.96 (−$144.34), the stop not taken", () => {
