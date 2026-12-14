@@ -1,14 +1,14 @@
 # The window: the sheet
 
-**This sheet is for a cut-down window on Saturday 19 December 2026** (operator, 2026-12-14). It runs only if you confirm it by Friday 18 December 18:00 UK. If you do not confirm it, nothing runs and nothing else changes. The full-window version of this sheet is in this file's history (`c7bba01`), and the 21 November sheet stays as the record of that plan.
+**This sheet is for a cut-down window on Saturday 19 December 2026** (operator, 2026-12-14). **It is not confirmed.** You say yes or no in the session's chat by Friday 18 December 18:00 UK. Until you say yes there is no window and no Friday hold; if you do not confirm, nothing runs and nothing else changes. The full-window version of this sheet is in this file's history (`c7bba01`), and the 21 November sheet stays as the record of that plan.
 
 **For whom:** you, and the session you start in `../qt-window`.
 
-**The plan:** `docs/PHASE_D_PLAN.md`, section "The next window", on `dev` (`4187fe2`). This sheet only points at it.
+**The plan:** `docs/PHASE_D_PLAN.md`, section "The next window", on `dev` (`a7b8ac2`). This sheet only points at it.
 - What is in and what is out comes from your message of 14 December.
-- The plan says it in its own words once #360 (the cut-down window's text) is on `dev`. Until then, where the plan says #342 merges or steps 3, 4 and 7 run, this sheet and that message decide.
+- The plan says it in its own words: #360 put the cut-down window in, as the bullet "A cut-down window (operator, 2026-12-14)" (merged 14 December 22:13 UTC). Where the plan and this sheet differ, the plan decides.
 
-**Nothing merges into `dev`** from Friday 18 December 20:00 UK until step 2's deploy has finished, or until the window is over or moved (operator, 2026-12-14). "Finished" is read as: the deploy reported verified, was rolled back, or failed before its restart. A PR that changes `ops/` or `scripts/ops/` waits until the window is over.
+**If you confirm the window, nothing merges into `dev`** from Friday 18 December 20:00 UK until step 2's deploy has finished, or until the window is over or moved (operator, 2026-12-14). "Finished" is read as: the deploy reported verified, was rolled back, or failed before its restart. A PR that changes `ops/` or `scripts/ops/` waits until the window is over.
 
 **Times:**
 - Nothing starts before Friday 22:00 UK.
@@ -34,14 +34,14 @@
 - D-38's fix;
 - any other merge into `dev` until the hold ends, and a PR that changes `ops/` or `scripts/ops/` until the window is over.
 
-**Values, filled in after the last merge before the hold** (14 December, #357). If `dev` moves before Friday 20:00 UK, the session fills them in again and says so:
-- `<dev head>` = `4187fe25464f`.
-- `<expected list>`, what step 2's second command prints for `4187fe25464f`. None of these three files is run by the host:
+**Values, filled in after the last merge so far** (14 December 22:24 UTC, #361; before it #360 and #359, all three docs or tests only). If `dev` moves before Friday 20:00 UK, the session fills them in again and says so:
+- `<dev head>` = `a7b8ac25c7d4`.
+- `<expected list>`, what step 2's second command prints for `a7b8ac25c7d4` (unchanged since `4187fe2`). None of these three files is run by the host:
   - `.lintstagedrc.mjs`: the commit-time hooks (#345, #353);
   - `eslint.config.mjs`: lint (#350), which `next build` no longer runs;
   - `scripts/ci/live-path-fence.sh`: a GitHub job (#353).
-- Step 2's third command prints nothing (read 14 December).
-- `<#342 head>` = `b29265f`: rebased on `4187fe2` and green on 14 December. It is not merged in this window.
+- Step 2's third command prints nothing (read 14 December, for `a7b8ac25c7d4`).
+- `<#342 head>` = `b29265f`: rebased on `4187fe2` and green on 14 December, so now three docs-and-tests merges behind `dev`. It is not merged in this window, so it is not rebased again for it.
 
 | # | Step | Where it is written | Who, and where | You approve or type | Passed when | About |
 |---|---|---|---|---|---|---|
@@ -71,7 +71,7 @@
 
 Not needed this time: the Supabase dashboard (no step 3) and the ntfy.sh account (no step 7).
 
-**The dashboard on this Mac:** `ssh qt` goes to the server's public address, so the window does not depend on Tailscale. Opening the dashboard over the tailnet from this Mac needs the work VPN disconnected: while it is connected, its route takes the whole tailnet range (`2026-12-14-queue-and-server.md`, next to this file, section C).
+**The dashboard on this Mac:** `ssh qt` goes to the server's public address, so the window does not depend on Tailscale. With the work VPN connected, use the tunnel: `ssh -N -L 3000:localhost:3000 qt`, then `http://localhost:3000`. With it disconnected, use the tailnet address. The laptop's routes and VPN profile stay as they are (operator, 2026-12-14; `2026-12-14-queue-and-server.md`, next to this file, section C).
 
 **After the window:** the session opens the window's ledger PR from the rows the deploy driver left uncommitted in `../qt-window` (keep that worktree until then). The PR records:
 - what ran and what was left out;
