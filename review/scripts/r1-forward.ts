@@ -9,8 +9,8 @@
  *    in entry order.
  *  - Consistency: P(mean of n bets <= the paper mean) under the reference, by circular block bootstrap of
  *    the reference bets in blocks of 5, 10,000 resamples, seed 11.
- *  - Evidence of an edge: the one-sided 95% lower bound of the paper bets' mean (circular block bootstrap of
- *    the paper bets, blocks of 5, 10,000, seed 12).
+ *  - Evidence of an edge: the one-sided 98.75% lower bound of the paper bets' mean (0.05 shared over four looks;
+ *    circular block bootstrap of the paper bets, blocks of 5, 10,000, seed 12).
  * Checkpoints and what changes the verdict are pre-registered in 06-improvements.md §F; this script reports
  * the state at today's n.
  * Reproduce: pnpm exec tsx review/scripts/r1-forward.ts   → review/results/r1-forward.json
@@ -118,7 +118,9 @@ async function main(): Promise<void> {
   const lb = bootstrapStatBlock(
     bets.map((b) => b.rA),
     (xs: unknown[]) => mean(xs as number[]),
-    { n_iterations: 10_000, ci_level: 0.9, seed: 12, block_size: 5 }
+    // One-sided 1.25% at each of four looks (0.05 shared, as the "inconsistent" side; reviewer finding M5):
+    // the lower end of the two-sided 97.5% interval.
+    { n_iterations: 10_000, ci_level: 0.975, seed: 12, block_size: 5 }
   );
   const out = {
     paper_trades: scored.length,
@@ -128,7 +130,7 @@ async function main(): Promise<void> {
     paper_mean_r_per_trade: { swap_A: mean(scored.map((s) => s.rA)), swap_free: mean(scored.map((s) => s.rFree)) },
     reference: { in_sample_bets: ref.length, mean: mean(ref), sd: sd(ref) },
     consistency: { p_mean_this_low_under_backtest: pLow, threshold_at_checkpoint: 0.0125, checkpoints_bets: [25, 50, 100, 200], next_checkpoint: [25, 50, 100, 200].find((c) => c > n) ?? null },
-    evidence: { lower_one_sided_95_of_paper_bet_mean: lb.lower },
+    evidence: { lower_one_sided_98_75_of_paper_bet_mean: lb.lower },
     bets_needed_for_80pct_power: Math.ceil(((1.6448536 + 0.8416212) * sd(ref) / mean(ref)) ** 2),
     power_at_each_checkpoint: Object.fromEntries([25, 50, 100, 200].map((c) => [c, powerOneSided(mean(ref), sd(ref), c)])),
     generated_at: new Date().toISOString(),

@@ -93,7 +93,11 @@ export function swapRows(
   bars: PriceBar[],
   dateIndex: Map<string, number>,
   capital: number,
-  riskPct: number
+  riskPct: number,
+  /** The exact exit bar's index when known (the replica's, checked against the engine's exit); without it the
+   *  exit bar is located by day, which charges stagnant exits before 17:00 New York one rollover too many
+   *  (reviewer finding L4). */
+  exitBarOf?: (t: BacktestTrade & { algo: string }, entryIdx: number) => number | null
 ): SwapRow[] {
   const lastBarOfDay = new Map<string, number>();
   for (const b of bars) {
@@ -111,16 +115,21 @@ export function swapRows(
     const fillMs = Date.parse(t.entry_date) + H4_MS;
     const exitDay = t.exit_date.slice(0, 10);
     let exitOpen = lastBarOfDay.get(exitDay) ?? Date.parse(t.exit_date);
-    for (let j = g.idx + 1; j < bars.length; j++) {
-      const b = bars[j];
-      const day = b.date.slice(0, 10);
-      if (day > exitDay) {
-        break;
-      }
-      const touches = t.side === "long" ? b.low <= g.sl || b.high >= g.tp : b.high >= g.sl || b.low <= g.tp;
-      if (day === exitDay && touches) {
-        exitOpen = Date.parse(b.date);
-        break;
+    const exact = exitBarOf ? exitBarOf(t, g.idx) : null;
+    if (exact !== null && exact !== undefined) {
+      exitOpen = Date.parse(bars[exact].date);
+    } else {
+      for (let j = g.idx + 1; j < bars.length; j++) {
+        const b = bars[j];
+        const day = b.date.slice(0, 10);
+        if (day > exitDay) {
+          break;
+        }
+        const touches = t.side === "long" ? b.low <= g.sl || b.high >= g.tp : b.high >= g.sl || b.low <= g.tp;
+        if (day === exitDay && touches) {
+          exitOpen = Date.parse(b.date);
+          break;
+        }
       }
     }
     const charged = rollovers(fillMs, exitOpen);
@@ -157,6 +166,12 @@ export function applySwap<T extends BacktestTrade>(trades: T[], rows: SwapRow[],
     const cost = swapUsd(rows[i], model) + extraRoundTurnFraction * rows[i].notional;
     return { ...t, pnl: t.pnl - cost, mae: (t.mae ?? 0) + cost };
   });
+}
+
+/** The trade list with a spread charged after the run: notional x 2 x bps/1e4 off pnl, bps chosen per trade (the
+ *  engine charges spread on P&L only, never in fills, so this equals running with that spread). */
+export function applySpread<T extends BacktestTrade>(trades: T[], rows: SwapRow[], bpsOf: (t: T) => number): T[] {
+  return trades.map((t, i) => ({ ...t, pnl: t.pnl - (rows[i].notional * 2 * bpsOf(t)) / 10_000 }));
 }
 
 /** How often the pnl-derived notional agrees with the sizing rule (within `tol`, relative). */

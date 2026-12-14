@@ -1,6 +1,37 @@
 # 06 — Round 1: pre-registration (T0, D1, D2, D6's check, the forward test)
 
-**Date:** 2026-12-14 · **Status:** written and committed before any run of T0, D1, D2, D6's check or the forward test. Each test runs once, after the skeptical-reviewer pass (§12) and the fixes it asks for. Results go in a separate report; this file is not edited after the runs, except to add the reviewer's appendix and to say where the results are.
+**Date:** 2026-12-14 · **Status:** written and committed before any run (`84e7892`). Amended the same day after the skeptical reviewer's pass (Appendix A). **Nothing has run. The runs wait for the operator's answers to the four decisions in §0**: the reviewer found cases the table does not cover and a start date that rests on a reading of the rule, and the operator's instruction for both is to stop and ask. Each test then runs once. Results go in a separate report. This file is not edited after the runs, except to say where the results are.
+
+## 0. After the reviewer's pass: what changed, and what waits for the operator
+
+**Changed** (each is a finding in Appendix A, with the response there):
+- **D1** draws one placebo bar per deployed bet, shared by all the bet's siblings, from the bars eligible for all of them (C2).
+- **Hold-out mechanics checks run before any statistic** (M2). On the hold-out trades of every hold-out run, the scripts check four things:
+  - the replica reproduces every exit;
+  - every entry bar is eligible;
+  - no trade exits by `signal_exit` or `force_close`;
+  - each member's last entry date and the warm-up trades before S are reported.
+
+  If a check fails, the script writes the checks and stops (`review/scripts/lib/r1-checks.ts`).
+- **D2's comparators pay each period's own costs** (M3): 0.9 bp a switch in-sample, 0.5 bp plus the hold-out spread on the hold-out.
+- **The forward test's "edge supported" bound** is one-sided 1.25% at each of the four looks (M5).
+- **Profit factor and drawdown** are on the fixed-risk path (R × 0.42% of capital), not the engine's compounded dollars (L2).
+- **The challenge's "data ends" label** now applies at the boundary too (L3).
+- **The swap** is charged to each trade's exact exit bar when the replica confirms it (L4).
+- **Disclosures added:** G2b's coverage (L5), the manifest's spike prices (L6), D6's freed capacity (L7), and the forward reference's mismatches (L8).
+
+**Waiting for the operator** (`HOLDOUT_DECISIONS` in `review/scripts/lib/holdout.ts`; every hold-out script refuses to run until they are set, checked at 17:55 UTC):
+1. **The weekend-bar drop, which decides S.**
+   - With the drop, the start-date rule as written gives **S = 2007**. After 2007 the only intraweek gaps over 6 bars are Christmas 2009, New Year 2009/10, Christmas 2012 and Easter 2013 and 2014 (ledger H0c).
+   - Without it, the 2009-02-20 gap (Friday 13:00 New York into a weekend placeholder bar) counts. The rule then gives **S = 2010**: 60 months × 2.17, about 130 expected bets, which triggers the operator's "too short" stop.
+2. **The engine's per-member drawdown stop on the hold-out** (C1).
+   - The snapshot's `prop_firm.max_drawdown: 10` stops a member for good once its own equity is 10% below its start. That is about −25R at 0.42%.
+   - It never fired in-sample (G1 found no `signal_exit` among 862 trades), and the live engine has no such halt (DEBT D-36).
+   - Proposed: switch it off in the hold-out runs (`max_drawdown: 0`, which disables it, `src/lib/market-data/prop-firm-backtest.ts:273`). That is a change to "the five rules, unchanged", so it is the operator's.
+3. **The spread for the early years** (M1).
+   - The rule's pooled quantiles cannot be computed. The median-of-medians stand-in (1.478 bp a side) was set after the yearly figures were seen, and it is probably below the pooled median.
+   - Proposed: charge each trade its entry year's own median (headline) and 90th percentile (harsher) spread. The engine runs with no spread, and the spread is charged after the run; spread enters only P&L, never fills, so the two are the same. The one difference: the consecutive-loss halt sees the trade's sign before the spread is charged.
+4. **The cases §9 does not cover, and the forward test's restart rule** (M4, M6). The proposed wording is in §9 and §8, marked *proposed*.
 
 **What this round is.** The operator's message of 14 December chose:
 - T0, the deployed set frozen on a pre-2015 hold-out, ahead of everything;
@@ -35,39 +66,48 @@ The budget is T0 (1), D1 (2 nulls) and D2 (3 comparators); anything more on eith
 - The second locked window holds 32 D, 192 H4, 732 H1 and 1,463 M30 bars, from 2026-10-28T21:00Z to 2026-12-11T18:00Z (H4). Its pre-window bars match the 2026-10-28 review pins (H4 10 of 10, H1 40 of 40).
 - The monthly fed funds series runs 1954-07 to 2026-11.
 
-**S = 2007-01-01**, by the rule:
+**S = 2007-01-01 if the operator approves the weekend-bar drop (decision 1, §0); 2010-01-01 if not**, by the rule:
 - **Bar counts.** H4 bars by year are 1,578 (2007), 1,596, 1,618, 1,626, 2,018, 1,617, 1,561 and 1,544 (2014). Every year from 2007 is at least 95% of the 2010–2014 median (1,617). 2006 starts in March and has 1,252.
-- **Gaps.** Every H4 gap after S longer than 6 bars is one of these:
-  - a year-end holiday (24 December to 4 January);
-  - Easter (2013-03-28, 2014-04-17);
-  - two weekend closures that the manifest's classifier counts as intraweek: 2009-01-02 and 2009-02-20, each from Friday 13:00 New York into a Saturday-evening bar. Those are the weekend bars below. They are holes in no trading week, so they do not move S.
-- **Warm-up.** The D pin holds 229 sessions before S, at least the 150 the regime filter needs.
-- **Not too short.** 96 months × 2.17 bets a month (2021, the in-sample year with the fewest, 26 bets) gives about 208 expected independent bets, at least 150.
+- **Gaps, on the bars as pulled.** Every H4 gap after 2007 longer than 6 bars is one of these:
+  - a year-end holiday;
+  - Easter;
+  - two runs from Friday 13:00 New York into a Saturday-evening weekend bar: 2009-01-02 and 2009-02-20.
 
-**Weekend bars, a rule added after the manifest and before any run.**
+  The first draft read those two as weekend closures. The reviewer (H1) pointed out that the rule as written counts 2009-02-20 as intraweek, since it is not in the year-end window, and that gives S = 2010.
+- **Gaps, with weekend bars dropped** (ledger H0c). The only gaps over 6 bars after 2007 are Christmas 2009, New Year 2009/10, Christmas 2012, and Easter 2013 and 2014. The rule as written gives 2007 with no reading needed.
+- **Warm-up.** The D pin holds 229 sessions before S, at least the 150 the regime filter needs.
+- **Not too short at S = 2007:** 96 months × 2.17 bets a month (2021, the in-sample year with the fewest, 26 bets) gives about 208 expected independent bets, at least 150.
+- **Too short at S = 2010:** 60 months gives about 130.
+
+**Weekend bars, a rule added after the manifest and before any run. It waits for the operator's yes (decision 1): it is a choice made on pre-2015 data, however mechanical (reviewer L1).**
 - **What the manifest showed.** The hold-out has bars that open from Friday 17:00 to Sunday 17:00 New York, which the canonical pins never have (01 A17).
   - H4: 720 such bars from 2007 (2011 alone has 460, which is why its count is 2,018). Across all years 617 of the 749 are flat; the rest are mostly Sunday 13:00 New York bars holding a few ticks of pre-open quotes (2 to 7 ticks a bar).
   - D: 318 such bars from 2007. Daily bars stamped Friday or Saturday 17:00 New York are "weekend sessions".
 - **What was looked at to decide.** Timestamps, flatness and tick counts. No return.
 - **The rule.** The hold-out run drops every bar that opens from Friday 17:00 to Sunday 17:00 New York, at every granularity, when it loads the data (`isWeekendBar` in `review/scripts/lib/holdout.ts`). The pinned files are unchanged. Without the drop, the weekend sessions would enter the 20-session bias, the regime and ADX filters, and the stagnant exit's bar counts, unlike anything in-sample. The start-date rule gives 2007 with or without the drop: the 2010–2014 median after the drop is 1,551, and every year from 2007 is above 95% of it.
 
-**The spread assumption for the early years.** The rule asked for the hold-out's pooled median and 90th percentile of the bid–ask spread at H4 bar close. The pull kept only per-year quantiles; the per-bar bid and ask were not stored, so the pooled figures cannot be computed. The stand-in is the median across 2007–2014 of the yearly figures.
+**The spread assumption for the early years. Decision 3 chooses between the stand-in below and each year's own figure (§0).** The rule asked for the hold-out's pooled median and 90th percentile of the bid–ask spread at H4 bar close. The pull kept only per-year quantiles; the per-bar bid and ask were not stored, so the pooled figures cannot be computed. The stand-in is the median across 2007–2014 of the yearly figures.
 - **Yearly medians, bp:** 6.80, 7.66, 5.20, 2.70, 3.22, 2.42, 2.47 and 2.26 (2007 to 2014). The stand-in median is 2.96 bp, so the headline spread is **1.48 bp a side**, against the harness's 0.4. This is the stated spread assumption for the early years.
 - **Yearly 90th percentiles:** 10.66, 25.68, 21.01, 7.36, 17.62, 7.30, 6.10 and 4.19. The stand-in is 9.01 bp, so the harsher case is **4.51 bp a side plus 0.0014% commission a side**.
 - These include the weekend placeholder bars' close spreads (their share is largest in 2011). They come from OANDA's practice feed, not FTMO's.
 
 ## 2. Costs each test carries
 
-Everything runs through the repo's engine (`runPortfolioBacktest`, sibling-aware as in Phase 2) or its one-trade replica (`review/scripts/lib/replica.ts`, gate G1). The engine's own costs are slippage of 0.5 bp a side, inside the fill prices, and a spread charged on P&L. The swap is charged per trade by `review/scripts/lib/swap.ts`: nights from the fill to the exit bar, booked in P&L and added to the trade's adverse excursion. The engine's own halts (daily-loss halt, portfolio halt, risk pool, the consecutive-loss halt) do not see the swap.
+Everything runs through the repo's engine (`runPortfolioBacktest`, sibling-aware as in Phase 2) or its one-trade replica (`review/scripts/lib/replica.ts`, gate G1).
+- **The engine's own costs:** slippage of 0.5 bp a side, inside the fill prices, and a spread charged on P&L.
+- **The swap:** charged per trade by `review/scripts/lib/swap.ts`, for the nights from the fill to the exit bar (the replica's exact exit bar where it confirms the engine's). It is booked in P&L and added to the trade's adverse excursion.
+- **What the engine's own halts don't see:** the swap. That covers the daily-loss halt, the portfolio halt, the risk pool and the consecutive-loss halt.
+- **The engine's per-member drawdown stop** (`max_drawdown: 10`) is on in-sample, where it never fired. On the hold-out it is on or off by the operator's decision 2 (§0).
+- **The hold-out spread:** the stand-in in the run, or each entry year's own spread charged after it, by decision 3.
 
 | Test | Spread a side | Slippage a side | Commission | Swap |
 |---|---|---|---|---|
-| T0, headline | 1.478 bp (§1) | 0.5 bp | none | A; C_low and C_high beside it; swap-free for reference |
-| T0, harsher case | 4.506 bp (§1) | 0.5 bp | 0.0014% a side | A |
+| T0, headline | decision 3: each entry year's half-median (2007–2014: 3.40, 3.83, 2.60, 1.35, 1.61, 1.21, 1.24, 1.13 bp), or the 1.478 bp stand-in | 0.5 bp | none | A; C_low and C_high beside it; swap-free for reference |
+| T0, harsher case | decision 3: each entry year's half-90th-percentile (5.33, 12.84, 10.51, 3.68, 8.81, 3.65, 3.05, 2.09 bp), or the 4.506 bp stand-in | 0.5 bp | 0.0014% a side | A |
 | D1, in-sample | 0.4 bp (the harness's) | 0.5 bp | none | A, deployed and placebo alike |
 | D1, hold-out | T0's headline | 0.5 bp | none | A |
 | D2, stack | as D1 in each period | 0.5 bp | none | A |
-| D2, comparators | 0.9 bp each time a comparator goes long or flat (slippage plus spread) | included | none | A on every rollover held through |
+| D2, comparators | each time a comparator goes long or flat: 0.9 bp in-sample (0.5 slippage + 0.4 spread); on the hold-out 0.5 bp + the hold-out spread (the mean of the yearly half-medians, 2.05 bp, under the per-year spread; else the stand-in) | included | none | A on every rollover held through |
 | D6's check | 0.4 bp | 0.5 bp, also on the capped exit | none | A, to the exit or to the cap |
 | Forward test | the paper engine's own fills, as booked | as booked | none | A added (the paper engine charges none); swap-free beside it |
 
@@ -79,7 +119,7 @@ These test tooling, not hypotheses, so they ran before this file was committed (
 |---|---|---|---|
 | G1 | The replica re-simulates each of the 862 in-sample trades from its entry bar: same exit day, same exit price (to 1e-6) and same exit reason | at least 99% identical | **862 of 862 identical** |
 | G2a | Every entry bar of the deployed union is eligible under `eligibleBars` (all gates except the pattern) | 100% | **0 of 862 not eligible** |
-| G2b | With the pattern replaced by an always-true condition and the engine's path halts switched off, every engine entry is eligible, and every eligible bar on which the engine was flat is entered | 100% both ways | **100% both ways, all five members** |
+| G2b | With the pattern replaced by an always-true condition and the engine's path halts switched off, every engine entry is eligible, and every eligible bar on which the engine was flat is entered | 100% both ways | **100% both ways, all five members.** The converse was tested on the 2,006 flat eligible member-bars from bar 300, out of about 29,600 eligible member-bars, because a flat always-true engine takes each one (reviewer L5) |
 | G3 | The harness swap reproduces 02a's first-order headline | within 0.005R of 0.2549 | **0.2570.** The harness charges swap on each trade's actual lot-rounded notional; 02a used the nominal risk. Median ratio of the two notionals 0.985 |
 
 One run of G2b first used `daily_loss_halt_pct: 0` to switch the daily-loss halt off. That value halts on any loss (`src/lib/market-data/prop-firm-backtest.ts:291-299`), so the converse check failed. The setting was corrected to `daily_loss_limit: 0`, which disables it, and re-run; the table shows the corrected run.
@@ -95,7 +135,8 @@ One run of G2b first used `daily_loss_halt_pct: 0` to switch the daily-loss halt
 - **Also reported:**
   - the number of independent bets (distinct entry bars);
   - the power to see 0.255R. That is Φ(0.255 × √n_bets ÷ σ − 1.645), with σ = 1.718, the in-sample spread of per-bet R with swap A (G3 inputs);
-  - mean R with the two-sided 95% interval, win rate, profit factor, and max drawdown on the fixed $100K path;
+  - mean R with the two-sided 95% interval, win rate, and profit factor and max drawdown on the fixed-risk path (each trade's R at 0.42% of a constant $100K). Phase 2 and 02a summed the engine's compounded dollars, so their drawdowns are not on this footing (reviewer L2);
+  - the hold-out mechanics checks (§0), each member's last entry, and the number of warm-up trades before S. The engine runs from the first hold-out bar, so 2006 trades exist; they are reported and not counted;
   - the by-year table;
   - the $50K / 0.30% challenge from 1 January of each hold-out year:
     - Phase 1 to +10%, then Phase 2 to +5%, each against the 10% static floor and the 5% daily limit;
@@ -113,12 +154,19 @@ One run of G2b first used `daily_loss_halt_pct: 0` to switch the daily-loss halt
   - the regime filter (ARB members) or the ADX filter (Engulfing r080);
   - `daily_bias`, with the engine's own alignment.
 
-  Gates G2a and G2b show this equals the engine's own entry gating exactly.
+  Gates G2a and G2b show this agrees with the engine's own entry gating on every bar they tested: all 862 entries, and the 2,006 flat eligible member-bars of the converse check.
 - **Scoring.** Every trade, deployed or placebo, is simulated by the replica (G1). It is scored in R per unit notional (no lot rounding), with the period's costs and swap A.
-- **Deployed figure.** The mean of that R over the deployed union's entries in the period: in-sample, the 862 trades of Phase 2; on the hold-out, T0's trades.
-- **Null N1, month-matched.** Each draw gives each member, in every calendar month, as many random eligible bars as it has deployed entries that month.
-- **Null N2, month- and slot-matched, the primary.** Each deployed entry is replaced by a random eligible bar of the same member, in the same month, opening at the same hour of the New York day (one of six 4h slots). When that pool is used up, the draw falls back to the month pool; fallbacks are counted and reported.
-- **Draws.** Sampling is without replacement within a draw; 2,000 draws per null and period. The seeds are 20261214 (in-sample) and 20261215 (hold-out).
+- **Deployed figure.** The mean of that R over the deployed union's trades in the period: in-sample, the 862 trades (557 bets) of Phase 2; on the hold-out, T0's trades.
+- **Bets, not trades, are replaced** (amended after reviewer C2). A deployed bet is the set of members that entered on one bar; siblings share a bar 35% of the time. Each draw replaces every bet by one random bar, taken by all of its members, from the bars eligible for every one of them and not yet used by any of them in that draw. Each member scores its own trade on that bar. So a placebo draw keeps the deployed sample's sibling structure, and its mean varies as much as the deployed mean would under the null.
+- **Null N1, month-matched.** The random bar is in the bet's calendar month.
+- **Null N2, month- and slot-matched, the primary.** The random bar is also in the same 4h slot of the New York day (its opening hour in New York, one of six).
+- **When a pool is used up:**
+  - N2 falls back to the joint month pool;
+  - then each member draws on its own from its month pool, so the siblings split;
+  - then it draws with replacement.
+
+  Each fallback's share of trades is reported for each null.
+- **Draws.** 2,000 draws per null and period. The seeds are 20261214 (in-sample) and 20261215 (hold-out).
 - **Statistic.** The one-sided p-value (1 + number of draws whose mean ≥ the deployed mean) ÷ 2,001.
 - **D1 passes in a period when p < 0.05 on N2. "D1 fails on its primary null" means p ≥ 0.05 on N2 in-sample or on the hold-out.** N1 is reported and decides nothing.
 - **Why N2 is primary.** An entry that fires at a particular hour (ARB is an Asian-range break) would otherwise be compared with random entries at other hours. N2 removes the time of day from the comparison, so what is left is the pattern.
@@ -134,7 +182,7 @@ One run of G2b first used `daily_loss_halt_pct: 0` to switch the daily-loss halt
   - **BIAS:** long in session k when the engine's own `detectDailyBias` (20 sessions) on the sessions up to k−1 is bullish, flat otherwise.
   - **MA100:** long in session k when the 100-session simple average of closes up to k−1 is above the one up to k−2.
 
-  Each comparator pays 0.9 bp a switch and swap A while held. No parameter is varied.
+  Each comparator pays slippage plus the period's spread a side each time it goes long or flat (§2), and swap A while held. No parameter is varied.
 - **Reported for each comparator and period:**
   - its annualised Sharpe and the stack's;
   - the scale k = sd(stack) ÷ sd(comparator), which matches volatility over the period;
@@ -151,7 +199,9 @@ One run of G2b first used `daily_loss_halt_pct: 0` to switch the daily-loss halt
   - total R with swap, with and without the cap;
   - for the trades held longer: how many, their total R, their R at the cap, the R earned after it, and the swap paid after it, by final exit reason.
 - **Decision.** If total R with the cap is below total R without it, the cap loses more than it saves: D6 is dropped and recorded. Otherwise its cells (06a D6, field 8) are pre-registered in a later file, and the operator is asked before they run.
-- **A caveat.** A cap at a session close falls at 17:00 New York, inside FTMO's break. On FTMO the exit would wait for the reopen (02a §3); this check uses the backtest's own convention.
+- **Two caveats:**
+  - A cap at a session close falls at 17:00 New York, inside FTMO's break. On FTMO the exit would wait for the reopen (02a §3); this check uses the backtest's own convention.
+  - The check does not model the trades a member could have taken after a capped exit freed it (max_positions is 1), so it leans towards dropping D6 (reviewer L7).
 
 ## 8. The forward test
 
@@ -164,7 +214,18 @@ One run of G2b first used `daily_loss_halt_pct: 0` to switch the daily-loss halt
     - the condition is that the probability of a mean this low under the reference is below 0.0125. That probability comes from a circular block bootstrap of the reference bets, blocks of 5, 10,000 resamples. The 0.0125 is 0.05 shared over four looks.
     - Then the parity list is worked first: the bar-close fills (A11 and F1, status of 14 December §4), the bias alignment (A6) and late entries (A10).
     - If parity explains the gap, it is fixed and the count restarts. If it does not, the verdict changes to "the backtest does not describe live trading", and no challenge is bought on this configuration.
-  - **Edge supported:** the one-sided 95% lower bound of the paper bets' mean, with swap A (circular block bootstrap, blocks of 5), is above zero. The verdict then records forward support for a positive edge. At the backtest's own mean, 80% power needs about 278 bets, which is years at the live pace.
+    - *Proposed* definition of "parity explains the gap" (reviewer M4; waits for the operator):
+      - each flagged paper fill is replaced by its level: a fill equal to a 4h bar's close, or a stop or target fill more than 0.25R beyond its level;
+      - the bets are re-scored with swap A;
+      - if the probability is then at or above 0.0125, parity explains it.
+      - At most one restart; after it, the count runs on with the remaining looks.
+  - **Edge supported:** the one-sided 1.25% lower bound of the paper bets' mean, with swap A (circular block bootstrap, blocks of 5), is above zero. The 1.25% is 0.05 shared over four looks, as on the other side (amended after reviewer M5). The verdict then records forward support for a positive edge. At the backtest's own mean, 80% power needs about 278 bets, which is years at the live pace.
+  - **The reference is not like-for-like in three ways** (reviewer L8):
+    - It is the backtest's per-bet R, with lot rounding, at the backtest's member mix. The paper record is 16 of 25 trades OutsideBar and Engulfing25, and 2 ARB.
+    - Paper trades before 25 November ran with the live hour filter on, which the backtest does not model; it blocked no hour.
+    - December's bar-close fills are in the record.
+
+    Any of these can move the paper mean for reasons other than the edge. The "parity explains" step is there for that.
   - **Otherwise the verdict does not change.** The record is parity evidence only, as the operator said: no reset.
 - **Today's state is reported, not judged.** About 18 bets, below the first checkpoint.
 
@@ -196,7 +257,19 @@ One run of G2b first used `daily_loss_halt_pct: 0` to switch the daily-loss halt
   - **Fewer than 150 independent bets on the hold-out:** the table waits for the operator (§4).
   - **A gate fails, so a test cannot run:** stop and report.
 
-  None of these needed a new rule from the operator, so nothing here stopped the run. If the reviewer (§12) finds a case not covered, the runs wait.
+  None of these needed a new rule from the operator.
+- ***Proposed* for the cases the reviewer found uncovered (M6; these wait for the operator's yes):**
+  - **A member stopped or truncated on the hold-out** (C1): the mechanics checks stop the run before any statistic. With the drawdown stop off (decision 2), a breach cannot truncate a member; any `signal_exit` or `force_close` stops the run, and the operator is told.
+  - **The forward test against T0 and D1:** the forward test changes the verdict only in its own two directions.
+    - "Inconsistent with the backtest" overrides a T0 and D1 pass: no challenge until parity explains the gap.
+    - "Edge supported" does not override a T0 failure. T0's "no challenge on these five" stands, and the support is recorded.
+  - **A bug found after a hold-out run:**
+    - a re-run is allowed only to fix code that does not change the pre-registered statistic, data or decision rule;
+    - both results are reported, the first labelled, and the ledger records it;
+    - the operator is told before the re-run.
+
+    A bug whose fix would change a pre-registered choice goes to the operator.
+  - **N2 degenerating into N1:** if more than 10% of N2's placed trades come from the slot-to-month fallback in a period, N2 in that period is reported as degenerate, and D1's decision there waits for the operator.
 
 ## 10. The hold-out ledger
 
@@ -206,6 +279,9 @@ Each read of pre-2015 data, what was looked at, and what it was for. A direction
 |---|---|---|---|---|
 | H0 | 2026-12-14 | `fetch-holdout-pins.ts` (the manifest) | per year: bar counts, gaps, open-hour alignment, zero-volume, flat and malformed bars, the count of moves above a threshold (possible bad ticks; their list was not read), and the bid–ask spread at bar close. No return, mean or performance figure | S and the spread assumption, by the rules fixed beforehand in `review/log.md` |
 | H0b | 2026-12-14 | two `node -e` reads of the H4 and D pins | per year, the count of bars opening from Friday 17:00 to Sunday 17:00 New York, flat or not, and for eight non-flat ones their New York time, tick count and range as a percentage of price. No return | the weekend-bar rule (§1) |
+| H0c | 2026-12-14 | one `node -e` read of the H4 pin, after the reviewer's pass | with weekend bars dropped: H4 counts by year, and every intraweek gap over 6 bars (dates and New York times) | whether the start-date rule as written gives 2007 on the cleaned bars: it does (§0, decision 1) |
+
+**Correction to H0 (reviewer L6).** The manifest file also holds the OHLC of up to 40 bars per series whose close moved more than a threshold (29 such H4 bars in all; 20 in 2008). "No returns" in `review/log.md` was wrong for the file. The session read only the count of these bars, not their list. The reviewer read the first two (May 2006, before S). No rule for bad ticks is applied; the canonical pins had none either.
 | H1 | (to run) | T0 | the deployed set's trades and challenge paths | T0's decision |
 | H2 | (to run) | D1 | eligible bars, the replica's outcomes, deployed versus placebo means | D1's hold-out decision |
 | H3 | (to run) | D2 | session closes, the stack and three comparators | D2's hold-out comparison |
@@ -227,6 +303,8 @@ The running total before this round is 3,300 plausible configurations (00-projec
 
 One `skeptical-reviewer` pass, in a fresh context, over this file and the scripts it names, before any run. Its findings are quoted verbatim in Appendix A, with what was changed for each. If it finds a case the table (§9) does not cover, or a rule that cannot be computed as written, the runs wait for the operator.
 
+**Done 14 December** (about 14 minutes, read-only; it opened no hold-out or locked-window price file and ran no test). Its verdict was "do not run". It found 2 Critical, 1 High, 6 Medium and 8 Low. The runs wait for the operator (§0).
+
 ## 13. Instructions interpreted
 
 - **"Random bars inside the bullish bias."** Read as: every entry gate except the pattern, which includes the bias. The ATR, spread, regime and ADX gates are also part of each rule set, so keeping them isolates the pattern. With the bias alone, the comparison would also measure those filters.
@@ -242,8 +320,126 @@ One `skeptical-reviewer` pass, in a fresh context, over this file and the script
 
 ## For the planner
 
-- **What would change these plans.** A gate failing, or the reviewer finding an uncovered case.
+- **Where this stands.** Nothing has run. Four decisions wait for the operator (§0). Once they are set in `review/scripts/lib/holdout.ts`, the scripts run once each, in the order T0, D1, D2, D6's check, then the forward test.
+- **The reviewer's pass changed two tests materially:**
+  - D1 now keeps siblings together. Its first design understated the null's spread by about 20%, in the direction of passing.
+  - Every hold-out run now checks its own mechanics before it computes anything.
 - **Least sure of.**
   - Whether OANDA's early-year bid and ask at bar close are a fair spread for an FTMO account then. They are the only spread data there is.
   - Whether 10 sessions is a fair cap to judge D6 by. It is the 06a cell, unchanged.
-- **Not checked.** The stack's daily marks against a broker statement: there is none.
+- **Not checked.**
+  - The stack's daily marks against a broker statement: there is none.
+  - Whether the amended scripts are right. The reviewer saw the first versions; the amendments have had no second review. Each hold-out run checks its own mechanics, but that does not cover D1's new sampling or the other in-sample code.
+
+## Appendix A — the skeptical reviewer's findings, verbatim (14 December, on `84e7892`)
+
+> **Verdict: do not run.** Two findings change T0 and D1. A third, the start date, is a choice the operator kept for himself, so the runs have to wait for him.
+>
+> ## Critical
+>
+> **C1. The engine's permanent drawdown stop and the 2006 trading are live in every hold-out run, and the pre-registration mentions neither.**
+> - `holdout.ts:57-63` feeds H4 and D bars from 2006-03-19. `r1-t0.ts:34-35` runs the engine from there and filters to S only afterwards. So 2006 trades (the year the S rule excluded) set each member's equity and its distance to the floor.
+> - The snapshot has `max_drawdown: 10` (`deployed-rules-2026-11-21.json:32,111,189,268,341`). When a member's equity falls 10% below its starting capital, `prop-firm-backtest.ts:272-275` sets a breach flag that is never reset. After that, `portfolio-backtest.ts:358` force-closes the member's open trades as `signal_exit` and `:475` blocks all its entries for the rest of the run.
+> - The trigger is about −25R at 0.42%, or −33R at $50K / 0.30%. With no edge and swap A's drift, that is likely for at least one member over 300 or more trades. In other words, it is most likely in exactly the case T0 exists to catch.
+> - **Failure:** a member breaches in 2008. T0's mean R, its bet count (and so the 150 rule), D1's deployed set and D2's stack are then computed on a truncated sample. The challenge-by-year walk (`r1-t0.ts:52-58`) silently drops that member from every later start year, so later starts look better than they are.
+> - G2b switched this stop off (`r1-gates.ts:36`). §2 (`06-improvements.md:61`) lists the engine halts but leaves this one out.
+> - **Fix:** with the operator's yes, set `max_drawdown: 0` in the hold-out runs (it is an account-level stop, not a strategy rule). Report the 2006 trades. Assert that no hold-out trade exits `signal_exit`, and report each member's last entry date.
+>
+> **C2. D1's null ignores siblings, so its p-values are too small.**
+> - In `r1-d1.ts:116-146` each member draws its placebo bars on its own. The deployed figure, though, is 862 trades on only 557 entry bars (`r1-gates.json` inputs). The two ARB members have identical gates (4,919 eligible bars each) and the same pattern, so they enter on the same bars.
+> - Under the null, the deployed mean varies roughly 1.4–1.5× as much as the placebo mean, so the null's sd is about 20% too narrow.
+> - **Failure:** a true p of 0.08 shows as about 0.04, and "the patterns come out" flips to "the five stay". The error always favours passing. N1 has the same flaw.
+> - **Fix:** draw one placebo bar per deployed bet, used by every member on that bet, from the intersection of their pools (same month and slot). Or test on per-bet means.
+>
+> ## High
+>
+> **H1. S = 2007 rests on an unlabelled reading. The rule as written gives S = 2010, and that triggers "too short".**
+> - The rule (`log.md:157`) excludes any intraweek H4 gap over 6 bars except year-end and Easter. The manifest classes 2009-02-20 (7 bars, Friday 13:00 New York to a Saturday 21:00 bar) as intraweek. 2009-01-02 is inside the year-end window; this one is not.
+> - As written, that gives S = 2010-01-01. 60 months × 2.17 is about 130 bets, below 150, which is the operator's "stop and tell me before anything runs".
+> - §1 (`06-improvements.md:43`) reclassifies the gap as a weekend. §1:52 claims "2007 with or without the drop", but that only checks bar counts: without the post-manifest weekend drop, the gap criterion moves S. §1 lists two departures, and this one is not among them.
+> - The reading is mechanically sensible, but it decides 2007 versus 2010 (the 2008 crisis in or out) and whether a mandatory stop applies.
+> - **Fix:** put it to the operator as a third departure before any run.
+>
+> ## Medium
+>
+> **M1. The spread stand-in is probably below what the rule asked for, and was chosen after seeing the yearly figures** (`holdout.ts:21-22,39-40`; `06-improvements.md:54-56`).
+> - Three high-spread years (2007–09) and five low ones make a mixture whose pooled median sits above the median of the yearly medians. The pooled p90 sits well above the median of the yearly p90s; 2008, 2009 and 2011 have p90s of 17 to 26 bp.
+> - Other natural stand-ins are dearer: the mean of the yearly medians gives 2.05 bp a side against 1.478.
+> - Effect: roughly 0.01–0.02R a trade, against T0 at the margin.
+> - **Fix:** have the operator choose: use each year's own median, use a stated conservative stand-in, or re-pull bid and ask only (no returns).
+>
+> **M2. Nothing checks the replica against the engine on the hold-out.**
+> - G1 and G2a are in-sample only. On the hold-out the replica cannot reproduce `force_close` (the daily-loss halt) or post-breach `signal_exit`.
+> - `r1-d2.ts:75-98` takes the exit session from `sim.exitIdx` and the price from `t.exit_price`. Misplaced daily marks still pass the identity check at `:112`, because the notional is derived from the P&L (`swap.ts:134`), so the check is close to circular.
+> - D1 never asserts that hold-out deployed entries are eligible.
+> - **Fix:** in each hold-out script, count G1 and G2a mismatches on the hold-out trades and stop if there are any.
+>
+> **M3. D2's costs are lopsided on the hold-out.** Comparators pay 0.9 bp a switch, built on the in-sample 0.4 bp spread (`r1-d2.ts:35`, `06-improvements.md:70`). The stack pays 1.478 + 0.5 bp a side. This biases "does not beat BIAS". **Fix:** 1.978 bp on the hold-out.
+>
+> **M4. The forward test has a branch that cannot be computed** (`06-improvements.md:166`). Nothing defines when "parity explains the gap". "The count restarts" resets the 4-look budget, so the looks are unbounded. **Fix:** define it, e.g. re-score at the backtest's fills: if p ≥ 0.0125 after that, parity explains it. Cap the number of restarts.
+>
+> **M5. "Edge supported" uses 5% at each of four looks** (`:167`; `r1-forward.ts:118-122`), while the other side is Bonferroni-corrected. The family-wise false-positive rate is about 12–15%. **Fix:** a 1.25% one-sided bound at each look.
+>
+> **M6. Cases §9 does not cover** (`:199`):
+> - a member breach or truncation (C1);
+> - the forward test reaching "inconsistent" or "supported" while T0 and D1 point the other way;
+> - a bug found after a hold-out run (is a re-run allowed under "one evaluation"?);
+> - N2 falling back to the month pool so often that it becomes N1 (there is no threshold).
+>
+> ## Low
+>
+> - **L1. The weekend-bar drop is a rule chosen on pre-2015 data.** It is justified (the canonical pins have no such bars) and disclosed, but the operator's rule is absolute, so it needs his explicit yes.
+> - **L2. Max drawdown and PF are not "on the fixed $100K path"** (`06-improvements.md:98`). `r1-stats.ts:52-59` sums the engine's compounded dollars, starting from 2006.
+> - **L3. Challenge label at the 12-month boundary.** For the 2014 start, h = 2015-01-01 = newEntriesEnd, and `>` at `r1-stats.ts:162` prints "running (phase 1)", not "running (data ends)" as §4:104 says.
+> - **L4. The swap overcharges some stagnant exits.** `swap.ts:113-125` falls back to the last bar of the UTC day, which opens at 17:00 New York. Stagnant exits before 17:00 New York pay one extra rollover, three on Wednesday. T0 (this convention) and D1/D6 (the replica's exact exit bar) will disagree on the swap. Conservative for T0.
+> - **L5. G2b's coverage is overstated.** §5:116 says eligibility "equals the engine's own entry gating exactly". The converse direction was tested on 2,006 flat bars out of about 29,600 eligible member-bars (`r1-gates.json`).
+> - **L6. The manifest holds prices.** It carries OHLC for 29 spike bars (`spikes_listed`), which contradicts `log.md:156` "no returns". There is no rule for possible bad ticks; 2008 has 20. I saw the first two entries, both from May 2006 (before S).
+> - **L7. D6 ignores freed capacity** (`r1-d6.ts:54-70`). Trades the member could take after a capped exit are not modelled, which biases towards dropping D6. This should be disclosed.
+> - **L8. The forward reference is not like-for-like.**
+>   - The reference uses nominal R (lot rounding, median ratio 0.985); paper R uses the actual risk.
+>   - The paper mix is 16 of 25 trades Outside Bar and Engulfing25, and only 2 ARB.
+>   - Some paper trades ran under the live time filter, which the backtest does not model (snapshot `time_filter.enabled: true`).
+>   - Any of these can produce "inconsistent" for reasons other than parity.
+>
+> ## Checked and consistent
+> - Statistics, seeds and windows for T0, D1 and D2.
+> - Session and rollover assignment in D2: `sessionOf`, swap on the session before the 17:00 rollover, comparators charged only when long through it.
+> - D6's cap bar and its swap cut-off (it excludes the rollover at the cap).
+> - The notional and commission units in `swap.ts`.
+> - Grouping the 25 paper trades gives 18 bets.
+> - The spread arithmetic: 2.956 / 2 = 1.478 a side, 9.01 / 2 = 4.506.
+> - `isWeekendBar`'s windows. D close-stamping after the weekend drop matches the canonical convention.
+>
+> ## What I ran
+> - `make typecheck`: `pnpm exec tsc --noEmit -p tsconfig.json`, which covers `review/**`, exited 0 with no errors.
+> - Reads: the listed scripts and libraries, `06-improvements.md`, `log.md` §2026-12-14, `r1-gates.json`, the manifest (H4 and D summaries, H4 years, intraweek gaps), the rules snapshot, the paper record, the canonical pin manifests, and the engine halt code.
+> - I confirmed the S rules were committed in `684d828` at 17:28:04, before the 17:29 pull.
+>
+> ## What I did not check
+> - I did not run `r1-gates.ts`: `pnpm exec tsx` is not on my allowlist, and it rewrites `r1-gates.json`. G1–G3 are therefore not reproduced.
+> - I did not check whether any in-sample member ever came near the 10% floor.
+> - I did not compare the replica's spread-proxy copy line by line against the engine's `hasWideSpreadProxy`.
+> - I did not check `fetch-holdout-pins.ts`, the FTMO commission figure, the D warm-up count after the drop, the paper record against the database, or the H1/M30 files.
+> - No hold-out or locked2 price file was opened, and no r1 test script was run.
+
+### Responses
+
+| Finding | Response |
+|---|---|
+| C1 | **Waits for the operator** (§0 decision 2). The proposal is the reviewer's: `max_drawdown: 0` on the hold-out. It never fired in-sample (G1 matched all 862 exit reasons and none is `signal_exit`), so in-sample results are unaffected. Done meanwhile: every hold-out run now asserts no `signal_exit` or `force_close`, and reports each member's last entry and the warm-up trades before S (`lib/r1-checks.ts`) |
+| C2 | **Fixed.** D1 draws one bar per bet, shared by its siblings, from their joint pool (§5; `r1-d1.ts`) |
+| H1 | **Waits for the operator** (decision 1). On the cleaned bars, the rule as written gives 2007 with no reading (ledger H0c); without the drop it gives 2010 and the "too short" stop |
+| M1 | **Waits for the operator** (decision 3). Proposed: each entry year's own spread, charged after the run (`lib/holdout.ts postHocSpreadBps`, `lib/swap.ts applySpread`) |
+| M2 | **Fixed.** The hold-out mechanics checks run in T0, D1 and D2 before anything is computed; a failure stops the script |
+| M3 | **Fixed.** On the hold-out the comparators pay 0.5 bp plus the hold-out spread a switch |
+| M4 | **Proposed** definition and a single restart (§8); waits for the operator (decision 4) |
+| M5 | **Fixed.** One-sided 1.25% at each look (`r1-forward.ts`) |
+| M6 | **Proposed** handling for each case (§9); waits for the operator (decision 4) |
+| L1 | **Waits for the operator** (decision 1) |
+| L2 | **Fixed.** Profit factor and drawdown on the fixed-risk path (`lib/r1-stats.ts`) |
+| L3 | **Fixed.** `>=` at the boundary |
+| L4 | **Fixed.** The swap uses the replica's exact exit bar when it matches the engine's exit day (`lib/swap.ts`, `r1-t0.ts`) |
+| L5 | **Fixed** in the wording of §3 |
+| L6 | **Corrected** in §10 |
+| L7 | **Disclosed** in §7 |
+| L8 | **Disclosed** in §8 |

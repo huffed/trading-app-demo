@@ -176,4 +176,14 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
   - Manifest: `review/data/holdout-manifest-2026-12-14.json`.
   - **S = 2007-01-01** by the rule. "Too short" does not apply: about 208 bets expected.
   - **Weekend bars** (720 H4 and 318 D from 2007, most of them flat) are dropped on load by a rule added before any run (06-improvements §1). The pooled spread quantiles could not be computed, because bid and ask were not kept per bar; the median of the yearly figures stands in (headline 1.478 bp a side, harsher 4.506). Both are recorded as departures from the rules as written.
+- **Pre-registration committed before any run** (`84e7892`): `review/06-improvements.md`, the scripts `r1-*.ts`, the hold-out and locked2 pins, the manifest, the paper record input (25 trades, −$5,779.88, read-only from the database) and the gate results.
+- **The skeptical-reviewer pass (fresh context, read-only, about 14 minutes).**
+  - Verdict "do not run": 2 Critical, 1 High, 6 Medium and 8 Low, verbatim in 06-improvements Appendix A.
+  - Fixed: C2 (D1 draws per bet), M2 (hold-out mechanics checks before any statistic), M3, M5, and L2 to L8.
+  - Waiting for the operator: C1 (the per-member drawdown stop on the hold-out), H1 and L1 (the weekend drop decides S: 2007 with it, 2010 and "too short" without), M1 (the spread), M4 and M6 (cases the table does not cover).
+  - Every hold-out script now refuses to run while `HOLDOUT_DECISIONS` is pending: `pnpm exec tsx review/scripts/r1-t0.ts` exit 1 before loading any hold-out price. No test has run.
+  - H0c: one read of the H4 pin's timestamps after the weekend drop. The only gaps over 6 bars after 2007 are holidays, so the rule as written gives 2007 on the cleaned bars.
+  - `make typecheck` exit 0; `make lint` exit 0, 0 errors, 166 warnings (17:54 UTC).
+- **Parity events (auto-pause), read-only at about 17:40 UTC: none.** No watchlist row is auto-paused and no position opened or closed since 16:20 UTC. The two ARB positions of 4 December are still open; the last scan was 17:30:20 UTC.
+- **Patch worktree** created for the structural candidates: `~/Documents/trading-app/wt/phase6-patches`, detached at `origin/dev` `c1d359b` (`dev` moved during the session: #355 merged). `pnpm install --frozen-lockfile` exit 0. No patch written yet.
 - **The pull asks for price=MBA.** Only mid prices are pinned, the canonical price type. Bid and ask at each bar's close feed only the manifest's spread table, which the spread rule above needs. That reads "state the spread assumption for the early years" as wanting it measured, not assumed.

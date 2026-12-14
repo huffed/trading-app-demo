@@ -2,7 +2,8 @@
  * Shared statistics for round 1 (review/06-improvements.md). Same conventions as Phase 2 and 02a:
  * R = pnl / (equity_at_entry x risk%) (`nominalR`); intervals from the repo's circular block bootstrap
  * (`bootstrapStatBlock`, 10,000 resamples, seed 42) on trades in exit order; the one-sided 95% lower bound is
- * the lower end of the two-sided 90% interval; drawdown on the fixed-capital path in exit order.
+ * the lower end of the two-sided 90% interval; profit factor and drawdown on the fixed-risk path (R x risk% of
+ * capital, in exit order), not the engine's compounded dollars.
  */
 import { bootstrapStatBlock } from "../../../src/lib/stats/bootstrap";
 import type { BacktestTrade } from "../../../src/lib/market-data/types";
@@ -47,13 +48,16 @@ export function tradeStats<T extends BacktestTrade>(tradesIn: T[], capital: numb
   const mR = (s: unknown[]): number => mean((s as T[]).map((t) => nominalR(t, capital, riskPct)));
   const b95 = bootstrapStatBlock(ts, mR, { n_iterations: ITER, ci_level: 0.95, seed: SEED });
   const b90 = bootstrapStatBlock(ts, mR, { n_iterations: ITER, ci_level: 0.9, seed: SEED });
+  // Profit factor and drawdown on the fixed-risk path: each trade's R at a constant risk% of `capital`
+  // (de-compounded; reviewer finding L2). Phase 2 and 02a summed the engine's compounded dollars instead.
   const wins = ts.filter((t) => t.pnl > 0);
-  const losses = ts.filter((t) => t.pnl < 0);
+  const winR = R.filter((r) => r > 0).reduce((a, b) => a + b, 0);
+  const lossR = -R.filter((r) => r < 0).reduce((a, b) => a + b, 0);
   let cum = 0;
   let peak = 0;
   let mdd = 0;
-  for (const t of ts) {
-    cum += t.pnl;
+  for (const r of R) {
+    cum += (r * riskPct) / 100;
     peak = Math.max(peak, cum);
     mdd = Math.max(mdd, peak - cum);
   }
@@ -73,8 +77,8 @@ export function tradeStats<T extends BacktestTrade>(tradesIn: T[], capital: numb
     ci95: { lower: b95.lower, upper: b95.upper },
     lower_one_sided_95: b90.lower,
     win_rate_pct: ts.length ? (100 * wins.length) / ts.length : 0,
-    pf: losses.length ? wins.reduce((a, t) => a + t.pnl, 0) / losses.reduce((a, t) => a - t.pnl, 0) : Number.POSITIVE_INFINITY,
-    max_dd_pct: (100 * mdd) / capital,
+    pf: lossR > 0 ? winR / lossR : Number.POSITIVE_INFINITY,
+    max_dd_pct: 100 * mdd,
     total_r: R.reduce((a, b) => a + b, 0),
     by_year: Object.fromEntries([...years.entries()].sort().map(([y, xs]) => [y, { n: xs.length, mean_r: mean(xs), total_r: xs.reduce((a, b) => a + b, 0) }])),
   };
@@ -159,7 +163,7 @@ export function challengeByYear<T extends BacktestTrade>(trades: T[], capital: n
       if (p2 && p2.outcome && p2.outcome !== "pass" && p2.dayMs <= h) {
         return `failed in phase 2 (${p2.outcome === "ml" ? "max loss" : "daily loss"}, ${iso(p2.dayMs)})`;
       }
-      if (h > newEntriesEndMs) {
+      if (h >= newEntriesEndMs) {
         return `running (data ends ${iso(newEntriesEndMs - DAY)})`;
       }
       return p1.outcome === "pass" && p1.dayMs <= h ? "running (phase 2)" : "running (phase 1)";

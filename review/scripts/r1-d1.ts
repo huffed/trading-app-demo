@@ -1,29 +1,33 @@
 /**
- * Round 1, D1 (review/06-improvements.md §D1): placebo entries. Is the pattern entry worth anything over a
- * random entry taken under the same gates, with the same stop, target and exits?
- * For each period (in-sample 2015 to 2026-07-09; the hold-out S to 2014-12-31) and each of the five members:
- *  - the deployed entries are the member's trades in the sibling-aware union (Phase 2 / T0 runs);
- *  - the placebo pool is every bar where the member's NON-pattern gates pass (lib/replica.ts `eligibleBars`:
- *    ATR liquidity, spread proxy, regime/ADX filters, daily_bias), in the same period;
- *  - every trade, deployed or placebo, is simulated by the engine's own exit functions (lib/replica.ts,
- *    validated on all 862 in-sample trades by r1-gates G1), and scored in R per unit notional with swap A.
- * Two nulls, 2,000 draws each (seeded):
- *  - N1, month-matched: each member's draw holds, for every calendar month, as many random eligible bars
- *    as the member has deployed entries that month;
- *  - N2, month- and slot-matched (PRIMARY): each deployed entry is replaced by a random eligible bar of the
- *    same member, the same month and the same 4h slot of the New York day (bar open hour in New York);
- *    if that pool is used up, the draw falls back to the month pool, and the fallbacks are counted.
- * Sampling is without replacement within a draw. The statistic is the mean R with swap A over all members'
- * trades; the deployed figure is compared with the 2,000 placebo means. D1 passes in a period when the
- * one-sided p-value, (1 + #draws with mean >= deployed) / 2,001, is below 0.05 on N2.
+ * Round 1, D1 (review/06-improvements.md §D1, amended after the reviewer's pass): placebo entries. Is the pattern
+ * entry worth anything over a random entry taken under the same gates, with the same stop, target and exits?
+ * For each period (in-sample 2015 to 2026-07-09; the hold-out S to 2014-12-31):
+ *  - the deployed trades are the sibling-aware union (Phase 2's run; T0's headline run), grouped into bets: the
+ *    members that entered on one bar;
+ *  - each member's placebo pool is every in-period bar where its NON-pattern gates pass (lib/replica.ts
+ *    `eligibleBars`) and the replica resolves an exit;
+ *  - every trade, deployed or placebo, is scored by the replica in R per unit notional, with the period's costs
+ *    and swap A.
+ * Each draw replaces every deployed bet by ONE random bar, taken by all of that bet's members (so siblings stay
+ * siblings; reviewer finding C2), from the bars eligible for all of them and unused by any of them in the draw:
+ *  - N1, month-matched: a bar in the bet's calendar month;
+ *  - N2, month- and slot-matched (PRIMARY): a bar in the same month opening at the same New York hour.
+ * When the joint pool is used up: N2 falls back to the joint month pool; then each member draws on its own from its
+ * month pool; then with replacement. Every fallback is counted and reported, and the share of trades placed by a
+ * fallback is reported per null.
+ * 2,000 draws per null and period, seeded. Statistic: the mean R over all trades. p = (1 + #draws with mean >=
+ * deployed) / 2,001. D1 passes in a period when p < 0.05 on N2.
+ * The hold-out part refuses to run until the operator's decisions are set, and stops if the hold-out mechanics
+ * checks fail.
  * Reproduce: pnpm exec tsx review/scripts/r1-d1.ts   → review/results/r1-d1.json
  */
 import { writeFileSync } from "node:fs";
 import type { BacktestTrade, PriceBar } from "../../src/lib/market-data/types";
 import { zoneOffsetMinutes } from "./lib/ftmo";
 import { dateIndexOf, loadDeployedMembers, mean, runSiblingAware, type Member } from "./lib/harness";
-import { HOLDOUT, holdoutSeries, inHoldout, withCosts } from "./lib/holdout";
+import { holdoutMembers, holdoutSeries, inHoldout, postHocSpreadBps, runSpreadBps } from "./lib/holdout";
 import { CANONICAL_PINS, loadPinnedFile, sessionDaily } from "./lib/pins";
+import { holdoutChecks } from "./lib/r1-checks";
 import { eligibleBars, simulateLong, swapR } from "./lib/replica";
 
 const CAP = 100_000;
@@ -55,139 +59,178 @@ interface PeriodInput {
   members: Member[];
   trades: T[];
   inRange: (date: string) => boolean;
+  /** Extra spread a side (bp) charged after the run for a trade entered at `date` (per-year spread; 0 in-sample). */
+  postSpreadBps: (date: string) => number;
 }
 
 function runPeriod(p: PeriodInput, seed: number): Record<string, unknown> {
   const idx = dateIndexOf(p.h4);
+  const slotArr = p.h4.map((b) => slotOf(b.date));
   const rng = mulberry32(seed);
-  const deployedR: number[] = [];
-  const perMember: Record<string, unknown> = {};
-  // Per member: outcome of every eligible in-range bar, and the deployed entries' months and slots.
-  const pools = new Map<string, { byMonth: Map<string, number[]>; bySlot: Map<string, number[]>; rOf: Map<number, number>; need: Array<{ month: string; slot: number }> }>();
+  const score = (m: Member, i: number): number | null => {
+    const s = simulateLong(m.rules, p.h4, i);
+    if (!s) {
+      return null;
+    }
+    const spreadR = (2 * p.postSpreadBps(p.h4[i].date)) / 10_000 / (s.slDistance / s.entryPrice);
+    return s.r - spreadR - swapR(s, "A");
+  };
+  // Per member: the score of every eligible in-period bar, and its bars by month and by month|slot.
+  const pools = new Map<string, { rOf: Map<number, number>; byMonth: Map<string, number[]> }>();
   for (const m of p.members) {
     const elig = eligibleBars(m.rules, p.h4, p.daily);
     const rOf = new Map<number, number>();
     const byMonth = new Map<string, number[]>();
-    const bySlot = new Map<string, number[]>();
     for (let i = 0; i < p.h4.length; i++) {
       if (!elig[i] || !p.inRange(p.h4[i].date)) {
         continue;
       }
-      const s = simulateLong(m.rules, p.h4, i);
-      if (!s) {
+      const r = score(m, i);
+      if (r === null) {
         continue;
       }
-      rOf.set(i, s.r - swapR(s, "A"));
+      rOf.set(i, r);
       const mo = monthOf(p.h4[i].date);
-      const key = `${mo}|${slotOf(p.h4[i].date)}`;
       if (!byMonth.has(mo)) {
         byMonth.set(mo, []);
       }
       byMonth.get(mo)!.push(i);
-      if (!bySlot.has(key)) {
-        bySlot.set(key, []);
-      }
-      bySlot.get(key)!.push(i);
     }
-    const mine = p.trades.filter((t) => t.algo === m.label);
-    const need = mine.map((t) => ({ month: monthOf(t.entry_date), slot: slotOf(t.entry_date) }));
-    const dR = mine.map((t) => {
-      const i = idx.get(t.entry_date)!;
-      const s = simulateLong(m.rules, p.h4, i);
-      if (!s) {
-        throw new Error(`deployed trade did not resolve in the replica: ${m.label} ${t.entry_date}`);
+    pools.set(m.label, { rOf, byMonth });
+  }
+  const memberOf = new Map(p.members.map((m) => [m.label, m]));
+  // Deployed bets.
+  const betMap = new Map<string, string[]>();
+  for (const t of p.trades) {
+    if (!betMap.has(t.entry_date)) {
+      betMap.set(t.entry_date, []);
+    }
+    betMap.get(t.entry_date)!.push(t.algo);
+  }
+  const bets = [...betMap.entries()].map(([date, labels]) => ({ date, labels, month: monthOf(date), slot: slotOf(date) }));
+  const deployedR: number[] = [];
+  for (const b of bets) {
+    for (const l of b.labels) {
+      const r = score(memberOf.get(l)!, idx.get(b.date)!);
+      if (r === null) {
+        throw new Error(`deployed trade did not resolve in the replica: ${l} ${b.date}`);
       }
-      return s.r - swapR(s, "A");
-    });
-    deployedR.push(...dR);
-    pools.set(m.label, { byMonth, bySlot, rOf, need });
-    perMember[m.label] = { deployed_n: mine.length, deployed_mean_r_A: mean(dR), eligible_bars_in_range: rOf.size };
+      deployedR.push(r);
+    }
   }
   const deployedMean = mean(deployedR);
 
-  const pick = (pool: number[], used: Set<number>): number | null => {
-    const free = pool.filter((i) => !used.has(i));
-    if (free.length === 0) {
-      return null;
-    }
-    return free[Math.floor(rng() * free.length)];
-  };
+  const pickFrom = (cands: number[]): number | null => (cands.length ? cands[Math.floor(rng() * cands.length)] : null);
 
-  const draw = (matchSlot: boolean): { mean: number; fallbacks: number; withReplacement: number } => {
+  const draw = (matchSlot: boolean): { mean: number; jointMonthFallback: number; splitFallback: number; withReplacement: number; trades: number } => {
+    const used = new Map<string, Set<number>>(p.members.map((m) => [m.label, new Set<number>()]));
     const rs: number[] = [];
-    let fallbacks = 0;
+    let jointMonthFallback = 0;
+    let splitFallback = 0;
     let withReplacement = 0;
-    for (const m of p.members) {
-      const pl = pools.get(m.label)!;
-      const used = new Set<number>();
-      for (const n of pl.need) {
-        let i: number | null = null;
-        if (matchSlot) {
-          i = pick(pl.bySlot.get(`${n.month}|${n.slot}`) ?? [], used);
-          if (i === null) {
-            fallbacks++;
-          }
-        }
+    for (const b of bets) {
+      const monthPool = (l: string): number[] => pools.get(l)!.byMonth.get(b.month) ?? [];
+      const joint = monthPool(b.labels[0]).filter((i) => b.labels.every((l) => pools.get(l)!.rOf.has(i) && !used.get(l)!.has(i)));
+      let i: number | null = null;
+      if (matchSlot) {
+        i = pickFrom(joint.filter((k) => slotArr[k] === b.slot));
         if (i === null) {
-          i = pick(pl.byMonth.get(n.month) ?? [], used);
+          jointMonthFallback += b.labels.length;
         }
-        if (i === null) {
-          const pool = pl.byMonth.get(n.month) ?? [];
-          if (pool.length === 0) {
-            throw new Error(`${m.label}: no eligible bar in ${n.month}`);
+      }
+      if (i === null) {
+        i = pickFrom(joint);
+      }
+      if (i !== null) {
+        for (const l of b.labels) {
+          used.get(l)!.add(i);
+          rs.push(pools.get(l)!.rOf.get(i)!);
+        }
+        continue;
+      }
+      // No bar eligible for all members of the bet: each member draws on its own.
+      for (const l of b.labels) {
+        const own = monthPool(l).filter((k) => !used.get(l)!.has(k));
+        let k = pickFrom(own);
+        splitFallback++;
+        if (k === null) {
+          const all = monthPool(l);
+          if (!all.length) {
+            throw new Error(`${l}: no eligible bar in ${b.month}`);
           }
-          i = pool[Math.floor(rng() * pool.length)];
+          k = all[Math.floor(rng() * all.length)];
           withReplacement++;
         }
-        used.add(i);
-        rs.push(pl.rOf.get(i)!);
+        used.get(l)!.add(k);
+        rs.push(pools.get(l)!.rOf.get(k)!);
       }
     }
-    return { mean: mean(rs), fallbacks, withReplacement };
+    return { mean: mean(rs), jointMonthFallback, splitFallback, withReplacement, trades: rs.length };
   };
 
   const summarise = (matchSlot: boolean): Record<string, unknown> => {
     const means: number[] = [];
-    let fallbacks = 0;
-    let withReplacement = 0;
+    let jm = 0;
+    let sp = 0;
+    let wr = 0;
+    let n = 0;
     for (let d = 0; d < DRAWS; d++) {
       const x = draw(matchSlot);
       means.push(x.mean);
-      fallbacks += x.fallbacks;
-      withReplacement += x.withReplacement;
+      jm += x.jointMonthFallback;
+      sp += x.splitFallback;
+      wr += x.withReplacement;
+      n += x.trades;
     }
     const s = [...means].sort((a, b) => a - b);
     const q = (f: number): number => s[Math.min(s.length - 1, Math.floor(f * s.length))];
-    const atLeast = means.filter((x) => x >= deployedMean).length;
-    const p = (1 + atLeast) / (1 + DRAWS);
-    return { draws: DRAWS, mean_of_means: mean(means), p05: q(0.05), p50: q(0.5), p95: q(0.95), p99: q(0.99), p_value_one_sided: p, deployed_above_p95: deployedMean > q(0.95), fallbacks_to_month_pool: fallbacks, draws_with_replacement: withReplacement };
+    const p = (1 + means.filter((x) => x >= deployedMean).length) / (1 + DRAWS);
+    return {
+      draws: DRAWS,
+      mean_of_means: mean(means),
+      p05: q(0.05),
+      p50: q(0.5),
+      p95: q(0.95),
+      p99: q(0.99),
+      p_value_one_sided: p,
+      share_of_trades_by_fallback: { slot_to_month: jm / n, split_siblings: sp / n, with_replacement: wr / n },
+    };
   };
 
   const n1 = summarise(false);
   const n2 = summarise(true);
   return {
     period: p.key,
-    deployed: { n: deployedR.length, mean_r_A: deployedMean },
+    deployed: { trades: deployedR.length, bets: bets.length, mean_r_A: deployedMean },
     N1_month_matched: n1,
     N2_month_and_slot_matched_PRIMARY: n2,
     passes_on_primary: (n2.p_value_one_sided as number) < 0.05,
-    per_member: perMember,
+    eligible_bars_by_member: Object.fromEntries(p.members.map((m) => [m.label, pools.get(m.label)!.rOf.size])),
   };
 }
 
 async function main(): Promise<void> {
   const base = await loadDeployedMembers();
+  // Hold-out first, so that a pending decision or a failed check stops the script before anything is computed.
+  const ho = holdoutSeries();
+  const hoMembers = holdoutMembers(base, runSpreadBps("headline"), 0);
+  const hoAll = runSiblingAware(hoMembers, ho.h4, ho.daily, CAP, { uniformRisk: RISK }).union as T[];
+  const checks = holdoutChecks(hoMembers, ho.h4, ho.daily, hoAll);
+  if (!checks.ok) {
+    writeFileSync("review/results/r1-d1.json", JSON.stringify({ stopped: "hold-out mechanics checks failed; nothing computed", checks, generated_at: new Date().toISOString() }, null, 1));
+    console.error(JSON.stringify(checks, null, 1));
+    process.exit(2);
+  }
   // In-sample: canonical pins, harness costs, the Phase 2 union.
   const h4 = loadPinnedFile(CANONICAL_PINS.h4).bars;
   const daily = sessionDaily(loadPinnedFile(CANONICAL_PINS.d).bars);
   const inUnion = runSiblingAware(base, h4, daily, CAP, { uniformRisk: RISK }).union as T[];
-  const inSample = runPeriod({ key: "in_sample_2015_to_2026-07-09", h4, daily, members: base, trades: inUnion, inRange: (d) => d >= "2015-01-01" }, 20261214);
-  // Hold-out: T0's run (headline costs).
-  const ho = holdoutSeries();
-  const hoMembers = withCosts(base, HOLDOUT.spreadBpsHeadline, 0);
-  const hoUnion = (runSiblingAware(hoMembers, ho.h4, ho.daily, CAP, { uniformRisk: RISK }).union as T[]).filter((t) => inHoldout(t.entry_date));
-  const holdout = runPeriod({ key: `holdout_${HOLDOUT.start.slice(0, 10)}_to_2014-12-31`, h4: ho.h4, daily: ho.daily, members: hoMembers, trades: hoUnion, inRange: inHoldout }, 20261215);
-  const out = { in_sample: inSample, holdout, fails_on_primary_in_either_period: !inSample.passes_on_primary || !holdout.passes_on_primary, generated_at: new Date().toISOString() };
+  const inSample = runPeriod({ key: "in_sample_2015_to_2026-07-09", h4, daily, members: base, trades: inUnion, inRange: (d) => d >= "2015-01-01", postSpreadBps: () => 0 }, 20261214);
+  const holdout = runPeriod(
+    { key: "holdout_2007_to_2014", h4: ho.h4, daily: ho.daily, members: hoMembers, trades: hoAll.filter((t) => inHoldout(t.entry_date)), inRange: inHoldout, postSpreadBps: (d) => postHocSpreadBps(d, "headline") },
+    20261215
+  );
+  const out = { checks, in_sample: inSample, holdout, fails_on_primary_in_either_period: !inSample.passes_on_primary || !holdout.passes_on_primary, generated_at: new Date().toISOString() };
   writeFileSync("review/results/r1-d1.json", JSON.stringify(out, null, 1));
   console.log(JSON.stringify(out, null, 1));
 }

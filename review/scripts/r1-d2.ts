@@ -25,7 +25,8 @@ import { bootstrapStatBlock } from "../../src/lib/stats/bootstrap";
 import { pearson } from "../../scripts/canonical/lib/pinned-eval";
 import { rollovers, SWAP_FRACTION } from "./lib/ftmo";
 import { dateIndexOf, loadDeployedMembers, mean, runSiblingAware, sd, type Member } from "./lib/harness";
-import { HOLDOUT, holdoutDailyRaw, holdoutSeries, inHoldout, withCosts } from "./lib/holdout";
+import { HOLDOUT, HOLDOUT_DECISIONS, holdoutDailyRaw, holdoutMembers, holdoutSeries, inHoldout, meanHeadlineSpread, postHocSpreadBps, runSpreadBps } from "./lib/holdout";
+import { holdoutChecks } from "./lib/r1-checks";
 import { CANONICAL_PINS, loadPinnedFile, sessionDaily } from "./lib/pins";
 import { simulateLong } from "./lib/replica";
 import { swapRows } from "./lib/swap";
@@ -43,6 +44,10 @@ interface Period {
   trades: T[];
   firstSession: number; // index into raw
   lastSessionExclusive: number;
+  /** A comparator's cost each time it goes long or flat: slippage plus the period's spread, a side (reviewer M3). */
+  switchCost: number;
+  /** Extra spread a side (bp) charged after the run on a stack trade entered at `date` (per-year spread). */
+  postSpreadBps: (date: string) => number;
 }
 
 function periodReturns(p: Period): Record<string, unknown> {
@@ -98,6 +103,8 @@ function periodReturns(p: Period): Record<string, unknown> {
     }
     const pf = rules.prop_firm;
     add(kx, -notional * (2 * (pf?.spread_bps ?? 0)) / 10_000 - notional * (2 * (pf?.commission_pct ?? 0)) / 100);
+    const post = (notional * 2 * p.postSpreadBps(t.entry_date)) / 10_000;
+    add(kx, -post);
     let swap = 0;
     for (const r of rows[k].charged) {
       const c = r.units * SWAP_FRACTION * notional;
@@ -109,7 +116,7 @@ function periodReturns(p: Period): Record<string, unknown> {
       stack[s] += v / eq;
       total += v;
     }
-    identityMax = Math.max(identityMax, Math.abs(total - (t.pnl - swap)));
+    identityMax = Math.max(identityMax, Math.abs(total - (t.pnl - post - swap)));
   });
 
   const rolls = rollovers(opens[0], opens[n - 1]);
@@ -122,7 +129,7 @@ function periodReturns(p: Period): Record<string, unknown> {
     for (let k = 1; k < n; k++) {
       let r = pos[k] * (close[k] / close[k - 1] - 1);
       if (pos[k] !== pos[k - 1]) {
-        r -= SWITCH_COST;
+        r -= p.switchCost;
       }
       if (pos[k] === 1 && k + 1 < n && pos[k + 1] === 1) {
         r -= rollUnitsAtSession[k] * SWAP_FRACTION;
@@ -178,23 +185,33 @@ function periodReturns(p: Period): Record<string, unknown> {
 
 async function main(): Promise<void> {
   const base = await loadDeployedMembers();
-  // In-sample.
-  const h4 = loadPinnedFile(CANONICAL_PINS.h4).bars;
-  const raw = loadPinnedFile(CANONICAL_PINS.d).bars;
-  const inUnion = runSiblingAware(base, h4, sessionDaily(raw), CAP, { uniformRisk: RISK }).union as T[];
-  // In-sample window: from the first session where MA100's slope is defined (index 102) to the pin's end.
-  const inSample = periodReturns({ key: "in_sample", h4, raw, members: base, trades: inUnion, firstSession: 102, lastSessionExclusive: raw.length });
-  // Hold-out window: sessions that start at or after S and close (the next session's start) by 2015-01-01.
+  // Hold-out first, so that a pending decision or a failed check stops the script before anything is computed.
   const ho = holdoutSeries();
   const hoRaw = holdoutDailyRaw();
-  const hoMembers = withCosts(base, HOLDOUT.spreadBpsHeadline, 0);
-  const hoUnion = (runSiblingAware(hoMembers, ho.h4, ho.daily, CAP, { uniformRisk: RISK }).union as T[]).filter((t) => inHoldout(t.entry_date));
+  const hoMembers = holdoutMembers(base, runSpreadBps("headline"), 0);
+  const hoAll = runSiblingAware(hoMembers, ho.h4, ho.daily, CAP, { uniformRisk: RISK }).union as T[];
+  const checks = holdoutChecks(hoMembers, ho.h4, ho.daily, hoAll);
+  if (!checks.ok) {
+    writeFileSync("review/results/r1-d2.json", JSON.stringify({ stopped: "hold-out mechanics checks failed; nothing computed", checks, generated_at: new Date().toISOString() }, null, 1));
+    console.error(JSON.stringify(checks, null, 1));
+    process.exit(2);
+  }
   const first = hoRaw.findIndex((b) => b.date >= HOLDOUT.start);
   const last = hoRaw.findIndex((_, k) => k + 1 < hoRaw.length && hoRaw[k + 1].date > HOLDOUT.endExclusive);
   if (first < 102) {
     throw new Error("hold-out window starts before MA100 is defined");
   }
-  const holdout = periodReturns({ key: "holdout", h4: ho.h4, raw: hoRaw, members: hoMembers, trades: hoUnion, firstSession: first, lastSessionExclusive: last < 0 ? hoRaw.length : last });
+  // Comparators' switch cost on the hold-out: slippage 0.5 bp plus the hold-out's spread a side. Under the per-year
+  // spread, the mean of the eight yearly headline spreads stands for the whole period (comparators trade rarely).
+  const hoSwitchCost = (0.5 + (HOLDOUT_DECISIONS.spread === "per-year" ? meanHeadlineSpread() : HOLDOUT.spreadBpsHeadline)) / 10_000;
+  // In-sample.
+  const h4 = loadPinnedFile(CANONICAL_PINS.h4).bars;
+  const raw = loadPinnedFile(CANONICAL_PINS.d).bars;
+  const inUnion = runSiblingAware(base, h4, sessionDaily(raw), CAP, { uniformRisk: RISK }).union as T[];
+  // In-sample window: from the first session where MA100's slope is defined (index 102) to the pin's end.
+  const inSample = periodReturns({ key: "in_sample", h4, raw, members: base, trades: inUnion, firstSession: 102, lastSessionExclusive: raw.length, switchCost: SWITCH_COST, postSpreadBps: () => 0 });
+  // Hold-out window: sessions that start at or after S and close (the next session's start) by 2015-01-01.
+  const holdout = periodReturns({ key: "holdout", h4: ho.h4, raw: hoRaw, members: hoMembers, trades: hoAll.filter((t) => inHoldout(t.entry_date)), firstSession: first, lastSessionExclusive: last < 0 ? hoRaw.length : last, switchCost: hoSwitchCost, postSpreadBps: (d) => postHocSpreadBps(d, "headline") });
   const out = { in_sample: inSample, holdout, generated_at: new Date().toISOString() };
   writeFileSync("review/results/r1-d2.json", JSON.stringify(out, null, 1));
   console.log(JSON.stringify(out, null, 1));
