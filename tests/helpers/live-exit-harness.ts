@@ -230,7 +230,10 @@ export class ExitHarness {
     return this.db.reads.slice(from);
   }
 
-  /** One scan at `at`, as the 15-minute cron runs it; its result. */
+  /**
+   * One `scanAlgorithm` at `at`; its result. It passes the fixture's watchlist, not the route's read of the table with
+   * `auto_paused`, so a paused pair is still scanned here (docs/DEBT.md D-47).
+   */
   async scan(at: string, quote: number | null): Promise<ScanResult> {
     marketAt(at, quote);
     const result = await scanAlgorithm(this.db.client(), USER, algorithm());

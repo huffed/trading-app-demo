@@ -3,7 +3,8 @@
  * (src/lib/scan/pair-quality.ts) pauses a watchlist pair at 8 or more decided trades (realized P&L not 0) with a win
  * rate of 30% or less. Its one engine caller is the scan's post-close analytics, which `scanAlgorithm` runs only when
  * that scan closed a position; the 5-minute manage tick, `manageActiveAlgorithms`, never runs it, whatever it closes
- * (audit 04 F11; docs/DEBT.md D-06).
+ * (audit 04 F11; docs/DEBT.md D-06). Case A's `it.fails` sees a fix only inside `manageActiveAlgorithms`: one in the
+ * manage route (src/app/api/cron/manage-positions/route.ts), which these tests do not run, would leave it failing.
  *
  * The algorithm is Engulfing25+DailyBias 4h, seeded with one watchlist row and seven closed XAU/USD longs, one win and
  * six losses (by hand below). Its eighth trade is the golden stop of tests/helpers/live-exit-harness.ts, entered by
@@ -280,6 +281,7 @@ describe("E0: the scan closes the eighth trade at its stop instead (2026-01-07 1
       "algorithms",
     ]);
     const writes = since.writes();
+    expect(writes).toContain("stop_loss_hit");
     expect(writes.indexOf("stop_loss_hit")).toBeLessThan(writes.indexOf("scan_completed"));
     expect(writes.slice(-4)).toEqual([
       "scan_completed",
@@ -293,7 +295,7 @@ describe("E0: the scan closes the eighth trade at its stop instead (2026-01-07 1
 /**
  * By hand (as live-exit-no-quote.test.ts): no close is at or below the stop 4423.920203 until the 2026-01-08 10:00Z
  * bar's 4423.835, which the 14:00:30Z scan sees: (4423.835 − 4468.165) / 44.244797 = −1.001926 R, or
- * 9.492642 × −44.33 = −$420.808802. Net −1,470 − 420.808802 = −$1,890.808802, "-1891" in the reason; average loss
+ * 420 × −44.33 / 44.244797 = −$420.808802. Net −1,470 − 420.808802 = −$1,890.808802, "-1891" in the reason; average loss
  * (−2,520 − 420.808802) / 7 = −$420.115543.
  */
 describe("E0: with no quote, the scan closes the eighth trade at a bar close (2026-01-08 14:00:30Z)", () => {
