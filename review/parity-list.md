@@ -29,6 +29,19 @@
 
 **Not read:** Twelve Data's usage dashboard, which is the operator's, and the quotes the manage job actually received (they are not logged). Not chased further this round, as the operator asked.
 
+**Read by dev-setup, passed on by the operator on 15 December.**
+- **The read:** Twelve Data's usage, with the host's key, on 14 December at 22:10:44 UTC.
+- **The reply:** HTTP 429. Its body said 1028 API credits had been used against a limit of 800.
+- **What it settles:** the quota was spent that day, which fits the arithmetic above.
+- **What it leaves open:** `review/log.md:161`, which says a quota-exhausted reply is an HTTP 200 error body.
+  - This refusal came as a 429, not a 200.
+  - It was read at `/api_usage`, not at `/price`, which is the endpoint the manage job calls.
+  - Either way the engine gets no price and falls back to a bar close; only the path differs.
+- **Next:** a read at `/price` is planned by dev-setup, and the operator will pass it on.
+- **Source:** `docs/status/2026-12-14-usage-and-merges.md` on `origin/status/2026-11-18`.
+
+**Saturday 19 December:** a server window after 07:00 UTC deploys `dev` and reboots the host. It changes no app code. Expect a gap in scans and manage ticks around the restart in the next parity reads; a gap there is the window, not a parity event.
+
 ## Parity events (auto-pauses)
 
 Each auto-pause is recorded here with its row and time, whenever the database is next read, and at the top of the next report (the operator, 14 December).
@@ -38,3 +51,4 @@ Each auto-pause is recorded here with its row and time, whenever the database is
 | 2026-12-14, about 17:40 | none | Engulfing r080 (1 of 8) and OutsideBar (2 of 8) past the line, Engulfing25 at 1 of 7 (status of 14 December §4) |
 | 2026-12-14, 22:25 | none | no pause event and no position opened or closed since 16:00 UTC; two open; last scan 22:15 UTC |
 | 2026-12-14, 23:06 | none | still no position opened or closed since 16:00 UTC; two open; last scan 23:00 UTC |
+| 2026-12-15, about 09:20 | none | no pause event since 23:06 UTC on 14 December; no position opened or closed since 15:55 UTC on 14 December; two open; last scan 09:15 UTC; hour filter still off on all five |

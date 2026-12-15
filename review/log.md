@@ -228,3 +228,17 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
   - eslint on the changed files exit 0;
   - `vitest run` exit 0: 157 files, 3,041 passed, 12 expected fail;
   - `git apply --check -R` on the worktree exit 0.
+
+## 2026-12-15 — the verdict and the three files after it
+
+- **The operator accepted round 1 and changed the order** (message of 15 December): the verdict, then dev-setup rebuilds the engine with a test bench, then research on gold, then FTMO's other markets. No pre-registration for D4 or D11 yet, no run on market data, and the structural patches stop at A3.
+- **Parity events, read-only at about 09:20 UTC: none.** No pause event since 23:06 UTC on 14 December; no position opened or closed since 15:55 UTC on 14 December; two open; last scan 09:15 UTC; `time_filter.enabled = false` on all five. Table counts for the verdict's §3 read in the same pass (counts and last-write times only).
+- **FTMO's 2-Step Swing rules read on official pages** by a research agent on my instruction (sources in `07a-challenge-numbers.md` §1). Three repo statements are out of date: gold leverage on Swing (1:15 since 1 February 2026), the Best Day rule (none on the 2-Step), and the daily-loss anchor (the balance at Prague midnight, one limit). New: the gap-trading clause, inactivity, fees, the $400K cap.
+- **Published research on intraday gold effects read** by a research agent (about two hours; sources and what was verified in `08-research-queue.md` §6).
+- **The challenge simulation:** `pnpm exec tsx review/scripts/07a-challenge-sim.ts` → `review/results/07a-challenge.json`, exit 0, 41 s. Simulation only, no market data.
+- **The verdict had two `skeptical-reviewer` passes in fresh contexts.**
+  - First pass: 2 Highs (the table readers and writers; the replica called independent), 7 Mediums and 12 Lows, all fixed.
+  - Second pass, on the fixes: 1 High (a contradiction on `llm_decisions_archive` made by the rewrite), 5 Mediums and 8 Lows, all fixed. Decision 0013 allows no third pass for a docs file, so the second pass's citations were checked by `sed` on the cited lines.
+  - Both tables are in `VERDICT.md` §10. `07-bench-requirements.md`'s replica wording was corrected to match.
+- **The phase-6 patch worktree was deleted** (`git worktree remove --force wt/phase6-patches`, exit 0), after `cmp` showed its diff byte-identical to the body of `review/patches/A3-pair-quality-alert.patch` (exit 0). It had no branch.
+- **Checks:** `make typecheck` exit 0; `pnpm exec eslint review/scripts/07a-challenge-sim.ts` exit 0.
