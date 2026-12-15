@@ -1,6 +1,6 @@
 ---
 name: ftmo-rules
-description: The FTMO 2-Step Swing rules the engine is built against (daily loss, max loss as a fixed floor, no account-failing consistency rule, Swing leverage) and this codebase's R conventions (risk per trade, R-multiple formulas, the lot floor, the win-rate floor). Use before sizing, reading a drawdown, or calling a backtest a pass.
+description: The FTMO 2-Step Swing rules the engine is built against (daily loss, max loss as a fixed floor, no consistency or Best Day rule, Swing leverage) and this codebase's R conventions (risk per trade, R-multiple formulas, the lot floor, the win-rate floor). Use before sizing, reading a drawdown, or calling a backtest a pass.
 ---
 
 # FTMO 2-Step Swing — the rules the engine is built against, and the R conventions
@@ -18,17 +18,17 @@ Use this when sizing, when reading a drawdown number, when judging whether a bac
 | Max loss | 10 % of **initial** balance | same | same |
 | Minimum trading days | 4 | 4 | — |
 | Time limit | none | none | — |
-| Payout | — | — | 80 % to the trader, 90 % with scaling; a Reward can be requested from the 14th day after the account's first trade, with no fixed cycle |
+| Payout | — | — | 80 % to the trader, 90 % with scaling; a Reward can be requested on or after the 14th day from the account's first trade, with all positions closed; on Swing each Reward issues a new account, whose clock starts at its own first trade; FTMO states no fixed cycle |
 
-**Max loss is a fixed floor, not a trailing drawdown:** the account fails if equity touches `initial × 0.90`, whatever the peak was. Stress it as `min(equity) − initial` over rolling 60-day challenge windows, never as peak-to-trough. The operator-locked sizing rule is worst-window max loss **≤ 7–8 %** (headroom under the 10 % floor); the engine's hard gates are **≤ 5 % daily** and **≤ 10 % static** (`DEBT.md`, `feedback_ftmo_dd_gates_clarified`).
+**Max loss is a fixed floor, not a trailing drawdown:** the account fails if equity touches `initial × 0.90`, whatever the peak was. Stress it as `min(equity) − initial` over rolling 60-day challenge windows, never as peak-to-trough. The operator-locked sizing rule is worst-window max loss **≤ 7–8 %** (headroom under the 10 % floor); the backtester's hard gates are **≤ 5 % daily** and **≤ 10 % static**; the live engine has no 10 % max-loss halt (`DEBT.md` D-36, audit A16; `feedback_ftmo_dd_gates_clarified`).
 
-**Daily loss** is one limit: equity against the balance at Prague midnight, less 5 % of the initial balance. The engine's `daily_loss_limit: 5`, the portfolio halt (`src/lib/scan/portfolio-halt.ts`) and the risk pool cap (4 % combined open risk) are what keep a bad day under it, but the engine counts its day in UTC and its loss on fixed capital, not FTMO's way (audit A16; `docs/DEBT.md` D-14; MODERNISATION P6), so its halt and FTMO's limit can disagree.
+**Daily loss** is one limit: equity against the balance at Prague midnight, less 5 % of the initial balance. The engine's `daily_loss_limit: 5`, the portfolio halt (`src/lib/scan/portfolio-halt.ts`) and the risk pool cap (4 % combined open risk) are what keep a bad day under it, but the engine and the backtester count their day from UTC midnight, not Prague's (audit A16; `docs/DEBT.md` D-14; MODERNISATION P6), and the old engine's P&L carries no swap (audit A7), so its halt and FTMO's limit can disagree.
 
-**Consistency:** FTMO 2-Step has **no** consistency or Best Day rule, its funded account included; those apply to the 1-Step Challenge and the Instant account only. The engine's `consistency_rule: 40` halt is a self-imposed safety, not an FTMO requirement; do not describe it as one.
+**Consistency:** FTMO 2-Step has **no** consistency or Best Day rule, its funded account included; those apply to the 1-Step Challenge and the Instant account only. The preset's `consistency_rule: 40` halt (the five deployed rules set 0, `tests/golden/deployed-rules-2026-10-28.json`) is a self-imposed safety, not an FTMO requirement; do not describe it as one.
 
 **Swing leverage** (per instrument, from FTMO's symbol data): FX majors 1:30, some crosses 1:20; US500, US100, US30, GER40 and US oil 1:15, some indices 1:9; **metals 1:15, gold included since 1 February 2026** (it was 1:9); crypto and stocks 1:1. Worked example on a $50K Swing account: 1 % risk is $500; a stop $100 away in price (that is 10,000 pips at this codebase's XAU/USD `pipSize` of 0.01, `src/lib/constants/markets.ts`, so never say "100 pips" for a $100 move) loses $10,000 per standard lot of 100 oz, so the position is 0.05 lots; at ~$4,000/oz that is ~$20,000 notional and ~$1,330 margin at 1:15, about 2.7 % of the account. Keep concurrent gold positions to two. Standard-account leverage does **not** transfer.
 
-**Swing privileges:** positions may be held through news and over weekends; that is why the 4h algorithms, with mean holds above 13 hours, use this variant.
+**Swing privileges:** positions may be held through news and over weekends, but no new position may open in the two hours before a closure of two hours or more, the weekend included (FTMO's "gap trading" clause; `review/07a-challenge-numbers.md` §1, 07 R2.6); that is why the 4h algorithms, with mean holds above 13 hours, use this variant.
 
 ## R conventions in this codebase
 
