@@ -1,6 +1,6 @@
 # 0014 — E0's live-path tests may land before the audit verdict
 
-**Date:** 2026-11-13 · **Status:** active.
+**Date:** 2026-11-13 · **Status:** active, amended by [0016](0016-e0-held-replies-for-one-address.md) (condition 3: one named upstream address may be answered from replies held in the repo).
 
 ## Decision
 
@@ -9,6 +9,7 @@ E0 of `docs/MODERNISATION.md`, the live-path test (D-05), is no longer held for 
 1. They add new test files under `tests/characterisation/` and helper modules under `tests/`. An existing test file changes only to import a helper moved out of it: no existing assertion or `it.fails` marker changes, and nothing under `tests/golden/` or `tests/hooks/` changes. Outside `tests/`, the only lines they change are the docs the PR affects: `docs/DEBT.md`, the count of `it.fails` cases in `docs/DEV_SETUP.md` §13, and `docs/MODERNISATION.md`.
 2. They change nothing under a fenced path (`.claude/hooks/live-paths.txt`).
 3. They use fixtures and stubs only, and pinned data, never the live tables, a broker or the network. Each E0 test file stubs `fetch` to throw and mocks the broker adapter as a module, so that a missed mock fails the test instead of reaching out.
+   - Amended by [0016](0016-e0-held-replies-for-one-address.md) (2026-12-14): a file may answer one named upstream address from replies held in the repo, with every other call still throwing; the file's header names the address and the reason. Decision 0016 lists what such a file also does.
 4. A known defect they expose is an `it.fails` that points at the audit or a DEBT id, and nothing is fixed. Its assertion is that the defect is absent, not which fix removes it. Where a Part 2 item decides the fix, the test's name gives that item.
 
 The rest of Phase E still waits for the verdict, except E13, which never did.
