@@ -1,0 +1,29 @@
+{
+  "file": "review/inputs/ftmo-symbols-2026-12-15.json",
+  "source_url": "https://ftmo.com/wp-json/ftmo/symbols",
+  "fetched_at_utc": "2026-12-15T10:44:38Z",
+  "http_status": 200,
+  "response_headers": {
+    "date": "Tue, 15 Dec 2026 10:44:38 GMT",
+    "content-type": "application/json; charset=UTF-8",
+    "cf-cache-status": "DYNAMIC"
+  },
+  "cache_headers_present": false,
+  "bytes": 233778,
+  "sha256": "939495a3d52753eaff191739db39365b993beaeaf7887bca74f10e92738712f0",
+  "stored_as": "raw response body, byte for byte",
+  "contents": {
+    "symbols": 167,
+    "tradingHours_rows": 925,
+    "tradingHours_span_utc": [
+      "2026-12-13T22:05:00Z",
+      "2026-12-19T23:05:00Z"
+    ],
+    "platformTimeOffset": {
+      "UTC": 2,
+      "Europe/Prague": 1
+    }
+  },
+  "fetched_by": "curl, no credentials, no cookies",
+  "read_for": "07 R4.2 and the logger question (review/07b-ftmo-symbol-data.md)"
+}

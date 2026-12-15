@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-15 · **Branch:** `review/skeptical-audit-2026-10` · **Written from:** the audit's files 00 to 06b, `docs/MODERNISATION.md` and `docs/CODE_QUALITY.md` on `origin/dev` (`a7b8ac2`, then checked again at `5bd8470`, which adds #362 and #363 and changes nothing under `src/` or `scripts/`), and `docs/DEBT.md` there. Nothing new was run for this file. One read-only database read was made on 15 December at about 09:20 UTC, for the parity events and for the table counts in §3.
 
-**What this file releases.** `docs/MODERNISATION.md` Part 2 (P1 to P20) has waited for it since 6 November. §4 gives a recommendation for each row; the operator confirms each one. Deletions will be made from §3 and §4, so every count and citation in them was checked against its source. A skeptical reviewer re-checked them in a fresh context before this file was pushed (§10).
+**What this file releases.** `docs/MODERNISATION.md` Part 2 (P1 to P20) has waited for it since 6 November. §4 gives a recommendation for each row, and **the operator confirmed all twenty on 15 December** (§1). Deletions will be made from §3 and §4, so every count and citation in them was checked against its source. A skeptical reviewer re-checked them in a fresh context before this file was pushed (§10).
 
 **Parity events since the last report:** none. Read at about 09:20 UTC on 15 December:
 - no watchlist row auto-paused;
@@ -72,17 +72,28 @@ The hold-out's interval just reaches the in-sample 0.255, which is why the forma
 
 ---
 
-## 1. Decisions this file asks of the operator
+## 1. Decisions this file asked of the operator, and the answers
 
-Each has a recommendation in the section named.
+The operator answered all five on 15 December (second message). The answers are recorded here and in the sections named.
 
 1. **Part 2's twenty rows:** confirm or change each recommendation (§4).
+   - **Answer: all twenty confirmed as recommended.** Each row in §4 says so.
+   - P12: both of §8's changes of order are accepted.
+   - P20 and every table drop in §3 are confirmed as the plan. Each is still a production write that the operator approves at the time, in a window, after its hashed export.
 2. **The pause point for the five,** and what happens to the two open positions at it (§6).
+   - **Answer: yes, as §6 has it.** The five run unchanged until the first PR that changes a file they execute is ready to merge, and are paused before it merges.
+   - Waiting for open positions to close is the default, and the kill switch is not a routine end.
+   - If waiting would hold a PR for long, the session asks the operator then.
 3. **The fence rule after the verdict.** Paths the running jobs execute stay closed until the five are paused. The pause comes before the first such PR merges, and the CI fence learns to require it (§6, §7).
+   - **Answer: yes, as §7 has it,** including the executed files outside `live-paths.txt`, with a recorded pause as a condition CI checks. Dev-setup designs it.
+   - **This file does not land on `dev` before the fence has learned that rule.**
 4. **The delete list,** above all the table drops. They are production writes, each after a hashed export that is kept, because nightly backups are pruned after 30 days (§3).
+   - **Answer: yes, as the plan.** Each deletion is its own PR with the three proofs of §9. Each table drop is approved as in answer 1.
 5. **Two "decide later" items that cost something now:**
    - the OANDA positioning collector: 256 MB, every 20 minutes;
    - the two crons that serve only mirroring (§3).
+
+   **Answer:** all three keep running until the pause, and are decided then, with the rest of the crontab in one change.
 
 ---
 
@@ -230,26 +241,26 @@ The last column is for the operator's confirmation.
 
 | # | Item | Recommendation now | What would decide, or when | Confirmed |
 |---|---|---|---|---|
-| P1 | Which contract is canonical for exit reasons and activity events | **One list per contract, defined once in the new engine; the database CHECK is generated from it.** In the old engine it falls away; draft #291 closes unmerged when the old engine is deleted | — | |
-| P2 | One implementation of the rules: live or the backtester as the reference | **Neither: one engine, which both the bench and the trading run** (the operator's plan, supported in §5). The reference for correctness is the specification plus the bench's own checks: hand-worked trades and an independent replica (07 §7) | — | |
-| P3 | Which logged errors become raised errors on the money path | **All of them, in the new engine.** A failed read or write on the money path stops that rule's tick and raises an alert. No price, bar or fill is ever substituted (F1, F5, D-04). In the old engine it falls away | — | |
-| P4 | Lot quantisation and pool capital as a parameter | **Capital is a parameter. Lots are rounded down to the venue's step, and a size under the venue's minimum is skipped and logged, never rounded up** (D-08: the broker mirror clamps up to the minimum; MODERNISATION's example, 0.0084 lots on a $10K pool becoming 0.01, is about 19% over the intended risk) | The venue's step and minimum per instrument come from its specification (07 §4) | |
-| P5 | Delete, fence or fix the self-modifying and dormant paths | **Delete** (§3; A3, A13, D-06, D-07) | — | |
-| P6 | The trading-day boundary and the reporting day | **FTMO's day: midnight in Prague (CET/CEST), for halts and for reporting.** Bars stay on OANDA's New York 17:00 grid. Both clocks are explicit (07 §3) | The server-time rule FTMO publishes (07a §1) | |
-| P7 | Which research scripts are superseded | **All 62, as verdict scripts.**<br>**Keep 2** data fetchers: `fetch-pinned-history`, `fetch-dukascopy-ticks`.<br>**Later 7,** with mirroring (venue and spread tools): `capture-broker-spread`, `sample-forex-spreads`, `build-spread-model`, `snapshot-broker-health`, `broker-mirror-readiness-check`, `metaapi-connection-doctor`, `sync-account-capital`.<br>**Rebuild 1** into the bench's registration: `validate-preregistration`. The harness library `lib/pinned-eval.ts`, not one of the 62, goes into the bench's statistics library.<br>**Delete the other 52.** 45 of them are not fenced. Those go after the verdict; `enable-broker-mirror` goes first (D-33). Of the 7 fenced ones, 6 are fenced but not executed (the five `deploy-*` and `validate-algo`). They go after the verdict with the fence's marker, and the `deploy-*` scripts before the search machinery (§3). `m1-progress` goes at the pause, in one PR with its cron (§7). The three that serve the old engine's cache or rows (`rebuild-price-row-from-pinned`, `repair-price-cache-dupes`, `inspect-algo`) are among the 45. Being manual tools, they are deleted with the old engine, not before. Each deletion PR runs `git grep` for the path, because `algo-search.ts:241`, `comprehensive-daily-bias-sweep.ts:62` and `e27.5-cell-coverage-augmented.ts:177` start other scripts by path (MODERNISATION E10).<br>The deleted scripts take with them:<br>• the two shell runners (`e2-post-sweep.sh`, `run-augmented-f-f2.sh`);<br>• their rows in `scripts/dev/checked-scripts.mjs`;<br>• their results (`e2-results/`, `bo-results/`, the `*-results.json` files), which leave the tree only by the operator's call, as E11 leaves run artifacts to the operator. `e2-results/spread-model-2026-09.json` stays in any case: the audit's `review/scripts/costs.ts:17` reads it.<br>The spec and verdict notes (`*.md`) move to a history folder. **`scripts/canonical/data/`, the pins, stays** | — | |
-| P8 | What the golden file should pin | **Falls away with the old engine.** The bench's acceptance checks replace it (07 §7). The golden file stays until the old engine is deleted, so the old engine cannot change unseen while the five run | — | |
-| P9 | The bar path on a failed OANDA call | **Fail closed:** no bars, no decision, an alert. No fallback to a second provider or grid (D-31, A9, 05 F6) | — | |
-| P10 | The news veto | **Falls away** (deleted). A calendar in the bench **waits until a rule needs it** | A registered rule that names events | |
-| P11 | The fenced half of a failed broker close | **Wait** | Mirroring returning. The requirement is written now: a failed broker close leaves the position open and raises an alert (07 §2) | |
-| P12 | Roadmap sequencing after Phase E | **The operator's order:** verdict, then the engine and bench, then research on gold, then FTMO's other markets. With two changes (§8): the bench's offline half before the live engine, and a quote and spread logger started early. `scripts/canonical/ROADMAP.md` is marked historical | — | |
-| P13 | Which formula survives where the copies differ | **One each, in the bench's statistics library, as round 1 used them:** R as the trade's result after all costs, divided by its initial risk; the mean per independent bet; the circular block bootstrap; the deflated Sharpe as `computeDeflatedSharpe` (`src/lib/stats`, used in 02 §2.4). ATR and the display components follow the rule or page that uses them | — | |
-| P14 | What fails at startup; `OPERATOR_USER_ID` | **In the new engine, every key it needs is required, and a missing one stops it at startup with an alert.** `OPERATOR_USER_ID` (or its successor) is required. In the old engine it falls away | — | |
-| P15 | Config values that differ (leverage, premium zones, timeframe fallback) | **Falls away:** premium zones go with the patterns, and the timeframe fallback becomes an error. Leverage is read from the venue's specification per instrument, not from a constant | FTMO's Swing leverage per instrument (07a §1) | |
-| P16 | Whether `algorithms.rules` is parsed on the scan path | **Falls away:** a rule is code. The registration file is parsed strictly, and the runner refuses anything else (07 §5) | — | |
-| P17 | `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` | **On for the new engine and bench from their first commit** (a project reference of their own); for the whole tree once the old engine is deleted | — | |
-| P18 | The dropped daily-bias flag | **Falls away** with the old engine | — | |
-| P19 | Orphan adoption, the session-started dashboard, the script that turns mirroring on | **Delete the script now** (after the verdict; it is not executed by the running engine). Orphan adoption falls away with `live-execution.ts`. In the new engine, broker calls come only from the scheduler process, never from a page's server action (D-29) | Mirroring returning, for the rest | |
-| P20 | Production's recorded migration history against the files | **After the five are paused and the dead tables are dropped:** one baseline migration taken from production's schema, checked by the D.6 restore drill. It is a production write and needs the operator and a window | The D.6 drill's result | |
+| P1 | Which contract is canonical for exit reasons and activity events | **One list per contract, defined once in the new engine; the database CHECK is generated from it.** In the old engine it falls away; draft #291 closes unmerged when the old engine is deleted | — | confirmed (operator, 15 December) |
+| P2 | One implementation of the rules: live or the backtester as the reference | **Neither: one engine, which both the bench and the trading run** (the operator's plan, supported in §5). The reference for correctness is the specification plus the bench's own checks: hand-worked trades and an independent replica (07 §7) | — | confirmed (operator, 15 December) |
+| P3 | Which logged errors become raised errors on the money path | **All of them, in the new engine.** A failed read or write on the money path stops that rule's tick and raises an alert. No price, bar or fill is ever substituted (F1, F5, D-04). In the old engine it falls away | — | confirmed (operator, 15 December) |
+| P4 | Lot quantisation and pool capital as a parameter | **Capital is a parameter. Lots are rounded down to the venue's step, and a size under the venue's minimum is skipped and logged, never rounded up** (D-08: the broker mirror clamps up to the minimum; MODERNISATION's example, 0.0084 lots on a $10K pool becoming 0.01, is about 19% over the intended risk) | The venue's step and minimum per instrument come from its specification (07 §4) | confirmed (operator, 15 December) |
+| P5 | Delete, fence or fix the self-modifying and dormant paths | **Delete** (§3; A3, A13, D-06, D-07) | — | confirmed (operator, 15 December) |
+| P6 | The trading-day boundary and the reporting day | **FTMO's day: midnight in Prague (CET/CEST), for halts and for reporting.** Bars stay on OANDA's New York 17:00 grid. Both clocks are explicit (07 §3) | The server-time rule FTMO publishes (07a §1) | confirmed (operator, 15 December) |
+| P7 | Which research scripts are superseded | **All 62, as verdict scripts.**<br>**Keep 2** data fetchers: `fetch-pinned-history`, `fetch-dukascopy-ticks`.<br>**Later 7,** with mirroring (venue and spread tools): `capture-broker-spread`, `sample-forex-spreads`, `build-spread-model`, `snapshot-broker-health`, `broker-mirror-readiness-check`, `metaapi-connection-doctor`, `sync-account-capital`.<br>**Rebuild 1** into the bench's registration: `validate-preregistration`. The harness library `lib/pinned-eval.ts`, not one of the 62, goes into the bench's statistics library.<br>**Delete the other 52.** 45 of them are not fenced. Those go after the verdict; `enable-broker-mirror` goes first (D-33). Of the 7 fenced ones, 6 are fenced but not executed (the five `deploy-*` and `validate-algo`). They go after the verdict with the fence's marker, and the `deploy-*` scripts before the search machinery (§3). `m1-progress` goes at the pause, in one PR with its cron (§7). The three that serve the old engine's cache or rows (`rebuild-price-row-from-pinned`, `repair-price-cache-dupes`, `inspect-algo`) are among the 45. Being manual tools, they are deleted with the old engine, not before. Each deletion PR runs `git grep` for the path, because `algo-search.ts:241`, `comprehensive-daily-bias-sweep.ts:62` and `e27.5-cell-coverage-augmented.ts:177` start other scripts by path (MODERNISATION E10).<br>The deleted scripts take with them:<br>• the two shell runners (`e2-post-sweep.sh`, `run-augmented-f-f2.sh`);<br>• their rows in `scripts/dev/checked-scripts.mjs`;<br>• their results (`e2-results/`, `bo-results/`, the `*-results.json` files), which leave the tree only by the operator's call, as E11 leaves run artifacts to the operator. `e2-results/spread-model-2026-09.json` stays in any case: the audit's `review/scripts/costs.ts:17` reads it.<br>The spec and verdict notes (`*.md`) move to a history folder. **`scripts/canonical/data/`, the pins, stays** | — | confirmed (operator, 15 December) |
+| P8 | What the golden file should pin | **Falls away with the old engine.** The bench's acceptance checks replace it (07 §7). The golden file stays until the old engine is deleted, so the old engine cannot change unseen while the five run | — | confirmed (operator, 15 December) |
+| P9 | The bar path on a failed OANDA call | **Fail closed:** no bars, no decision, an alert. No fallback to a second provider or grid (D-31, A9, 05 F6) | — | confirmed (operator, 15 December) |
+| P10 | The news veto | **Falls away** (deleted). A calendar in the bench **waits until a rule needs it** | A registered rule that names events | confirmed (operator, 15 December) |
+| P11 | The fenced half of a failed broker close | **Wait** | Mirroring returning. The requirement is written now: a failed broker close leaves the position open and raises an alert (07 §2) | confirmed (operator, 15 December) |
+| P12 | Roadmap sequencing after Phase E | **The operator's order:** verdict, then the engine and bench, then research on gold, then FTMO's other markets. With two changes (§8): the bench's offline half before the live engine, and a quote and spread logger started early. `scripts/canonical/ROADMAP.md` is marked historical | — | confirmed (operator, 15 December) |
+| P13 | Which formula survives where the copies differ | **One each, in the bench's statistics library, as round 1 used them:** R as the trade's result after all costs, divided by its initial risk; the mean per independent bet; the circular block bootstrap; the deflated Sharpe as `computeDeflatedSharpe` (`src/lib/stats`, used in 02 §2.4). ATR and the display components follow the rule or page that uses them | — | confirmed (operator, 15 December) |
+| P14 | What fails at startup; `OPERATOR_USER_ID` | **In the new engine, every key it needs is required, and a missing one stops it at startup with an alert.** `OPERATOR_USER_ID` (or its successor) is required. In the old engine it falls away | — | confirmed (operator, 15 December) |
+| P15 | Config values that differ (leverage, premium zones, timeframe fallback) | **Falls away:** premium zones go with the patterns, and the timeframe fallback becomes an error. Leverage is read from the venue's specification per instrument, not from a constant | FTMO's Swing leverage per instrument (07a §1) | confirmed (operator, 15 December) |
+| P16 | Whether `algorithms.rules` is parsed on the scan path | **Falls away:** a rule is code. The registration file is parsed strictly, and the runner refuses anything else (07 §5) | — | confirmed (operator, 15 December) |
+| P17 | `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` | **On for the new engine and bench from their first commit** (a project reference of their own); for the whole tree once the old engine is deleted | — | confirmed (operator, 15 December) |
+| P18 | The dropped daily-bias flag | **Falls away** with the old engine | — | confirmed (operator, 15 December) |
+| P19 | Orphan adoption, the session-started dashboard, the script that turns mirroring on | **Delete the script now** (after the verdict; it is not executed by the running engine). Orphan adoption falls away with `live-execution.ts`. In the new engine, broker calls come only from the scheduler process, never from a page's server action (D-29) | Mirroring returning, for the rest | confirmed (operator, 15 December) |
+| P20 | Production's recorded migration history against the files | **After the five are paused and the dead tables are dropped:** one baseline migration taken from production's schema, checked by the D.6 restore drill. It is a production write and needs the operator and a window | The D.6 drill's result | confirmed (operator, 15 December) |
 
 ---
 
@@ -376,7 +387,7 @@ They may change after the verdict, with the fence's marker in the PR title. Chan
 - **E1's formatting on unfenced paths that nothing running executes,** and E13;
 - **documentation.**
 
-**Recommended change to the tooling** (dev-setup designs it): the CI fence also requires a recorded pause of the five before a path in the closed list above can merge, including the executed unfenced files it names. As written, decision 0015 opens the fence as soon as this file reaches `dev`, which is earlier than this section allows. The pause is recorded the way dev-setup chooses, for example a ledger row in `docs/decisions/deploys.md` that the job reads.
+**Recommended change to the tooling** (dev-setup designs it): the CI fence also requires a recorded pause of the five before a path in the closed list above can merge, including the executed unfenced files it names. As written, decision 0015 opens the fence as soon as this file reaches `dev`, which is earlier than this section allows. The pause is recorded the way dev-setup chooses, for example a ledger row in `docs/decisions/deploys.md` that the job reads. **The operator adopted this on 15 December, and this file does not land on `dev` before the fence has learned it.**
 
 **The hook-level fence** (`QT_ALLOW_LIVE_EDITS`) stays as decisions 0004 and 0006 set it: lifted per session, by the operator only.
 
@@ -409,6 +420,18 @@ They may change after the verdict, with the fence's marker in the PR title. Chan
    Some are published (07a §1). The rest may need a read of the platform's symbol list, which is the operator's to do or to authorise read-only.
 
 I found no reason to disagree with the order itself (verdict, engine and bench, gold, other markets), with dropping round 2 for now, or with stopping the structural patches at A3.
+
+**The operator's answers (15 December):**
+1. **Accepted:** the bench's offline half first, which is what the operator meant by the backtest adapter before the live one.
+2. **Accepted, as dev-setup's first proposal.** FTMO's public symbol data carries no quotes (`review/07b-ftmo-symbol-data.md`), so the logger needs a quote source (07 R4.6).
+3. **Accepted:** Part 1 for the kept areas only.
+4. **Accepted,** once the offline half is done and research has started. The placebo runs beside research, not before it.
+5. **Done:** FTMO's symbol data is pinned (`review/inputs/ftmo-symbols-2026-12-15.json`; coverage in 07b).
+
+**The order of research is changed by 08** (operator, 15 December):
+- The first round on the bench is D11 with a drift-hours cell, D4 with London up-break fades as the primary cell, and the settlement-momentum calibration. Each has its in-sample kill before its hold-out leg.
+- The multi-market design is prepared beside them and registered straight after, whatever gold shows.
+- The drafts are in `review/registrations/`.
 
 ---
 

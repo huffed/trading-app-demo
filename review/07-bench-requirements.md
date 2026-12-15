@@ -16,6 +16,15 @@ A proof is a test in the repo, or a committed artifact that the test checks.
 
 **What I added and what I cut** against the operator's list are marked **(added)** and **(cut)**.
 
+**The operator's decisions of 15 December** (second message), which this file now follows:
+- **The bench's offline half comes first:** data, registration, ledger, costs, statistics and self-tests. The live adapter comes after it.
+- **A quote and spread logger is dev-setup's first proposal** (R4.6).
+- **A placebo rule runs on the new engine's paper record** once the offline half is done and research has started, beside research and not before it (R7.5).
+- **07a §3's pass lines are adopted.** 12 months is the default horizon. A registration states its bets a month, its σ and its horizon, and takes its line from the table, from the four-looks column if it uses checkpoints.
+- **The no-edge rows** stay in every challenge table, with the sentence that payouts, passes and months to funded are not evidence (R6).
+- **`review/VERDICT.md` does not land on `dev`** until the CI fence has learned the pause rule (VERDICT §7; §10 below).
+- **The multi-market design is prepared beside the first gold round** and registered straight after it, whatever gold shows. So the cross-instrument requirements (R3.2, R6.2, R6.3) are part of the first build, not a later one.
+
 ---
 
 ## 1. A rule is written once
@@ -193,6 +202,33 @@ A proof is a test in the repo, or a committed artifact that the test checks.
   - the FTMO day of a trade closed at 18:30 New York.
 - The tests run under the UTC time zone and under another one, because the old and new parsing agree on a UTC host (MODERNISATION E9).
 
+**R3.2 (added from 08 §5) — The exchange clocks and the fixed daily times that research rules name.**
+
+Each is a named clock or a named time, with its own DST rule, and never an offset typed into a rule.
+- **London (UK DST):**
+  - the London open, 08:00;
+  - the LBMA gold auctions, 10:30 and 15:00 London;
+  - the London equity close, 16:30.
+- **Tokyo (no DST):**
+  - the open, 09:00;
+  - the close, from the exchange's own calendar. The Tokyo Stock Exchange moved its close to 15:30 in November 2024 (from memory, not read; it must be read from the exchange before any rule uses it).
+- **New York (US DST):**
+  - the COMEX gold settlement. 13:30 is from Baltussen et al.'s pit hours, not read from CME, and must be checked against CME before registration;
+  - the NYSE close, 16:00;
+  - the 8:30, 10:00 and 14:00 release times.
+- **Frankfurt (EU DST):** the Xetra close, 17:30.
+- **Other markets** in a registered multi-market rule: each market's reference close, from the exchange.
+
+**Reason:**
+- 08's ideas are defined by these times: the PM auction, the settlement, the Asian session and each market's close.
+- In the weeks when UK, EU and US DST differ, the PM auction moves between 10:00 and 11:00 New York (08 §2, D4).
+- Tokyo does not change its clock, so the Tokyo open falls at 19:00 or 20:00 New York.
+
+**Proof:**
+- A table-driven test for each named time on every DST change from 2007 to 2027 in each zone involved, giving its instant in UTC and in New York time.
+- The weeks when two zones differ each have a case.
+- The source of each time (the exchange's or LBMA's page, read on a stated date) is in the session table's manifest.
+
 ---
 
 ## 4. Data
@@ -218,6 +254,13 @@ A proof is a test in the repo, or a committed artifact that the test checks.
   - These were constants scattered through `src/lib/constants/markets.ts` (D-08, D-09, P15).
   - FTMO's other markets each have their own values; they are listed in the venue's symbol data (07a §1).
 - **Proof:** a sizing test per instrument in the specification, against a hand-worked size.
+- **Source:** FTMO's symbol data, pinned on 15 December (`review/inputs/ftmo-symbols-2026-12-15.json`). `review/07b-ftmo-symbol-data.md` says which fields it carries for each asset class.
+  - **It lacks:**
+    - the lot step and the minimum lot;
+    - the triple-swap weekday;
+    - whether the forex commission is per side or per round turn;
+    - any history of sessions or swap rates.
+  - **The source for those:** a read of the platform's symbol properties, which needs an account and is the operator's decision, plus exchange calendars and FTMO's trading notices.
 
 **R4.3 — The hold-out and the locked windows can be read only through a registered evaluation, which writes the ledger first.**
 - **Reason:** H0d. During the second review, one `git grep` by the reviewer brought 2006 bars from the pre-2015 pin into its context (06-improvements §10). The pins are plain JSON in the repo, so any search can print them.
@@ -237,6 +280,18 @@ A proof is a test in the repo, or a committed artifact that the test checks.
   - The hold-out pins carried weekend placeholder bars, which the operator decided to drop.
   - 29 spike bars were flagged and reported separately (06b).
 - **Proof:** the report is written for every pin, and a registration names the rule it applies to each kind.
+
+**R4.5 — An event calendar. Waits until a registered rule names events.**
+- **What it would hold:** release times (8:30, 10:00 and 14:00 New York, and FOMC days) back to 2007, from a source with a manifest.
+- **Reason:** 08 ideas 6 and 7, VERDICT P10.
+- **Not built** until a registration needs it.
+
+**R4.6 (added; the operator's choice for dev-setup's first proposal) — A quote and spread logger, read-only, from now.**
+- **What it logs:** bid and ask for each instrument a registration may use, at a fixed interval and at each bar close. For gold it also logs at 17:00 and 18:05 New York, around FTMO's break.
+- **Reason:**
+  - R2.1 needs spreads by time of week from data. The repo has gold ticks for March to September 2026 only (06a D4), and nothing for the other markets.
+  - FTMO's public symbol data carries no quotes (`review/07b-ftmo-symbol-data.md`), so the logger needs a quote source: a read-only platform connection, or another feed. Choosing it is the operator's decision.
+- **Proof:** a pinned weekly export of the log, with its hash, and the R2.1 spread table built from it.
 
 ---
 
@@ -303,6 +358,20 @@ A proof is a test in the repo, or a committed artifact that the test checks.
 
 **Reason:** each was needed in round 1, and some exist in two or three versions in the old code (P13, D-11).
 
+**R6.1 — The no-edge rows.** Every challenge table the library prints carries a no-edge row at the same risk and pace, beside the rule's own rows. It also carries the sentence that payouts, passes and months to funded are not evidence of an edge (07a §2; the operator, 15 December).
+
+**R6.2 (added from 08 §5) — The block bootstrap resamples days across all instruments together.**
+- In a registration on several instruments, the resampling unit is a block of whole days. Each resampled day carries every instrument's trades from that day.
+- **Reason:** trades in several markets on one day share news, the dollar and risk appetite. Resampling each market alone would treat them as independent and make the interval too narrow (08 §5, idea 9).
+- **Proof:** on generated data with a known correlation between two instruments' daily results, the bootstrap's interval for the pooled mean matches the analytic one within sampling error. A per-instrument bootstrap visibly does not.
+
+**R6.3 (added from 08 §5) — Counting bets across correlated instruments.**
+- **The unit of a multi-instrument registration is the day.** A day's result is the equal-weight mean of that day's trades across its instruments, and the pass line is in μ/σ of that daily result (07a §3, with days in place of bets).
+- **The effective number of independent markets** is reported beside it, for information: M ÷ (1 + (M − 1) × ρ̄), with ρ̄ the mean pairwise correlation of the markets' daily results.
+- **Within one instrument,** entries by several rules in the same direction within a declared window count once, as in round 1 (R1.5).
+- **Reason:** the pass line assumes independent bets. Counting each market's trade as a bet would overstate the evidence by as much as the markets move together.
+- **Proof:** on generated data with M markets and a set correlation, the reported effective count and the day-unit power both agree with the analytic values.
+
 **Proof.**
 - (a) Each function reproduces a number round 1 published **on in-sample data only**: the swap-A mean 0.255 and its interval 0.093 to 0.418 (02a §2), and D1's in-sample p of 0.0030 at seed 42 (06b). Hold-out numbers are not re-run for a software check.
 - (b) The deflated Sharpe matches the worked example in Bailey and López de Prado's paper.
@@ -352,7 +421,9 @@ A proof is a test in the repo, or a committed artifact that the test checks.
 - **Reason:**
   - On the 14 paper trades the audit replayed, 7 live trades had no backtest twin and 3 backtest trades had no live twin, worth −0.31R (01 A5).
   - Live entries also came late (A10).
-- **Proof:** a replay test on a recorded week, and the new engine's own parity record from its first paper trade (VERDICT §8, item 4).
+- **Proof:**
+  - a replay test on a recorded week;
+  - the new engine's own parity record, from a placebo rule on paper. The rule is D1's random entries at minimum size. It starts once the offline half is done and research has started, and runs beside research, not before it (the operator, 15 December; VERDICT §8, item 4).
 
 ---
 
@@ -434,7 +505,7 @@ So none of it can move unchanged into a bench that does not have the old engine.
 - the four `_debug-*.ts`.
 
 **What the branch needs before it can land on `dev`:**
-1. **`review/VERDICT.md` goes first, alone,** as a docs PR. Decision 0015's CI fence reads it on `dev`, and the verdict recommends that the fence also learn to require the pause (VERDICT §7).
+1. **`review/VERDICT.md` goes first, alone,** as a docs PR, but **only after the CI fence has learned the pause rule** (the operator, 15 December). Decision 0015's fence opens on `VERDICT.md` being on `dev`. If the verdict landed first, the fence would open before the five are paused (VERDICT §7).
 2. **The hold-out and locked-window pins must not land as readable files.** That covers `review/data/*-holdout-pre2015.json` and `*-locked2-2026-12-11.json` (R4.3). They move into the protected store first. Until that store exists they stay on this branch only.
 3. **`review/scripts/` stops compiling once the old engine is deleted.** It must either land in a folder outside `make typecheck`, with a README saying it reproduces the audit at a named commit, or stay on this branch, with the branch kept. My recommendation is to keep the branch and land only the files that are text: the reports, the ledgers, the parity list, `review/log.md` and the results JSON.
 4. **`review/patches/A3-pair-quality-alert.patch`** lands as history, not applied (VERDICT §2, A3).
@@ -464,7 +535,7 @@ Research needs a live side only when a rule passes. These are the audit's findin
 ## 12. What I left out (cut), and why
 
 - **"The stop first" as an absolute.** Kept, but settled by finer bars where they exist (R2.2), because the audit had them.
-- **A news calendar in the bench now.** It waits until a registered rule names events (VERDICT P10). FTMO's clause on opening trades around scheduled news is ambiguous (07a §1), and the old veto never fired (D-32).
+- **A news calendar in the bench now.** It waits until a registered rule names events (R4.5, VERDICT P10). FTMO's clause on opening trades around scheduled news is ambiguous (07a §1), and the old veto never fired (D-32).
 - **Optimisation of execution** (limit orders, partial fills, queue position). No rule in the queue needs it, and FTMO's execution is a simulation with "up to 200 ms" delay (07a §1).
 - **Multi-account copy logic.** Under FTMO's $400K cap and its rule on "identical or substantially similar trading" across accounts, this is a later question (07a §1).
 
@@ -480,6 +551,14 @@ Research needs a live side only when a rule passes. These are the audit's findin
   - the protected hold-out (R4.3);
   - the registration and the runner's refusals (R5.1 to R5.3);
   - the bench's self-tests: random walk, planted edge, hand-worked trades, replica (R7.1 to R7.4).
+- **Added on 15 December, from 08 and the operator's decisions:**
+  - the exchange clocks and named times (R3.2);
+  - the event calendar, waiting for a rule (R4.5);
+  - the quote and spread logger, as dev-setup's first proposal (R4.6);
+  - the no-edge rows (R6.1);
+  - the cross-instrument bootstrap (R6.2);
+  - counting bets across correlated instruments (R6.3);
+  - FTMO's symbol data as R4.2's source (07b).
 - **Added to the operator's list:**
   - accounts shared by rules (R1.5);
   - FTMO's gap-trading clause enforced (R2.6);
