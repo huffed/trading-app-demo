@@ -105,7 +105,7 @@ A row in that form starting `[five unpaused]` withdraws it, and the latest such 
    - **C1, the reports:** `00` to `08`, and `07b`. Also the four drafts in `review/registrations/`, as text, for the operator's read. They become registrations only in the bench's format (proposal 3, B13).
    - **C2, the rest of the record:** `review/log.md`, the status files, `parity-list.md`, `locked-window.md`, the A3 patch as history (07 §10, item 4), and the audit's one ledger row of 25 November.
    - Each file is byte-identical, proven by blob hash. The ledger row is the exception: it is copied verbatim into `deploys.md` and checked by diff, since Saturday's rows will already be there.
-   - About 3,600 and 1,500 lines. Each is over the ~500 guide, because a verbatim copy is checked by hash, not line by line, and each PR says so.
+   - About 3,900 and 1,500 lines. Each is over the ~500 guide, because a verbatim copy is checked by hash, not line by line, and each PR says so.
 5. **What does not land:**
    - `review/data/**` and `review/results/**` (below);
    - `review/inputs/**`. Its FTMO symbol data becomes a bench pin in proposal 3's B3, not a file under `review/`;
