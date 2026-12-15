@@ -1,0 +1,5 @@
+{
+  "source": "Read 2026-12-14T22:10:44Z: GET https://api.twelvedata.com/api_usage with the host's key, which Twelve Data refused. Status and body as received. At /price this reply, status and body alike, is unverified: it was read at /api_usage (decision 0016).",
+  "status": 429,
+  "body": "{\"code\":429,\"message\":\"You have run out of API credits for the day. 1028 API credits were used, with the current limit being 800. Wait for the next day or consider switching to a paid plan that will remove daily limits at https://twelvedata.com/pricing\",\"status\":\"error\"}"
+}

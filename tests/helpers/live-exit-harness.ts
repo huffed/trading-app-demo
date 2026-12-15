@@ -6,7 +6,8 @@
  * tick, or a later scan, at a moment and a quote the test picks, on the pinned bars closed by then, under a fake clock,
  * against tests/helpers/fake-supabase.ts, seeded with the algorithm and any rows the test adds.
  * The bar, quote, cache and calendar modules are mocked by each test file, which also makes `fetch` and the broker
- * registry throw (decision 0014, condition 3); this module only feeds those mocks.
+ * registry throw (decision 0014, condition 3); this module only feeds those mocks. A quote of "upstream" leaves
+ * `fetchBatchQuotes` alone: quote-fallback.test.ts does not mock it, and its `fetch` answers it.
  */
 import { readFileSync } from "node:fs";
 import { expect, vi } from "vitest";
@@ -124,6 +125,9 @@ export const TARGET: Scenario = {
   fillGap: "its target sits 3.5 entry slippages higher, from its slipped entry, less exit slippage",
 };
 
+/** A quote for the mocked `fetchBatchQuotes`; null for none; "upstream" for the real one, which the test's `fetch` answers. */
+export type Quote = number | null | "upstream";
+
 export type Golden = GoldenTrade & { r_nominal: number; equity_at_entry: number };
 
 /** The golden backtest's trade for this algorithm on a signal bar; one without its R or equity throws. */
@@ -177,8 +181,8 @@ function closedBy(bars: PriceBar[], hours: number, at: string): PriceBar[] {
   return bars.filter((b) => Date.parse(b.date) + hours * HOUR <= Date.parse(at));
 }
 
-/** Moves the clock to `at` and serves the bars closed by then and, unless null, one quote. */
-function marketAt(at: string, quote: number | null): void {
+/** Moves the clock to `at` and serves the bars closed by then and, unless null or "upstream", one quote. */
+function marketAt(at: string, quote: Quote): void {
   vi.setSystemTime(new Date(at));
   const h4 = closedBy(H4, 4, at);
   const d1 = closedBy(D1, 24, at);
@@ -188,6 +192,14 @@ function marketAt(at: string, quote: number | null): void {
   vi.mocked(getCachedPrices).mockImplementation((_t, _s, interval) =>
     Promise.resolve(interval === "1day" ? d1 : null)
   );
+  if (quote === "upstream") {
+    if (vi.isMockFunction(fetchBatchQuotes)) {
+      throw new Error(
+        'a quote of "upstream" needs the real fetchBatchQuotes, and this file mocks it'
+      );
+    }
+    return;
+  }
   vi.mocked(fetchBatchQuotes).mockResolvedValue(
     new Map(quote === null ? [] : [["XAU/USD", quote]])
   );
@@ -213,16 +225,16 @@ export class ExitHarness {
     return row;
   }
 
-  /** The scan after the signal bar closes; keeps a copy of the position it opened. */
-  async enter(s: Scenario): Promise<void> {
-    marketAt(s.scanAt, s.quote);
+  /** The scan after the signal bar closes, quoting the scenario's quote by default; keeps a copy of the position it opened. */
+  async enter(s: Scenario, quote: Quote = s.quote): Promise<void> {
+    marketAt(s.scanAt, quote);
     const result = await scanAlgorithm(this.db.client(), USER, algorithm());
     expect([result.errors, result.positions_opened]).toEqual([[], 1]);
     this.opened = structuredClone(this.stored());
   }
 
   /** One manage tick at `at`; the tables it read. */
-  async manage(at: string, quote: number | null): Promise<string[]> {
+  async manage(at: string, quote: Quote): Promise<string[]> {
     const from = this.db.reads.length;
     marketAt(at, quote);
     const results = await manageActiveAlgorithms(this.db.client());
@@ -234,7 +246,7 @@ export class ExitHarness {
    * One `scanAlgorithm` at `at`; its result. It passes the fixture's watchlist, not the route's read of the table with
    * `auto_paused`, so a paused pair is still scanned here (docs/DEBT.md D-47).
    */
-  async scan(at: string, quote: number | null): Promise<ScanResult> {
+  async scan(at: string, quote: Quote): Promise<ScanResult> {
     marketAt(at, quote);
     const result = await scanAlgorithm(this.db.client(), USER, algorithm());
     expect(result.errors).toEqual([]);
