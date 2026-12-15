@@ -2,125 +2,158 @@
 
 For the operator's message of 15 December, item 1. This is a proposal; nothing in it is built.
 
-**Read at:**
-- the audit's branch at `ea71af0`: `review/VERDICT.md` §3, §6, §7 and §9, and `review/07-bench-requirements.md` R4.3 and §10;
-- `dev` at `5bd8470`: decision 0015, `scripts/ci/live-path-fence.sh` and `.claude/hooks/live-paths.txt`.
+- **Revised after one review in a fresh context.** It found two Highs, four Mediums and seven Lows; what changed is in "Review" at the end.
+- **Read at:**
+  - the audit's branch at **`886ef49`**, re-read after the first draft (`ea71af0`): `review/VERDICT.md` §1, §3, §5 to §7 and §9; `review/07-bench-requirements.md` R4.3 and §10; `review/07b-ftmo-symbol-data.md`;
+  - `dev` at `5bd8470`: decision 0015, `scripts/ci/live-path-fence.sh`, `.claude/hooks/live-paths.txt`, `ops/crontab` and the installed wrappers.
+- The scripts behind the numbers are in `wt/tools/` on the workstation, outside the repo.
 
-The commands and scripts behind the numbers are named where they are used. They are in `wt/tools/` on the workstation, outside the repo.
+## The problem
 
-## The problem in one paragraph
-
-Decision 0015's CI job lets a PR into `dev` change a path on `live-paths.txt` once `review/VERDICT.md` is on `dev` and the title has the marker. VERDICT §7 wants more than that before the five are paused:
+Decision 0015's CI job lets a PR into `dev` change a path on `live-paths.txt` once `review/VERDICT.md` is on `dev` and the title has the marker. The operator confirmed VERDICT §7 on 15 December, which asks for more before the five are paused:
 - everything the running jobs execute stays closed, including executed files that are not on `live-paths.txt`;
+- `src/types/**` and `src/lib/cohort/**` are closed whole;
 - fenced files that nothing running reaches may change with the marker, as now.
 
-So the fence has to learn two things before the verdict lands: a second list, and a record of the pause.
+"This file does not land on `dev` before the fence has learned that rule" (VERDICT §1, answer 3).
+
+**And today the fence blocks nothing.** `live-path fence` is not yet a required check on `protect-dev` (`docs/DEV_SETUP.md` §12: "The fourth, `live-path fence`, waits"; D-48, gap 1). A red run does not stop a merge. So making it required is a precondition of the whole design, not a detail.
 
 ## The rule (a new decision, 0017, amending 0015)
 
-A PR into `dev` is sorted by the paths it changes:
-
 | Set | What is in it | A PR that changes one passes when |
 |---|---|---|
-| **Closed until the pause** | Every file the installed jobs, the kill switch's route and the two server actions execute, by TypeScript's own resolution, plus a short hand-kept list (below) | `review/VERDICT.md` and the pause record are both on `dev`, and the title has the marker |
+| **Closed until the pause** | The computed closure below, plus the hand-kept list | `review/VERDICT.md` and a live pause record are both on `dev`, and the title has the marker |
 | **Fenced, not executed** | `live-paths.txt` minus the closed set | `review/VERDICT.md` is on `dev` and the title has the marker (0015 as it is) |
 | **Everything else** | New paths, docs, tests, pages nothing running imports | Always (the usual review) |
 
-- **The local hook does not change.** `live-paths.txt`, `guard-paths.sh` and `QT_ALLOW_LIVE_EDITS` stay as decisions 0004 and 0006 set them; the guards are frozen. So a session can edit one of the 19 unfenced executed files below. It cannot merge the edit before the pause, because the CI job is the gate.
-- **New paths for the new engine and the bench** are open. They join `live-paths.txt`, by a PR with the marker, when they first open a paper position (VERDICT §7).
+- **The local hook does not change.** `guard-paths.sh`, `QT_ALLOW_LIVE_EDITS` and the hook's reading of `live-paths.txt` stay as decisions 0004 and 0006 set them; the guards are frozen. So a session can edit one of the unfenced executed files, but it cannot merge the edit before the pause.
+- **New paths for the new engine and the bench are open.** They join `live-paths.txt` when they first open a paper position (VERDICT §7). That is an ordinary PR: the job only warns on a change to `live-paths.txt` (`live-path-fence.sh:81`).
 - **0015's emergency override is unchanged,** and covers the new check too.
 
-## The closed set, computed
+## The closed set
 
-**Computed today, read-only** (`wt/tools/closure.py`, at `0a2c577`, whose `src/` and `scripts/` equal `dev`'s `5bd8470`). It runs `tsc --listFilesOnly` on a tsconfig that extends the repo's and names 14 entry points:
-- the seven routes the installed crons call (from `ops/crontab`, then each wrapper's URL): scan, manage, heartbeat, alpha decay, reconcile, OANDA positioning and the sentiment prune;
+**Computed, read-only** (`wt/tools/closure.py` at `0a2c577`, whose `src/` and `scripts/` equal `dev`'s). It runs `tsc --listFilesOnly` on a tsconfig that extends the repo's and names 14 entry points:
+- the seven routes the installed crons call: scan, manage, heartbeat, alpha decay, reconcile, OANDA positioning and the sentiment prune;
 - the kill switch's `/api/admin/flatten-algo`;
 - the three scripts installed wrappers run: `m1-progress.ts`, `snapshot-broker-health.ts` and `cohort-report.ts`;
 - `middleware.ts`;
-- `algorithms/actions.ts` and `paper-trading-actions.ts` (D-29).
+- the two server actions that can scan or close a position: `algorithms/actions.ts` and `paper-trading-actions.ts` (D-29).
 
-**The result: 165 files.** 146 are on `live-paths.txt`. 19 are not:
-- the 16 that VERDICT §7 names or covers:
-  - `middleware.ts`;
-  - the two server actions;
-  - `src/lib/logger.ts`;
-  - `src/lib/supabase/{admin,server,middleware,row-mappers,database.types}.ts`;
-  - seven files under `src/types/`;
-- **three that §7 does not name:**
-  - `src/lib/supabase/get-authed-user.ts`;
-  - `src/lib/utils/pnl.ts`;
-  - `src/lib/validators/trade.ts`.
+The review checked these 14 against every installed wrapper's URL or script. `ops/crontab` has 12 jobs. The other two, `ops-health` and `backup`, run from installed copies under `/usr/local/lib/quanttrader` (`ops/crontab:18-19`). They are infrastructure (decision 0006) and reach no engine code.
 
-**What TypeScript's listing does and does not see.**
-- It follows type-only imports, which §7 counts as closed, and dynamic `import()` with a literal path. All five in the closure are literal (`prices.ts:144-178`, `actions.ts:154`).
-- It does not see:
-  - shell wrappers;
-  - a file the framework runs by its name;
-  - what changes every request: the dependencies and the build config.
+**The result is 165 files.** 146 are on `live-paths.txt`. 19 are not:
+- the 16 that VERDICT §7 names or covers;
+- three it does not name: `src/lib/supabase/get-authed-user.ts`, `src/lib/utils/pnl.ts` and `src/lib/validators/trade.ts`.
 
-**So the hand-kept part of the closed set is:**
-- the 10 installed wrappers in `ops/crontab`, and `ops/crontab` itself (§7: its lines start and stop the jobs);
-- `supabase/migrations/**` (§7);
-- `package.json`, `pnpm-lock.yaml`, `next.config.ts` and `tsconfig.json`: the dependencies and the build, which every executed file runs under;
-- **Next's convention files, whether or not they exist today:** `instrumentation.ts`, `src/instrumentation.ts`, `src/middleware.ts`, `proxy.ts` and `src/proxy.ts`. Adding one changes what every request runs without editing any listed file. `proxy.ts` is Next 16's name for middleware (MODERNISATION E12).
+The five dynamic `import()` calls in the closure are all literal, so the listing follows them.
 
-**How it stays current.**
-- The set is committed as a file, `scripts/ci/closed-until-pause.txt`. It is generated by `scripts/ci/executed-closure.mjs` with the TypeScript compiler's API, so no new dependency is needed.
-- A step in `make check`, and so in CI, regenerates it from the PR's own tree. It fails when the tree executes a file the committed list lacks. A PR that makes a new file executed must therefore add it to the list. The list is itself closed, so that PR waits for the pause, which is right: it changes what runs.
-- The fence job reads the list from `dev`, as it reads `live-paths.txt`. A PR cannot loosen the list for itself.
-- The list, the generator and the check are on the closed set. The job warns about them, as it does about its own files (`live-path-fence.sh:81`).
+**The hand-kept part**, because the listing cannot see it. Each entry is a glob, and each is closed whether or not the file exists today:
+
+| Glob | Why |
+|---|---|
+| `src/types/**`, `src/lib/cohort/**` | Closed whole by VERDICT §7 as the operator confirmed it. The computed set holds only 7 of the 12 and 5 of the 11 |
+| `ops/crontab`, and the ten installed `scripts/*-cron.sh` | Their lines start and stop the jobs (§7) |
+| `supabase/migrations/**` | §7 |
+| `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc`, `tsconfig.json` | The dependencies, their install scripts at deploy (`scripts/ops/deploy.sh:209`) and module resolution |
+| `next.config.*`, `babel.config.*`, `.babelrc*` | Next loads a `next.config.js` or `.mjs` ahead of `next.config.ts` (`next/dist/shared/lib/constants.js:359-362`), and Turbopack applies Babel when a Babel config exists (`next/dist/docs/01-app/03-api-reference/08-turbopack.md:77`) |
+| `{,src/}{middleware,proxy,instrumentation,instrumentation-client}.*` | Next runs these by name, with any page extension (`next/dist/build/index.js:613-615`). `proxy` is Next 16's name for middleware (E12) |
+| `.env*` (committed files only) | A committed `.env.production` would set a variable the host's env file leaves unset |
+| `src/app/(auth)/login/**` | `resume.sh:30` and `deploy.sh:245` check that page, and the kill switch's resume relies on it |
+| `.github/workflows/**`, `scripts/ci/**` | The check's own machinery (below). Without it a PR could switch the check off in its own copy (D-48, gap 3) |
+
+**Two rules the list alone cannot express:**
+- **No shadowing.** A new file with the same path, minus its extension, as a closed file is itself closed. The bundler can load `x.js` or `x.tsx` beside an imported `x.ts`, while `tsc` lists `x.ts` (`next/dist/build/webpack-config.js:573-581`; for Turbopack this is inferred from its docs, not tested).
+- **Literal match.** Closed paths are compared as literal strings, not as globs, except the hand-kept globs above. The fence today lower-cases paths and matches globs (`live-path-fence.sh:74,93`), so a path such as `[algoId]` would never match itself.
+
+**One gap the fence cannot close, noted for the record.** The three tsx-run wrappers call `pnpm dlx tsx` (`cohort-report-cron.sh:43`, `broker-health-snapshot-cron.sh:52`, `m1-band-check-cron.sh:52`). That fetches tsx at run time instead of using the locked one. It changes nothing a PR can merge, and it goes to DEBT.
+
+**How the list stays current:**
+- It is committed as `scripts/ci/closed-until-pause.txt`, generated by `scripts/ci/executed-closure.mjs` with the TypeScript compiler's API. No new dependency is needed.
+- CI calls that script **directly from `.github/workflows/ci.yml`**, not through the Makefile, so the Makefile can stay open. The check fails when the PR's own tree executes a file the committed list lacks, or adds a shadowing file. A PR that makes a new file executed must therefore change the list. The list is closed, so that PR waits for the pause.
+- The fence job reads the list from `dev`, as it reads `live-paths.txt`. A PR cannot loosen it for itself.
 
 ## The pause record
 
-- **What it is:** the decision-0012 ledger row in `docs/decisions/deploys.md` for the statement that pauses the five. It carries the fixed text `[five paused]`. The job reads `dev`'s ledger and passes the closed set only if a table row (a line starting `| 20`) carries that text. This is the verdict's own suggestion (§7). It keeps one record of the event, in the ledger that already holds such statements.
-- **Its PR** is a docs PR with that row, opened after the statement ran. The review checks the row against the statement's `returning` output and the five ids. It merges before any closed-set PR, and the job enforces that order: it reads the base, so a PR that adds the row and changes a closed file in one go fails.
-- **What CI cannot check:** the database. It trusts a reviewed ledger row, as everything in the ledger is trusted.
-- **The two ARB positions,** open since 4 December, decide how the pause is done (VERDICT §6): wait for them to close, or use the kill switch with a `make resume` straight after. That is the operator's call at the time. Proposal 3 says when the first closed-set PR is due, and so when the pause is.
+**Its shape.** One row in `docs/decisions/deploys.md`, in a fixed form that the job parses:
+- the What column starts `[five paused]`;
+- the five algorithm ids are listed;
+- the note gives the row count the statement returned, `5 rows`.
+
+A row in that form starting `[five unpaused]` withdraws it, and the latest such row wins. So `make unpause`, which re-activates exactly the ids the kill switch saved (`unpause.sh:2-3`), must be followed by an `[five unpaused]` row. A planned or failed pause carries no `[five paused]` row at all.
+
+**Both routes write it:**
+- **Waiting for the open positions to close, then one decision-0012 statement.** This is the default (VERDICT §1, answer 2: the kill switch is not a routine end). The session writes the row with the statement's `returning` output, as 0012 requires.
+- **The kill switch,** only if the operator chooses it. Its own line goes to the host's `deploys.log` (`kill-switch.sh:225`). The session copies its `KILL` result into a `[five paused]` row in `deploys.md`.
+
+**Its PR** is a docs PR with that row, opened after the pause. The review checks the row against the output. It merges before any closed-set PR, and the job enforces the order because it reads the base: a PR that adds the row and changes a closed file in one go fails.
+
+**What CI cannot check:** the database. It trusts a reviewed ledger row, as everything in the ledger is trusted. If waiting for the two ARB positions (open since 4 December) would hold a PR for long, the session asks the operator then (VERDICT §1, answer 2).
 
 ## How the verdict and the branch land
 
-**In this order. Nothing lands before the fence has learned the rule.**
+**In this order. Nothing lands before the fence has learned the rule and is required.**
 
 1. **PR A: the fence learns the rule.**
-   - Contents: decision 0017, with 0015's Status line and the README index; the job's second list and the ledger read; the generator, the list and the `make check` step; tests for each of the three sets and for the pause row; DEV_SETUP; a DEBT row for the limits above.
+   - Contents: decision 0017, with 0015's Status line and the README index; the job's second list, its literal match and the ledger read; the generator, the list and the CI step; tests for each set, the pause and unpause rows, a shadowing file and a bracketed path; DEV_SETUP; a DEBT row for `pnpm dlx` and the limits above.
    - Tooling, so at most three reviews.
-   - About 550 lines, of which about 190 are the generated list. That is over the guide because of the list.
-   - It cannot merge in the Friday hold, and it adds `scripts/ci/` files that step 2's check would list. So it merges after Saturday's deploy has finished, on "merge the queue".
-2. **PR B: `review/VERDICT.md` alone,** byte-identical to the audit's.
-   - One docs review, which checks that the blob's hash equals the audit's commit, and the README and CLAUDE.md lines that say the verdict is in.
-   - It merges after A. From then on the fenced-not-executed files can change with the marker.
-3. **PR C1 and C2: the audit's text,** also byte-identical, proven by blob hashes:
-   - C1: the reports `00` to `08`, about 3,300 lines.
-   - C2: `review/log.md`, the status files, `parity-list.md`, `locked-window.md`, the A3 patch as history (07 §10, item 4), and the audit's one ledger row of 25 November in `docs/decisions/deploys.md`. About 1,500 lines.
-   - Each is over the ~500 guide. A verbatim copy is checked by hash, not line by line, and each PR says so.
-   - Neither touches `src/`, so the fence does not apply.
-4. **What does not land:**
-   - `review/data/**`: the pins, the hold-out manifest and the fed-funds file;
-   - `review/inputs/**`: the paper-record exports;
-   - `review/scripts/**`: they compile only against the old engine (07 §10, item 3);
-   - `review/results/**`: see the disagreement below.
-
-   All of it stays on the branch.
-5. **Keep the branch, and tag it:**
-   - `audit-round1` at `b4aac5a`, the commit round 1 ran at (VERDICT §5);
-   - `audit-verdict` at the audit's last commit.
-
-   Both are annotated tags, pushed with the operator's approval, so the commits outlive any branch clean-up.
-6. **The main checkout returns to `dev`** when the audit's session says its work there is done. That is its checkout, so it, or the operator, switches it. Leaving the audit's branch also takes the hold-out pins out of that working tree, which closes the route H0d took (07 R4.3).
+   - About 600 lines, of which about 190 are the generated list.
+   - It merges after Saturday's deploy has finished, on "merge the queue". The Friday hold stops it before then, and so does step 2's check, which would list new `scripts/ci/` files.
+2. **Make `live-path fence` required on `protect-dev`.** These are decision 0015's three commands ("Making it required"), which add the context to the ruleset. It is a settings change, so the operator authorises it. 0015's conditions have held since `#364`'s fence run of 15 December. A ruleset read shows the context before step 3.
+3. **PR B: `review/VERDICT.md` byte-identical to the audit's, with its index lines** (README and CLAUDE.md say the verdict is in). One docs review, which checks the blob hash.
+4. **PR C1 and C2: the audit's text.**
+   - **C1, the reports:** `00` to `08`, and `07b`. Also the four drafts in `review/registrations/`, as text, for the operator's read. They become registrations only in the bench's format (proposal 3, B13).
+   - **C2, the rest of the record:** `review/log.md`, the status files, `parity-list.md`, `locked-window.md`, the A3 patch as history (07 §10, item 4), and the audit's one ledger row of 25 November.
+   - Each file is byte-identical, proven by blob hash. The ledger row is the exception: it is copied verbatim into `deploys.md` and checked by diff, since Saturday's rows will already be there.
+   - About 3,600 and 1,500 lines. Each is over the ~500 guide, because a verbatim copy is checked by hash, not line by line, and each PR says so.
+5. **What does not land:**
+   - `review/data/**` and `review/results/**` (below);
+   - `review/inputs/**`. Its FTMO symbol data becomes a bench pin in proposal 3's B3, not a file under `review/`;
+   - `review/scripts/**`, which compiles only against the old engine (07 §10, item 3);
+   - the audit's `review/last-message.md`, a status message.
+6. **Keep the branch and tag it:** `audit-round1` at `b4aac5a`, the commit round 1 ran at (VERDICT §5), and `audit-verdict` at the audit's last commit. Both are annotated and pushed with the operator's approval.
+   - **What this does not do:** the branch is already public on GitHub, so the hold-out pins are already in the repository's history, and the tags keep them reachable through `git show` or `git grep <tag>`.
+   - **What leaving the branch does:** it takes them out of the main checkout's working tree, which is where H0d read them. R4.3 asks that no hold-out bar be readable as text in the repository's tree; the history is a known exception for the operator to accept, or to remove by rewriting the branch, which I do not recommend.
+7. **The main checkout returns to `dev`** when the audit's session says its work there is done. It is that session's checkout.
 
 ## Where I disagree: the results files (07 §10, item 3)
 
-07 recommends landing "the results JSON" with the text. I checked what they carry (`wt/tools/holdout_leak.py`, and a count of dated lines per file at `ea71af0`):
-- `review/results/r1-t0-trades.csv` lists the 638 hold-out trades, with entry and exit prices from 2007 to 2014. It is a CSV, but it is the clearest case.
-- `review/results/r1-t0.json` has 59 lines dated in the hold-out years. I found no price keys in it, but did not read every value.
-- `review/data/holdout-manifest-2026-12-14.json` has 273 hold-out-dated lines and 480 price-like fields.
-- Six results files carry dates in the first locked window (10 July to 28 October 2026), from the paper record: `paper-replay.json` (107 lines), `ftmo-break.json` (56), `phase3-regime.json` (28), `r1-forward.json` (10), `data-quality.json` (6) and `intrabar-h1.json` (2).
-- **A plain price match cannot settle it.** At two decimals, 6,986 numbers in the in-sample `phase3-trades.csv` match some hold-out or locked price by chance, because the price ranges overlap. A real check has to pair dates with prices, which is R4.3's job.
-- **Recommendation:** results stay on the branch until the protected store and its check exist (R4.3). Then those that pass land. Nothing is lost meanwhile: the branch is kept and tagged, and every report names the file it read.
-- The 21 Markdown files had no line pairing a hold-out date with a price-like number. So C1 and C2 are clear by this test.
+07 recommends landing "the results JSON". What they carry, counted at `ea71af0` (dates only, never prices printed):
+- `review/results/r1-t0-trades.csv` lists the 638 hold-out trades, with entry and exit prices from 2007 to 2014.
+- `review/results/r1-t0.json` has 59 lines dated 2007 to 2014. I found no price keys in it, but did not read every value.
+- `review/data/holdout-manifest-2026-12-14.json` has 329 lines dated 2006 to 2014, and 480 price-like fields.
+- Results dated inside the first locked window (10 July to 28 October 2026) come from the paper record:
+  - `paper-replay.json` (107 lines);
+  - `ftmo-break.json` (56);
+  - `phase3-regime.json` (21);
+  - `r1-forward.json` (10);
+  - `data-quality.json` (4);
+  - `intrabar-h1.json` (2).
+- **A plain price match cannot settle it.** At two decimals, 6,986 numbers in the in-sample `phase3-trades.csv` match some hold-out or locked price by chance, because the ranges overlap. A real check pairs dates with prices, which is R4.3's job.
+- **Recommendation:** results stay on the branch until the protected store and its check exist (proposal 3, B5). Then those that pass land.
+- The 21 Markdown files at `ea71af0` had no line pairing a hold-out date with a price-like number. 07b and the four drafts are to be checked the same way before C1.
 
 ## Not checked
 
-- Whether anything reaches a closed file through a variable path, `fs` reads or the environment beyond what the listing shows. I searched the 165 files for `import(` and `require(`: all literal.
-- That the tags and the switch of the main checkout need nothing more from the audit's session than its say-so.
-- The emergency override's wording in decision 0015 against a two-list job. It may need one line.
+- A build that tests each bypass above. They are read from Next 16.2.4's code and docs; Turbopack's resolution order is inferred.
+- The `protect-dev` ruleset itself (proposed as step 2's read).
+- Decision 0012's text against the row shape above.
+
+## Review
+
+One round, in a fresh context. Everything is fixed above:
+- **High 1, fixed:** the fence is not required yet, so the design was not a gate. Step 2 now makes it one before the verdict lands.
+- **High 2, fixed:** Next runs files `tsc` does not see. The globs above, the no-shadowing rule and `.env*` cover them.
+- **Medium 3, fixed:** the check ran through the PR's own Makefile and CI. It now runs from `ci.yml`, and `.github/workflows/**` and `scripts/ci/**` are closed.
+- **Medium 4, fixed:** the pause row could be fooled and could not be withdrawn. It has a fixed shape now, an unpause row, and one definition for both routes.
+- **Medium 5, fixed:** the draft was stale against `886ef49`. Waiting is the default; 07b and the drafts are placed.
+- **Medium 6, fixed:** §7 closes `src/types/**` and `src/lib/cohort/**` whole.
+- **Lows, all fixed:**
+  - the date counts;
+  - the hash proof for the ledger row;
+  - what the tags keep;
+  - `pnpm dlx`;
+  - the literal match;
+  - two contradictions;
+  - the 12 jobs and `/login`.
+- **One finding not adopted:** the review suggested closing the validate page's actions, which can rewrite a paper algorithm's rules (`validate/actions.ts:219-251`). Proposal 3 deletes that page before the pause (X7). Closing it would delay that deletion, and deleting it removes the capability.
