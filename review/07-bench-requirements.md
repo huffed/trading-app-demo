@@ -1,0 +1,497 @@
+# 07 — What research needs from the engine and the bench
+
+**Date:** 2026-12-15 · **For:** dev-setup, who designs and builds the engine and the bench · **Status:** requirements and acceptance checks, not a design. Nothing here was run.
+
+**How each requirement reads.** Each requirement has:
+- an id (R1.1 and so on);
+- a **reason**: the round-1 event or audit finding behind it, cited;
+- a **proof**: how dev-setup shows it is met.
+
+A proof is a test in the repo, or a committed artifact that the test checks.
+
+**Where facts come from.**
+- "06b" is `review/06b-round1-results.md`.
+- "VERDICT" is `review/VERDICT.md`.
+- FTMO's rules are as read on 15 December 2026 and are listed with their sources in `review/07a-challenge-numbers.md` §1.
+
+**What I added and what I cut** against the operator's list are marked **(added)** and **(cut)**.
+
+---
+
+## 1. A rule is written once
+
+**R1.1 — A rule is a pure function.**
+- **Inputs:** closed bars, on one or more timeframes, up to "now"; the rule's own open position, if any; the clock.
+- **Output:** an intent. That is one of:
+  - nothing;
+  - enter long or short, with a stop, a target and a time exit;
+  - or exit.
+- **The same file is what trades.** The bench and the live scheduler import the same function.
+- **Reason:**
+  - The live engine and the backtester each implemented the same rules and drifted apart: the bias alignment (01 A6), the bar series (A9), entry timing (A10), fills (A5, A11).
+  - Round 1 checked every trade against a one-trade replica (06b: 0 mismatches over 638 trades). That replica called the engine's own functions for the stop, the exits, the gates and the conditions (`review/scripts/lib/replica.ts:3-5`), so it checked the runner, not the rules (VERDICT §5).
+- **Proof:**
+  - (a) A test that imports the rule through the bench and through the live adapter and asserts they are the same function object.
+  - (b) A "look-ahead trap": the bar series handed to the rule throws on any read of a bar whose close time is after "now". A deliberately peeking test rule fails the test.
+
+**R1.2 — Higher timeframes are seen only once closed, on the venue's grid.**
+- A daily or 4h bar is visible only after its close. Its close time is on OANDA's New York 17:00 grid (the 4h bars at 17:00, 21:00, 01:00 and so on, New York time).
+- **Reason:** A6. The backtest read a bias one session staler than live on the 17:00 and 21:00 UTC bars (5.26% of signals differed). Some live scans also read a second bar grid (`review/parity-list.md`).
+- **Proof:** hand-built bars around a daily close, in a normal week and in each kind of DST week (§3). The test asserts which daily bar the rule sees at 16:59, 17:00 and 17:01 New York.
+
+**R1.3 — Long or short, with a stop, a target and a time exit.**
+- A time exit is either a number of bars or a wall-clock time, such as "flat by 16:45 New York".
+- **(added)** A rule may also carry:
+  - a cap on trades per day;
+  - a personal daily stop, counted on FTMO's day.
+- **Reason:**
+  - D4 and D11 (06a) need a wall-clock exit and a daily cap.
+  - D5 needs shorts.
+  - D6's check showed a time cap must be testable before it is judged (06b).
+- **Proof:** hand-worked trades (R7.3) covering each exit type on each side.
+
+**R1.4 — A rule's parameters are fixed at registration.**
+- The runner checks the rule file's hash against the registered one, and refuses a mismatch.
+- Nothing reads parameters from a database row, and nothing changes them at run time.
+- **Reason:**
+  - `rulesFromRow` is a bare cast on the scan path (D-15, P16).
+  - The old engine changed itself live: the hour filter and the auto-pause (A3).
+- **Proof:** a test where the rule file differs by one byte from its registration, and the run is refused.
+
+**R1.5 (added) — Rules on one account share the account.**
+- Several rules on one FTMO account share its daily loss and its max-loss floor.
+- Entries by several rules in the same direction, on the same instrument, on the same bar count as one bet in the statistics.
+- **Reason:**
+  - The five shared their entry bar on 35% of trades (02 §2.5), and round 1 counted bets, not trades (06b).
+  - The dashboard's per-algorithm gauges hid the account's total (05 F1).
+  - FTMO's risk rules look at "cumulative exposure in a specific symbol or correlated symbols" (07a §1).
+- **Proof:**
+  - a test with two rules entering on one bar, which the statistics count as one bet;
+  - a test where the second rule's loss trips the account's daily limit.
+
+---
+
+## 2. Fills that lean against the rule
+
+**R2.1 — Triggers and fills come from the side of the book that fills.**
+- The bench stores mid bars and a spread. It derives bid and ask from them:
+  - a long fills at the ask;
+  - a long's stop triggers when the bid reaches it;
+  - a short is the mirror.
+- **The spread varies by instrument and by time of the week, and is taken from data,** never a constant. The data is a pinned table of spread by instrument and by half-hour of the week, built from logged quotes or ticks, with its source.
+- **Reason:**
+  - The harness used 0.4 bp a side. The tick model gave 1.48 bp median round trip, and 1.6 to 1.9 bp in Asian hours (01 A12).
+  - On the hold-out, T0's "harsher" spread case fails at −0.12R where the headline is +0.004R (06b).
+  - D4 and D11 put a small stop against the spread: at a 0.15% stop, 1.5 bp is a tenth of R (06a D11).
+- **Proof:**
+  - (a) A hand-worked bar where the mid's low stays above a long's stop and the bid's low reaches it. The stop is taken.
+  - (b) The spread table is pinned and hashed; the run's result names its hash.
+  - (c) A test that a rule's mean R falls when the spread table is doubled.
+
+**R2.2 — When a bar holds both the stop and the target, the stop comes first.**
+- Where finer pinned bars exist inside that bar, use them to settle it.
+- Otherwise the stop is taken.
+- **Reason:** the order inside a bar is unknown at the bar's resolution. The audit checked it with H1 bars (01, Phase 1.2), and round 1's replica took the stop first.
+- **Proof:** two hand-worked bars:
+  - one with no finer data, giving the stop;
+  - one where finer bars show the target was reached first, giving the target.
+
+**R2.3 — Gaps.**
+- A stop that the market gaps through fills at the first price beyond it, which is worse.
+- A target that the market gaps through fills at the target, never better.
+- A market entry after a gap fills at the reopening price plus the spread there.
+- **Reason:** the NFP stop of 4 September filled $49 through its level, and accounts for the whole gap between live and backtest on the trades that matched (01 A5).
+- **Proof:** hand-worked gap bars at a weekend reopen and at a news bar, on both sides.
+
+**R2.4 — Commission and swap, per instrument, from the venue's figures.**
+- **Commission:** FTMO charges 0.0014% of volume on gold (07a §1).
+- **Swap:**
+  - long and short, per night;
+  - with the venue's triple-swap day;
+  - as a dated table, because FTMO changes it.
+- **History:** for history before the table, swap comes from a rate model, as round 1's models A, C_low and C_high did (`review/scripts/lib/swap.ts`).
+- **Reason:**
+  - Swap was modelled nowhere (01 A7). It costs 0.088R a trade on the five (06a).
+  - FTMO's gold swap read on 15 December (−85 points long, −27 short) is not the 18 November reading in 02a (−58.41 and −4.2).
+  - T0's headline moves from +0.066 with no swap to +0.004 with swap A (06b).
+- **Proof:**
+  - a hand-worked trade held over a triple-swap night, long and short;
+  - the swap table is pinned with its read date.
+
+**R2.5 — The venue's breaks, its weekend and its holidays.**
+- No fill happens inside a break. An order due inside it waits for the reopen and fills at the reopening price.
+- **Breaks and holidays are per instrument,** from the venue's session table. For gold on FTMO:
+  - the daily break is 23:50 to 01:05 platform time;
+  - the weekend runs from Friday 23:50 to Monday 01:05;
+  - holidays come from FTMO's trading notices.
+- **Reason:**
+  - 85 of 862 in-sample entries (9.9%) and 4 of 18 early paper entries fell at 17:00 New York, inside FTMO's break (02a §3).
+  - D6's check has the same caveat (06b).
+- **Proof:** hand-worked orders due at 16:55 New York and on a Friday close, filled at the reopen.
+
+**R2.6 (added) — FTMO's "gap trading" clause is enforced by the engine.**
+- No new position may open in the two hours before a closure of two hours or more. That covers:
+  - the weekend;
+  - a holiday close.
+
+  The daily 75-minute break does not count.
+- **Reason:** FTMO forbids this outright, on Swing too (07a §1). On gold it is every Friday after about 14:50 New York, and longer before early holiday closes.
+  - A rule on 30-minute bars would break it every Friday unless the engine blocks it.
+  - So would a late live entry: the old engine's late entries came 121 to 210 minutes after the bar (01 A10).
+- **Proof:**
+  - a test that the engine refuses an entry at 15:00 New York on a Friday;
+  - a test that it refuses one an hour before a holiday close taken from the session table.
+
+**R2.7 — Every fill records where its price came from.**
+- That is the model's fill in the bench. Live, it is the model's fill **and** the venue's fill, side by side.
+- A fill with no source is refused.
+- **Reason:** the old engine replaced a missing quote with the last bar's close, silently (04 F1). It happened on 7, 9 and 10 December, when the quote quota ran out (`review/parity-list.md`).
+- **Proof:** a schema-level test that no fill row can be written without its source.
+
+**R2.8 — Missing data fails closed.**
+- No bars, or no price, means no decision, no fill, and an alert.
+- Nothing is substituted: no other provider, no other grid, no stale bar.
+- **Reason:**
+  - F1 (above).
+  - Positions went unmanaged when bars failed to load (04 F5).
+  - OANDA's intermittent 401s (D-31).
+  - Fallback bars on a second grid (05 F6).
+- **Proof:** tests with a feed that returns nothing, an HTTP 429 and a 200 with an error body. Each ends with no decision and one alert event.
+
+**R2.9 (added) — Size respects the venue's lot step, its minimum and the account's margin.**
+- Lots are rounded down to the step. A size below the minimum is skipped and logged, never rounded up.
+- A size whose margin, at the account's leverage, exceeds the free margin is refused.
+- FTMO Swing leverage is 1:15 on gold since 1 February 2026; on others it varies by instrument (07a §1).
+- **Reason:**
+  - The broker mirror rounds up to the minimum, about 19% over the intended risk (D-08, P4).
+  - Leverage was a scattered constant (P15).
+- **Proof:** hand-worked sizes at the minimum, under it, and at the margin limit.
+
+---
+
+## 3. The clocks
+
+**R3.1 — Three clocks, each explicit, never the host's local time.**
+- **New York, with US DST:** the bar grid, the venue's breaks, and the wall-clock exits of R1.3.
+- **FTMO's platform time:** UTC+2, plus one hour on the US DST calendar. It is the time of the session table and of FTMO's notices.
+- **Prague, with EU DST:** FTMO's day, which drives:
+  - the daily loss;
+  - the minimum trading days (a day on which a position is opened counts);
+  - the personal daily stop;
+  - the reporting day (P6).
+
+**Reason:**
+- Every day boundary in the old code is UTC midnight (D-14, A16).
+- 47 of 859 exits fall on a different FTMO day than their UTC day (02a §5).
+- Round 1's challenge path still walked UTC days (06b, "Not checked").
+- In the two or three weeks a year when US and EU DST differ, Prague midnight moves from 18:00 to 19:00 New York (06a, field 6).
+
+**Proof:**
+- Table-driven tests on every US and EU DST change from 2007 to 2027. For each, assert:
+  - the close time of each 4h and daily bar;
+  - the break's start and end;
+  - the FTMO day of a trade closed at 18:30 New York.
+- The tests run under the UTC time zone and under another one, because the old and new parsing agree on a UTC host (MODERNISATION E9).
+
+---
+
+## 4. Data
+
+**R4.1 — Pinned and hashed, for any instrument.**
+- **What is pinned:** bars (M30, H1, H4, D and finer where needed), spreads or ticks, swap tables, and the session and holiday tables.
+- **Each pin carries a manifest:** source, pull date, counts, gaps and oddities.
+- **Each pin is re-hashed on load,** and a new pin is a new file.
+- **Reason:** the existing rule for verdicts (CLAUDE.md, "Pinned data is immutable"). Round 1's hold-out pins and their manifest (`review/data/holdout-manifest-2026-12-14.json`) show the shape.
+- **Proof:** a test that a pin with one changed byte is refused.
+
+**R4.2 (added) — An instrument specification, pinned per venue.**
+- **What it holds:**
+  - contract size;
+  - point value;
+  - lot step and minimum;
+  - leverage on the account type;
+  - currency of profit and loss;
+  - trading hours and breaks;
+  - the triple-swap day;
+  - commission.
+- **Reason:**
+  - These were constants scattered through `src/lib/constants/markets.ts` (D-08, D-09, P15).
+  - FTMO's other markets each have their own values; they are listed in the venue's symbol data (07a §1).
+- **Proof:** a sizing test per instrument in the specification, against a hand-worked size.
+
+**R4.3 — The hold-out and the locked windows can be read only through a registered evaluation, which writes the ledger first.**
+- **Reason:** H0d. During the second review, one `git grep` by the reviewer brought 2006 bars from the pre-2015 pin into its context (06-improvements §10). The pins are plain JSON in the repo, so any search can print them.
+- **Proof:**
+  - (a) No hold-out or locked-window bar is readable as text in the repository: a test greps the tree for a known hold-out price and finds nothing.
+  - (b) The runner writes the ledger row before it returns the first bar.
+  - (c) A second evaluation of the same direction on the hold-out is refused (R5.2).
+- **What it applies to:**
+  - the pre-2015 hold-out;
+  - the locked window of 10 July to 28 October 2026;
+  - the second locked window pinned on 11 December (`review/data/*-locked2-2026-12-11.json`).
+
+**R4.4 — A data-quality report, and a rule for each oddity, decided before a run.**
+- **What it covers:** duplicates, weekend bars, zero-volume bars, price spikes, and gaps.
+- **Reason:**
+  - The live series had 39 zero-volume Friday bars the pins lacked (A9).
+  - The hold-out pins carried weekend placeholder bars, which the operator decided to drop.
+  - 29 spike bars were flagged and reported separately (06b).
+- **Proof:** the report is written for every pin, and a registration names the rule it applies to each kind.
+
+---
+
+## 5. Registration before a run
+
+**R5.1 — A registration is committed before any run.**
+- **What it holds:**
+  - the rule file and its hash;
+  - its cells, at most a small declared number, and the **primary** cell that decides;
+  - the periods: in-sample, hold-out leg and forward;
+  - the pass lines, from 07a §3;
+  - the cost model and its pinned tables, plus the cases reported beside the headline;
+  - the statistics: test, block length and seed;
+  - what counts as a bet;
+  - **the table of what happens next for each outcome.**
+- **Reason:**
+  - The deployed set was chosen after more than 10 redefinitions of its out-of-sample window (01 A15).
+  - Round 1 worked because its tests, cases and decision table were fixed before the runs (06-improvements; 06b).
+- **Proof:** the runner refuses a run whose registration is missing, uncommitted, or changed after its first run.
+
+**R5.2 — The runner refuses:**
+- an unregistered run;
+- a rule whose hash differs from its registration;
+- a second hold-out evaluation of the same direction;
+- a locked-window run, unless the registration is marked as the final candidate's and the operator's approval is recorded in it.
+
+**Reason:**
+- "A direction gets one evaluation on it" and "the two locked windows stay for the final candidate only" (the operator's rules, 06-improvements §10).
+- Round 1 enforced them by hand.
+
+**Proof:** one test per refusal.
+
+**R5.3 — The runner keeps the trial ledger and the hold-out ledger itself.**
+- Both are append-only and committed.
+- Each run adds the date, the registration, the cells, the data touched and the outcome.
+- The trial count feeds the deflated Sharpe's N.
+- **Reason:** the 3,307 trials and the hold-out entries H0 to H3 were counted by hand (06b; 06-improvements §10).
+- **Proof:**
+  - a test that a run adds exactly one entry per cell;
+  - a test that the deflated Sharpe reads N from the ledger.
+
+**R5.4 — A bug fix after a run follows the operator's rule of 14 December.**
+- **Re-run, and report both, the first labelled,** if the fix changes no pre-registered statistic, data or decision rule. The ledger records it.
+- **Anything else stops,** for the operator.
+- **Reason:** the operator's amendment of 14 December (06-improvements §0).
+- **Proof:** the runner accepts a re-run only with a reference to the first run and a ledger note.
+
+---
+
+## 6. The statistics of round 1, as a library
+
+**What the library holds.** Each item is one function, with tests, taken from the code round 1 used. The files are listed in §10.
+
+| Function | What it does | From |
+|---|---|---|
+| Circular block bootstrap | 10,000 resamples, a fixed seed, and a declared block length. Gives the mean, the two-sided interval and the one-sided bound | `src/lib/stats/bootstrap.ts` (`bootstrapStatBlock`) |
+| Deflated Sharpe | N from the ledger; σ across trials from the registration's cells | `src/lib/stats` (`computeDeflatedSharpe`; 02 §2.4) |
+| Placebo for any rule | Random entries under the rule's own gates and exits, matched by month and time slot (D1's N2), with D1's fallbacks and their reporting; N1 as the simpler null | `review/scripts/r1-d1.ts` |
+| Doubled-cost run | Every cost doubled: spread, slippage, commission and swap. Reported beside the headline, deciding nothing unless registered | New. T0's "harsher" case is the nearest (06b) |
+| Power and months to evidence | Power of the one-sided test at a given mean and spread; bets needed for 80%; months from the rule's independent bets a month | `review/scripts/lib/r1-stats.ts` (`powerOneSided`); 06a's formula |
+| Bets, not trades | Entries in the same direction on one instrument, within a declared window, count once | `review/scripts/r1-forward.ts` (30 minutes) |
+| Three outcomes | Passes, fails, or "not shown out of sample", in the registered words | `review/scripts/lib/r1-stats.ts` (`t0Outcome`) |
+| FTMO challenge path | Phases, targets, daily loss, max loss and minimum days, **on the Prague day**, with the balance at Prague midnight as the daily anchor; the fee and the refund | `review/scripts/lib/r1-stats.ts` (`challengeByYear`), which walks UTC days and has to be rewritten |
+
+**Reason:** each was needed in round 1, and some exist in two or three versions in the old code (P13, D-11).
+
+**Proof.**
+- (a) Each function reproduces a number round 1 published **on in-sample data only**: the swap-A mean 0.255 and its interval 0.093 to 0.418 (02a §2), and D1's in-sample p of 0.0030 at seed 42 (06b). Hold-out numbers are not re-run for a software check.
+- (b) The deflated Sharpe matches the worked example in Bailey and López de Prado's paper.
+- (c) The challenge path matches a hand-worked month that crosses Prague midnight in a week where the US and EU clocks differ.
+
+---
+
+## 7. The bench tests itself
+
+**R7.1 — On a random walk, no rule earns more than its costs.**
+- Generated random-walk bars carry the real spread table, commission and swap.
+- **The result:** the placebo and a fixed set of simple rules have a mean R at or below zero within their bounds. Over 200 generated series, the pass rate at the registered pass line is no more than its nominal level plus sampling error.
+- **Reason:**
+  - About 3,300 configurations on one tape produced an in-sample result that the selection explains (02a §2).
+  - A fill model that leaks an edge would show here first.
+- **Proof:** the test, with the series' seeds committed.
+
+**R7.2 — A planted edge is found, at the power the library predicts.**
+- On generated bars, a known drift follows a known signal, at the size of 07a §3's pass lines.
+- The rate at which the bench finds it agrees with `powerOneSided`, within sampling error.
+- **Reason:** round 1's decisions leaned on power figures (0.92 for T0, 0.18 for the forward test at 25 bets) that no test had checked.
+- **Proof:** the test, at two planted sizes and two trade rates.
+
+**R7.3 — Hand-worked trades match.**
+- At least 20 trades are worked by hand and committed as a table with each step.
+- **They cover:**
+  - each exit type, on each side;
+  - a gap through a stop;
+  - an order due inside the break;
+  - a Friday refusal (R2.6);
+  - a triple-swap night;
+  - each kind of DST week;
+  - a size below the minimum.
+- **The bench matches each one to the cent.**
+- **Reason:** E0's `it.fails` tests show the old engine and backtester disagree on the exit's name, the fill price, R and the lot floor (VERDICT §2, A5).
+- **Proof:** the table and a test that reads it.
+
+**R7.4 — An independent replica agrees trade for trade.**
+- A second implementation of each registered rule and of the fill model is written separately and imports nothing from the engine.
+- On every registered run, the two produce the same trades: same bars, same prices to 1e-6, same exit reasons.
+- **Reason:** round 1's checks caught nothing wrong in the runner's path: 0 mismatches over 638 hold-out trades, plus the force-close and exit-bar checks (06b). But its replica reused the engine's functions for the stop, the exits, the gates and the conditions (`review/scripts/lib/replica.ts:3-5`). A defect in one of those would have been in both, and could not show (VERDICT §5, §10 H2). So "independent" here means sharing no code with the engine.
+- **Proof:** the runner reports the replica's match count with every result, and refuses to report a result with a mismatch.
+
+**R7.5 (added) — Decisions match between the bench and the live adapter.**
+- Run on recorded live bars, the live adapter and the bench reach the same decisions on the same bars.
+- Fills are compared, not assumed equal (R2.7).
+- **Reason:**
+  - On the 14 paper trades the audit replayed, 7 live trades had no backtest twin and 3 backtest trades had no live twin, worth −0.31R (01 A5).
+  - Live entries also came late (A10).
+- **Proof:** a replay test on a recorded week, and the new engine's own parity record from its first paper trade (VERDICT §8, item 4).
+
+---
+
+## 8. A one-page result in plain words
+
+Every run writes one page beside its numbers, in this order:
+1. What was registered, and where.
+2. The outcome in the registered words.
+3. The table that decides, and the cases that do not.
+4. Trades, bets and power.
+5. What the registration's table says happens next.
+6. The command that reproduces it.
+7. Least sure of; not checked.
+8. A "For the planner" section.
+
+**Reason:** the operator's reporting rules, and 06b's form.
+
+**Proof:** the page is generated by the runner from the registration and the result, not written by hand. A test checks that every field is present.
+
+---
+
+## 9. What it must not grow into
+
+- **No parameter sweeps and no optimiser.** The runner accepts the registered cells and nothing else, and has no function that generates cells.
+- **No "best cell".** Only the registered primary cell decides.
+- **No rule that changes itself, and no engine that pauses a rule on its own.** It raises an alert; the operator pauses (A3).
+- **No language model in the decision path.** Any use of a model is outside it, under 06a D9's rules on leakage.
+
+**Reason:**
+- 3,307 trials on one tape (06b).
+- The self-modifying mechanisms would have stopped every algorithm by January 2016 (A3).
+
+**Proof:**
+- the runner's interface has no sweep or search entry point;
+- a test that a registration with more cells than declared is refused.
+
+**(cut)**
+- **Walk-forward optimisation, regime routing and the combinatorial search** are not wanted in any form (VERDICT §3).
+- **A "monthly re-validation" job** of the old kind is not wanted either. A registered rule is evaluated once per period, as registered.
+
+---
+
+## 10. My own code under `review/scripts/`
+
+**What is here today.** Everything below imports types or functions from the old engine:
+- `src/lib/market-data/types`;
+- `prop-firm-backtest`;
+- `portfolio-backtest`;
+- `src/lib/stats/bootstrap`;
+- `src/lib/algorithm/structural-sl`.
+
+So none of it can move unchanged into a bench that does not have the old engine.
+
+**Ready to move after a small rewrite to the new types.** The logic is tested by use in round 1 and its checks:
+
+| File | What moves | What changes |
+|---|---|---|
+| `lib/ftmo.ts` | The platform clock, the break and weekend test, rollover counting | Add the Prague day. Per-instrument sessions instead of gold's constants. The swap figures move to the dated table (R2.4) |
+| `lib/swap.ts` | Swap models A, C_low and C_high; per-night charging; the notional check | Per instrument, long and short, from the dated table; the rate model only for history |
+| `lib/r1-stats.ts` | `powerOneSided`, `tradeStats`, `t0Outcome`, `challengeByYear` | `challengeByYear` moves to the Prague day and the midnight-balance anchor (07a §1) |
+| `lib/pins.ts` | The pinned loader with its hash check | One loader for every instrument |
+| `lib/r1-checks.ts` | The mechanics checks before any statistic: replica match, exit-bar location, force-close consistency, refusal on mismatch | Written against the new engine's trade type |
+| `r1-d1.ts` (its sampler) | The month- and slot-matched placebo, with its fallbacks | Made a library function over any rule's gates |
+| `r1-d2.ts` (its comparators) | Daily marks per session; comparators at matched volatility | A library function |
+| `fetch-holdout-pins.ts`, `refresh-gold-pins.ts` | Pull, manifest and hash | Any instrument; writes into the protected store of R4.3 |
+
+**Ideas that move, code that stays:**
+- **`lib/replica.ts`** is a one-trade replica of the old engine for the five, built from the engine's own functions, so it is not independent. Its role moves (R7.4), done independently this time; its code is specific to the five.
+- **`lib/holdout.ts`** holds round 1's dates, the weekend-drop rule and the cost cases. They become a registration's fields.
+- **`data_quality.py`** holds the data-quality checks. They become R4.4, in TypeScript.
+
+**One-offs to leave behind.** They reproduce the audit's numbers on this branch and nothing else:
+- `baseline-two-ways.ts`, `bias-alignment.ts`, `costs.ts`, `intrabar-h1.ts`, `paper-replay.ts`, `param-sensitivity.ts`;
+- `phase2-*.ts`, `phase2.sh`, `phase3-*.ts` and `lib/phase3-*.ts`;
+- `ftmo-break.ts`, `ftmo-clock.ts`, `ftmo-costs.ts`;
+- `window-stats.ts`, `snapshot-rules.ts`, `lib/rules-snapshot.ts`, `lib/harness.ts`, `lib/env.ts`;
+- `r1-t0.ts`, `r1-d6.ts`, `r1-forward.ts`, `r1-gates.ts`, `r1-helper-check.ts`;
+- `spring_reconcile.py`;
+- the four `_debug-*.ts`.
+
+**What the branch needs before it can land on `dev`:**
+1. **`review/VERDICT.md` goes first, alone,** as a docs PR. Decision 0015's CI fence reads it on `dev`, and the verdict recommends that the fence also learn to require the pause (VERDICT §7).
+2. **The hold-out and locked-window pins must not land as readable files.** That covers `review/data/*-holdout-pre2015.json` and `*-locked2-2026-12-11.json` (R4.3). They move into the protected store first. Until that store exists they stay on this branch only.
+3. **`review/scripts/` stops compiling once the old engine is deleted.** It must either land in a folder outside `make typecheck`, with a README saying it reproduces the audit at a named commit, or stay on this branch, with the branch kept. My recommendation is to keep the branch and land only the files that are text: the reports, the ledgers, the parity list, `review/log.md` and the results JSON.
+4. **`review/patches/A3-pair-quality-alert.patch`** lands as history, not applied (VERDICT §2, A3).
+5. **Line citations in `review/*.md` go stale** once code moves. That is expected. The reports name the commit they were written at.
+
+---
+
+## 11. The engine's live side (added)
+
+Research needs a live side only when a rule passes. These are the audit's findings that the new engine must not repeat. Each is listed with the proof that it does not.
+
+| Requirement | Reason | Proof |
+|---|---|---|
+| At most one open position per rule and instrument, enforced by the database; every write's error read | 04 F4, D-04 | Two concurrent ticks open one position |
+| An exit needs only a price; a missing feed alerts | 04 F5 | A tick with no bars still takes a stop from a price |
+| Every outbound call has a timeout; ticks do not overlap | 04 F3, D-19 | A stubbed slow provider times out; a second tick waits or is skipped |
+| Once per bar close, at the close | 01 A10: entries 121 to 210 minutes late | A tick an hour after the close does not enter |
+| Halts on FTMO's day: daily loss from the balance at Prague midnight; a max-loss halt at the fixed floor | A16, D-36, 07a §1 | Hand-worked halt days, including one in a week where the US and EU clocks differ |
+| One list of exit reasons and events, from which the database CHECK is generated | 01 A4, D-01, P1 | The B9-style contract test, on the generated lists |
+| Pausing a rule never orphans an open position | 04 F2 | Pause with an open position: it is still managed, or flattened, as the pause says |
+| Alerts on money and data, not only on liveness: nearing max loss, a halt, a refused fill source, a stale feed | 04 F6, 05 F4 | One test per alert |
+| No broker call from a page's server action | D-29 | Broker calls exist only in the scheduler's module |
+| The quote source is the execution venue's, or none | 01 A11; the quota that runs out on busy days (parity list) | Fill rows show the venue as their source |
+
+---
+
+## 12. What I left out (cut), and why
+
+- **"The stop first" as an absolute.** Kept, but settled by finer bars where they exist (R2.2), because the audit had them.
+- **A news calendar in the bench now.** It waits until a registered rule names events (VERDICT P10). FTMO's clause on opening trades around scheduled news is ambiguous (07a §1), and the old veto never fired (D-32).
+- **Optimisation of execution** (limit orders, partial fills, queue position). No rule in the queue needs it, and FTMO's execution is a simulation with "up to 200 ms" delay (07a §1).
+- **Multi-account copy logic.** Under FTMO's $400K cap and its rule on "identical or substantially similar trading" across accounts, this is a later question (07a §1).
+
+---
+
+## For the planner
+
+- **What this file is:** requirements for the engine and the bench, each with a reason and a proof. Ids R1.1 to R7.5, plus §§8 to 11.
+- **The ones that decide whether research can be trusted:**
+  - one rule function for bench and trading (R1.1);
+  - fills on the side that fills, with a measured spread by time of week (R2.1);
+  - the three clocks (R3.1);
+  - the protected hold-out (R4.3);
+  - the registration and the runner's refusals (R5.1 to R5.3);
+  - the bench's self-tests: random walk, planted edge, hand-worked trades, replica (R7.1 to R7.4).
+- **Added to the operator's list:**
+  - accounts shared by rules (R1.5);
+  - FTMO's gap-trading clause enforced (R2.6);
+  - lot, minimum and margin (R2.9);
+  - an instrument specification (R4.2);
+  - decision parity with the live adapter (R7.5);
+  - the live side's requirements (§11).
+- **Cut:** sweeps, walk-forward optimisation and search in any form; the monthly re-validation; a news calendar until a rule needs one; execution optimisation.
+- **Before the branch lands on `dev`:** the verdict alone first; the hold-out and locked pins never as readable files; the scripts kept on the branch or outside `make typecheck` (§10).
+- **Least sure of:**
+  - whether 200 random-walk series and 20 hand-worked trades are enough. They are floors, not proofs;
+  - the gap-trading clause's reach on news (07a §1). Here it is enforced only for closures.
+- **Not checked:**
+  - FTMO's symbol specifications beyond gold and the leverage table (07a §1);
+  - the triple-swap weekday on FTMO.
