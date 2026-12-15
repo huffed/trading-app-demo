@@ -23,12 +23,25 @@ For the operator's message of 15 December, item 2 (VERDICT §8, item 2; 07 R2.1 
   - No new credential: the existing OANDA key, read by the script at run time and never printed.
   - Free: OANDA does not charge for its API.
   - About one request a second. At 5,000 candles a request, M1 from 2015 is about 800 requests per instrument.
-- **Where.** A bench script in proposal 3's B7, run on the workstation, writing a pin with its manifest and hash (R4.1). It is a download, so I ask you before running it.
+- **Where.** A bench script in proposal 3's B12, run on the workstation, with its own small OANDA client. `oanda.ts` is executed and closed, so it is not edited.
+  - The script writes a pin with its manifest and hash (R4.1).
+  - The raw M1 history crosses the hold-out years and both locked windows, so it goes into the protected store (B11). Only the aggregated spread table enters the tree.
+  - It is a download, so I ask you before running it.
 - **Window:** none.
 
 ### 2. FTMO's own quotes: a logger on a read-only platform connection, if you choose one
 
 - **Why.** The bench's costs should be the venue's own (R2.1). Only FTMO's platform has FTMO's quotes. 07b names the read-only platform connection as the operator's decision, as 06a D10 did.
+- **The repo already has such a sampler,** found by the second pass:
+  - `scripts/canonical/capture-broker-spread.ts` loops over every MetaApi connection and a list of tickers, calls the adapter's `fetchQuote`, and appends one line per quote to `scripts/broker-spread-samples.jsonl`, which is gitignored.
+  - Its wrapper, `scripts/broker-spread-sampler-cron.sh`, exists but is not installed. P7 keeps both as Later, with mirroring.
+  - If the MetaApi connection is an FTMO account, **the cheapest logger is that sampler, run as it is, on a timer:** no new code, and only the ticker list and the interval to set.
+  - Its limits:
+    - it imports the broker adapter, which is executed and closed, so it runs the adapter as it stands and cannot change it before the pause;
+    - it samples on an interval, not at each bar close;
+    - its output file is on whichever machine runs it.
+  - **One question for you:** does a `scripts/broker-spread-samples.jsonl` exist from earlier runs, on your machine or the host? There is none in this worktree. If one exists, it is FTMO's spread history from those dates, and worth keeping.
+- **If you choose the sampler, what follows describes it. If not, it describes a new job of the same shape.**
 - **What it would be:**
   - a small job on the host, on a systemd timer, outside `ops/crontab`, which proposal 1 closes until the pause;
   - it reads quotes only, through a token that cannot trade, if the provider offers one;
@@ -46,7 +59,7 @@ For the operator's message of 15 December, item 2 (VERDICT §8, item 2; 07 R2.1 
   - **its cost,** against the £150 a month ceiling, if a new account or a MetaApi seat is needed: not read here, nor whether a read-only token exists;
   - **the account's login,** entered by you;
   - **a window** to install the job: about 20 minutes on a weekend after Saturday's. The plan holds any `ops/` or `scripts/ops/` PR until a window is over (`docs/PHASE_D_PLAN.md:134`).
-- **If you decline:** R2.1's table stays OANDA's, and says so. FTMO's level is then first measured by the live adapter's parity record, which records the venue's fill beside the model's (07 R2.7; proposal 3, V4).
+- **If you decline:** R2.1's table stays OANDA's, and says so. This departs from 07 R4.6, which asks for a logger from now, so it is a disagreement with 07 rather than a way of meeting it. It also only defers the choice: the live adapter needs the venue's quotes or none (07 §11), so proposal 3's V4 cannot run without a source either.
 
 ## Why not the alternatives
 
@@ -70,3 +83,8 @@ One round on the first draft, in a fresh context. Its Critical (the public data 
 - **Medium:** FTMO's 2,000-request rule is a prohibition on trading-server requests, not an allowance for web reads.
 - **Medium:** the window also reinstalls `ops-health.sh`.
 - **Lows:** the caching question is answered by 07b (not cached), and the claim about `jq` on the host is gone.
+
+A second pass, after those fixes, found two Mediums and two Lows. All are fixed; a docs file gets no third review, so these fixes are checked by me only:
+- the repo's own MetaApi sampler (`capture-broker-spread.ts`) is now the first option if the connection is FTMO's;
+- declining a source is now stated as a departure from 07 R4.6, and V4 needs a source anyway;
+- the pull is in B12 with its own client, and the raw history goes into the protected store.
