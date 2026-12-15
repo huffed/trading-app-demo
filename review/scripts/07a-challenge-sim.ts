@@ -1,0 +1,301 @@
+/**
+ * 07a — FTMO 2-Step Swing challenge numbers by simulation only (no market data).
+ *
+ * A rule is described by its mean R (mu, after all costs), the spread of R (sigma), its trades a month
+ * (lambda) and its risk per trade (% of the initial balance). Each trade's R is drawn from the two-point
+ * distribution with that mean and spread: a loss of exactly -1R, or a win of +W R with probability p, where
+ * p = (mu+1)^2 / ((mu+1)^2 + sigma^2) and W = (mu+1)/p - 1. That is the shape of a stop-and-target rule.
+ *
+ * FTMO's rules as read on 2026-12-15 (review/07a-challenge-numbers.md §1): phase 1 target +10%, phase 2
+ * +5%, both with all positions closed; daily loss: equity must stay above the balance at Prague midnight
+ * less 5% of the initial balance; max loss: a fixed floor at 90% of the initial balance; at least 4 trading
+ * days (a day on which a position is opened) per phase; no time limit; on the funded account, 80% of the
+ * profit, a Reward first requestable on the 14th day after the account's first trade, a new account after
+ * each Reward, and the fee refunded with the first Reward.
+ *
+ * Simplifications, each stated in 07a §2: every trade opens and closes on one trading day (intraday rules,
+ * no swap, no floating loss across midnight); a trade's worst point is its stop (no gap through it); risk is
+ * a fixed % of the initial balance; days are weekdays (21.75 a month); reviews take 2 business days after
+ * phase 1 and 9 after phase 2 (review, KYC, contract: assumed); a Reward is requested on the first eligible
+ * day with at least $20 of closed profit; a failed account is replaced by a new challenge the next business
+ * day; no scaling plan; one account at a time.
+ *
+ * Run: pnpm exec tsx review/scripts/07a-challenge-sim.ts  →  review/results/07a-challenge.json
+ */
+import { writeFileSync } from "node:fs";
+
+const SEED = 20261215;
+const RUNS = 2000;
+const B0 = 100_000;
+const FEE_EUR = 540; // $100K 2-Step, list price (07a §1); the €439 promotion is not used
+const USD_PER_EUR = 1.15; // assumption, not read
+const FEE_USD = FEE_EUR * USD_PER_EUR;
+const SPLIT = 0.8;
+const DAYS_PER_MONTH = 30.4375;
+const WEEKDAYS_PER_MONTH = 21.75;
+const HORIZON_MONTHS = 24;
+const REVIEW_AFTER_P1 = 2;
+const REVIEW_AFTER_P2 = 9;
+
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function poisson(rand: () => number, mean: number): number {
+  const l = Math.exp(-mean);
+  let k = 0;
+  let p = 1;
+  for (;;) {
+    p *= rand();
+    if (p <= l) return k;
+    k += 1;
+  }
+}
+
+interface Row {
+  mu: number;
+  sigma: number;
+  tradesPerMonth: number;
+  riskPct: number;
+}
+
+interface RowResult extends Row {
+  win_prob: number;
+  win_r: number;
+  first_attempt: { p_pass_p1: number; p_pass_p2_given_p1: number; p_funded: number; median_months_to_funded: number | null };
+  with_rebuys: {
+    p_funded_by_12m: number;
+    p_funded_by_24m: number;
+    median_months_to_first_funded: number | null;
+    mean_challenges_bought_24m: number;
+    net_usd_12m: { mean: number; median: number; p_positive: number };
+    net_usd_24m: { mean: number; median: number; p_positive: number };
+    mean_payouts_usd_24m: number;
+  };
+}
+
+type Stage = "p1" | "p2" | "funded";
+
+function isWeekday(day: number): boolean {
+  const dow = day % 7; // day 0 is a Monday
+  return dow < 5;
+}
+
+function addBusinessDays(day: number, n: number): number {
+  let d = day;
+  let left = n;
+  while (left > 0) {
+    d += 1;
+    if (isWeekday(d)) left -= 1;
+  }
+  return d;
+}
+
+function quantile(xs: number[], q: number): number {
+  const s = [...xs].sort((a, b) => a - b);
+  const i = Math.min(s.length - 1, Math.max(0, Math.floor(q * (s.length - 1))));
+  return s[i];
+}
+
+function simulateRow(row: Row, seed: number): RowResult {
+  const rand = mulberry32(seed);
+  const p = (row.mu + 1) ** 2 / ((row.mu + 1) ** 2 + row.sigma ** 2);
+  const w = (row.mu + 1) / p - 1;
+  const riskUsd = (row.riskPct / 100) * B0;
+  const perDay = row.tradesPerMonth / WEEKDAYS_PER_MONTH;
+  const horizonDays = Math.round(HORIZON_MONTHS * DAYS_PER_MONTH);
+  const day12 = Math.round(12 * DAYS_PER_MONTH);
+
+  let firstP1 = 0;
+  let firstP2 = 0;
+  const firstFundedMonths: number[] = [];
+  let fundedBy12 = 0;
+  let fundedBy24 = 0;
+  const firstFundedAnyMonths: number[] = [];
+  const net12: number[] = [];
+  const net24: number[] = [];
+  let bought24 = 0;
+  let payouts24 = 0;
+
+  for (let run = 0; run < RUNS; run += 1) {
+    let stage: Stage = "p1";
+    let attempt = 1;
+    let balance = B0;
+    let tradingDays = 0;
+    let startDay = 0;
+    let firstTradeDay = -1;
+    let net = -FEE_USD;
+    let bought = 1;
+    let refunded = false;
+    let firstFundedDay = -1;
+    let net12Recorded = false;
+    let paid = 0;
+    let resumeDay = 0;
+
+    for (let day = 0; day < horizonDays; day += 1) {
+      if (!net12Recorded && day >= day12) {
+        net12.push(net);
+        net12Recorded = true;
+      }
+      if (day < resumeDay || !isWeekday(day)) continue;
+      const dayStart = balance;
+      const n = poisson(rand, perDay);
+      let failed = false;
+      for (let k = 0; k < n; k += 1) {
+        if (firstTradeDay < 0) firstTradeDay = day;
+        const r = rand() < p ? w : -1;
+        balance += r * riskUsd;
+        if (balance <= dayStart - 0.05 * B0 || balance <= 0.9 * B0) {
+          failed = true;
+          break;
+        }
+      }
+      if (n > 0) tradingDays += 1;
+
+      const restart = (): void => {
+        stage = "p1";
+        attempt += 1;
+        balance = B0;
+        tradingDays = 0;
+        firstTradeDay = -1;
+        resumeDay = addBusinessDays(day, 1);
+        startDay = resumeDay;
+        net -= FEE_USD;
+        bought += 1;
+      };
+
+      if (failed) {
+        restart();
+        continue;
+      }
+      if (stage === "p1" && balance >= 1.1 * B0 && tradingDays >= 4) {
+        if (attempt === 1) firstP1 += 1;
+        stage = "p2";
+        balance = B0;
+        tradingDays = 0;
+        firstTradeDay = -1;
+        resumeDay = addBusinessDays(day, REVIEW_AFTER_P1);
+        continue;
+      }
+      if (stage === "p2" && balance >= 1.05 * B0 && tradingDays >= 4) {
+        if (attempt === 1) {
+          firstP2 += 1;
+          firstFundedMonths.push((day - startDay) / DAYS_PER_MONTH);
+        }
+        stage = "funded";
+        balance = B0;
+        tradingDays = 0;
+        firstTradeDay = -1;
+        resumeDay = addBusinessDays(day, REVIEW_AFTER_P2);
+        if (firstFundedDay < 0) firstFundedDay = resumeDay;
+        continue;
+      }
+      if (stage === "funded" && firstTradeDay >= 0 && day >= firstTradeDay + 14 && balance - B0 >= 20) {
+        const reward = SPLIT * (balance - B0);
+        net += reward;
+        paid += reward;
+        if (!refunded) {
+          net += FEE_USD;
+          refunded = true;
+        }
+        balance = B0;
+        firstTradeDay = -1;
+        resumeDay = addBusinessDays(day, 1);
+      }
+    }
+    if (!net12Recorded) net12.push(net);
+    net24.push(net);
+    bought24 += bought;
+    payouts24 += paid;
+    if (firstFundedDay >= 0) {
+      firstFundedAnyMonths.push(firstFundedDay / DAYS_PER_MONTH);
+      if (firstFundedDay < day12) fundedBy12 += 1;
+      if (firstFundedDay < horizonDays) fundedBy24 += 1;
+    }
+  }
+
+  const mean = (xs: number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const round = (x: number, d = 3): number => Math.round(x * 10 ** d) / 10 ** d;
+  return {
+    ...row,
+    win_prob: round(p),
+    win_r: round(w),
+    first_attempt: {
+      p_pass_p1: round(firstP1 / RUNS),
+      p_pass_p2_given_p1: firstP1 > 0 ? round(firstP2 / firstP1) : 0,
+      p_funded: round(firstP2 / RUNS),
+      median_months_to_funded: firstFundedMonths.length > 0 ? round(quantile(firstFundedMonths, 0.5), 1) : null,
+    },
+    with_rebuys: {
+      p_funded_by_12m: round(fundedBy12 / RUNS),
+      p_funded_by_24m: round(fundedBy24 / RUNS),
+      median_months_to_first_funded: firstFundedAnyMonths.length > 0 ? round(quantile(firstFundedAnyMonths, 0.5), 1) : null,
+      mean_challenges_bought_24m: round(bought24 / RUNS, 2),
+      net_usd_12m: { mean: Math.round(mean(net12)), median: Math.round(quantile(net12, 0.5)), p_positive: round(net12.filter((x) => x > 0).length / RUNS) },
+      net_usd_24m: { mean: Math.round(mean(net24)), median: Math.round(quantile(net24, 0.5)), p_positive: round(net24.filter((x) => x > 0).length / RUNS) },
+      mean_payouts_usd_24m: Math.round(payouts24 / RUNS),
+    },
+  };
+}
+
+/** Smallest mean R a one-sided test finds with 80% power at alpha, after n independent bets. */
+function provableMu(sigma: number, n: number, zAlpha: number): number {
+  return ((zAlpha + 0.8416) * sigma) / Math.sqrt(n);
+}
+
+const MUS = [0, 0.05, 0.1, 0.15, 0.2, 0.3];
+const SIGMAS = [1.0, 1.75];
+const RATES = [5, 15, 25, 40];
+const RISKS = [0.25, 0.5, 1.0, 2.0];
+
+const rows: RowResult[] = [];
+let i = 0;
+for (const sigma of SIGMAS) {
+  for (const mu of MUS) {
+    for (const tradesPerMonth of RATES) {
+      for (const riskPct of RISKS) {
+        rows.push(simulateRow({ mu, sigma, tradesPerMonth, riskPct }, SEED + i));
+        i += 1;
+      }
+    }
+  }
+}
+
+const lines = [] as Array<{ sigma: number; tradesPerMonth: number; months: number; bets: number; mu_one_look: number; mu_four_looks: number }>;
+for (const sigma of SIGMAS) {
+  for (const tradesPerMonth of [15, 25, 40]) {
+    for (const months of [6, 12, 18]) {
+      const n = tradesPerMonth * months;
+      lines.push({
+        sigma,
+        tradesPerMonth,
+        months,
+        bets: n,
+        mu_one_look: Math.round(provableMu(sigma, n, 1.6449) * 1000) / 1000,
+        mu_four_looks: Math.round(provableMu(sigma, n, 2.2414) * 1000) / 1000,
+      });
+    }
+  }
+}
+
+const out = {
+  generated_by: "review/scripts/07a-challenge-sim.ts",
+  seed: SEED,
+  runs_per_row: RUNS,
+  account_usd: B0,
+  fee_eur: FEE_EUR,
+  usd_per_eur_assumed: USD_PER_EUR,
+  split: SPLIT,
+  horizon_months: HORIZON_MONTHS,
+  rows,
+  provable_lines: lines,
+};
+writeFileSync("review/results/07a-challenge.json", JSON.stringify(out, null, 1) + "\n");
+console.log(`rows ${rows.length}, lines ${lines.length} → review/results/07a-challenge.json`);
