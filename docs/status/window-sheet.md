@@ -1,18 +1,18 @@
 # The window: the sheet
 
-**This sheet is for a cut-down window on Saturday 19 December 2026** (operator, 2026-12-14). **It is not confirmed.** You say yes or no in the session's chat by Friday 18 December 18:00 UK. Until you say yes there is no window and no Friday hold; if you do not confirm, nothing runs and nothing else changes. The full-window version of this sheet is in this file's history (`c7bba01`), and the 21 November sheet stays as the record of that plan.
+**This sheet is for a cut-down window on Saturday 19 December 2026** (operator, 2026-12-14). **Confirmed (operator, 15 December).** You start after 07:00 UTC. The full-window version of this sheet is in this file's history (`c7bba01`), and the 21 November sheet stays as the record of that plan.
 
 **For whom:** you, and the session you start in `../qt-window`.
 
-**The plan:** `docs/PHASE_D_PLAN.md`, section "The next window", on `dev` (`a7b8ac2`). This sheet only points at it.
+**The plan:** `docs/PHASE_D_PLAN.md`, section "The next window", on `dev` (`5bd8470`). This sheet only points at it.
 - What is in and what is out comes from your message of 14 December.
 - The plan says it in its own words: #360 put the cut-down window in, as the bullet "A cut-down window (operator, 2026-12-14)" (merged 14 December 22:13 UTC). Where the plan and this sheet differ, the plan decides.
 
-**If you confirm the window, nothing merges into `dev`** from Friday 18 December 20:00 UK until step 2's deploy has finished, or until the window is over or moved (operator, 2026-12-14). "Finished" is read as: the deploy reported verified, was rolled back, or failed before its restart. A PR that changes `ops/` or `scripts/ops/` waits until the window is over.
+**The hold: nothing merges into `dev`** from Friday 18 December 20:00 UK until step 2's deploy has finished, or until the window is over or moved (operator, 2026-12-14; the plan's words). "Finished" is read as: the deploy reported verified, was rolled back, or failed before its restart. A PR that changes `ops/` or `scripts/ops/` waits until the window is over. While the window's session is working, the tooling session runs nothing on the host and merges nothing (operator, 15 December).
 
 **Times:**
 - Nothing starts before Friday 22:00 UK.
-- Step 1 runs after 03:00 UTC (the plan). The deploy and the reboot keep clear of 06:00–07:00 UTC: the host's daily upgrade restarted the service at 06:35 UTC on 14 December, and, inferred from its runtime, at about 06:10 on 10 December. Starting step 1 after 07:00 UTC (07:00 UK in December) is the simplest way to keep clear of it.
+- Step 1 runs after 03:00 UTC (the plan). The deploy and the reboot keep clear of 06:00–07:00 UTC: the host's daily upgrade restarted the service at 06:35 UTC on 14 December, and, inferred from its runtime, at about 06:10 on 10 December. You start after 07:00 UTC (07:00 UK in December), which keeps clear of it.
 - Anything unfinished by Sunday 18:00 UK waits a week, except a step already started: it is finished, or put back by its own rollback, that evening.
 - Every host command prompts, and the session runs one only when you ask.
 
@@ -34,14 +34,14 @@
 - D-38's fix;
 - any other merge into `dev` until the hold ends, and a PR that changes `ops/` or `scripts/ops/` until the window is over.
 
-**Values, filled in after the last merge so far** (14 December 22:24 UTC, #361; before it #360 and #359, all three docs or tests only). If `dev` moves before Friday 20:00 UK, the session fills them in again and says so:
-- `<dev head>` = `a7b8ac25c7d4`.
-- `<expected list>`, what step 2's second command prints for `a7b8ac25c7d4` (unchanged since `4187fe2`). None of these three files is run by the host:
+**Values, filled in after the last merge so far** (15 December 09:38 UTC, #363; before it #362 at 09:33, and #361, #359 and #360 on 14 December, all five docs or tests only). If `dev` moves before Friday 20:00 UK, the session fills them in again and says so:
+- `<dev head>` = `5bd8470fa5c8`.
+- `<expected list>`, what step 2's second command prints for `5bd8470fa5c8` (read 15 December on the workstation; unchanged since `4187fe2`). None of these three files is run by the host:
   - `.lintstagedrc.mjs`: the commit-time hooks (#345, #353);
   - `eslint.config.mjs`: lint (#350), which `next build` no longer runs;
   - `scripts/ci/live-path-fence.sh`: a GitHub job (#353).
-- Step 2's third command prints nothing (read 14 December, for `a7b8ac25c7d4`).
-- `<#342 head>` = `b29265f`: rebased on `4187fe2` and green on 14 December, so now three docs-and-tests merges behind `dev`. It is not merged in this window, so it is not rebased again for it.
+- Step 2's third command prints nothing (read 15 December, for `5bd8470fa5c8`).
+- `<#342 head>` = `b29265f`: rebased on `4187fe2` and green on 14 December, so now five docs-and-tests merges behind `dev`. It is not merged in this window, so it is not rebased again for it.
 
 | # | Step | Where it is written | Who, and where | You approve or type | Passed when | About |
 |---|---|---|---|---|---|---|
@@ -73,7 +73,23 @@ Not needed this time: the Supabase dashboard (no step 3) and the ntfy.sh account
 
 **The dashboard on this Mac:** `ssh qt` goes to the server's public address, so the window does not depend on Tailscale. With the work VPN connected, use the tunnel: `ssh -N -L 3000:localhost:3000 qt`, then `http://localhost:3000`. With it disconnected, use the tailnet address. The laptop's routes and VPN profile stay as they are (operator, 2026-12-14; `2026-12-14-queue-and-server.md`, next to this file, section C).
 
-**After the window:** the session opens the window's ledger PR from the rows the deploy driver left uncommitted in `../qt-window` (keep that worktree until then). The PR records:
-- what ran and what was left out;
-- the stale targets of D-18, D-23, D-24, D-25, D-27, D-28, D-35 and D-38;
-- step 1's commits and reboot line, the rollback target and the base of step 2's check, all rewritten to the new deployed commit.
+**After the window: who does what.**
+- **The window's session**, when it has finished (step 5 on Saturday, step 6 on Sunday):
+  - reports to you, in its chat, what ran, what passed and what was left out;
+  - leaves `../qt-window` as it is, with the rows `make deploy` appended to `docs/decisions/deploys.md`, uncommitted;
+  - writes, in that same file below them and also uncommitted, one row for each step it ran that the driver does not write: step 1, the reboot, `verify-full`, the paused-pairs count, step 5 and step 6. Each row says how its commands were approved, as the 7 November rows do;
+  - commits nothing, pushes nothing and opens no PR.
+- **You** keep `../qt-window` until the tooling session says the ledger PR has copied its rows, then remove it.
+- **The tooling session**, after step 6 on Sunday:
+  - reads `../qt-window` and writes nothing there;
+  - copies its rows unchanged into its own branch;
+  - opens the window's ledger PR. It is a docs PR: one review, then READY TO MERGE.
+- **The ledger PR also carries:**
+  - the stale targets of D-18, D-23, D-24, D-25, D-27, D-28, D-35 and D-38, rewritten from what ran;
+  - if anything of this window waits, step 1's commits and reboot line, the rollback target and the base of step 2's check, rewritten to the new deployed commit;
+  - question 7's rows (D-50 to D-52 and STACK's "UI access");
+  - two of the session's proposals you accepted on 15 December: the Twelve Data key in the URL as a DEBT row, and 0004's index row and Status line.
+- **What the plan says, and what it leaves open.**
+  - The plan says the driver leaves its rows uncommitted in this checkout, which is kept "until the window's ledger PR has copied them", and that each step gets a ledger row in the next PR.
+  - It does not say who opens that PR, or who writes the rows the driver does not.
+  - This sheet says both: the PR is the tooling session's (operator, 15 December); the rows are the window's session's, because it ran the commands (the session's reading).
