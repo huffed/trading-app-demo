@@ -37,4 +37,4 @@ BLOCKED ON YOU
 2. If you choose the audit's watchlist auto-pause to stop new entries, will you have it run only after Saturday's deploy has verified (step 2b), or after the window?
    Recommended: after step 2b on Saturday. Run before it, the window's deploy and its rollback would both fail their check. Until the pause there could then be no deploy, and you would get dead-man pushes and the external alarm.
 
-Next action: mine. I fold B2 and B3 into `feat/bench` when their fixes are in: B3 gets a second review first. Then B5 when its agent reports. B4 follows your answer to 1.
+Next action: mine. Next come B3's fixes and its third review, then B5's review. Each joins `feat/bench` once clean and through the full suite. B4 follows your answer to 1.
