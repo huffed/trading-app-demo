@@ -26,7 +26,7 @@
     - any bar opening at or after the in-sample end is refused whatever its timeframe label.
 
     **B3's third review found no Critical or High,** so its review cycle is closed. It confirmed that no path writes, registers or reports a protected price. One Medium and four Lows are being fixed in a last commit, which I check myself: raw pins also refused on reading, and a pin's timeframe label checked against its bars' spacing.
-- B5 (bars and the look-ahead trap) had its review: no Critical or High, and the trap and the grid were found correct. Two Mediums: the real-data test read the pins without re-hashing them, and its tests cost avoidable CPU. Nine Lows. All are fixed (`8fe990b`, 1,043 tests). The trap's own proof now has the 23- and 25-hour Saturday bars under it, and a warm-up read is told apart from a peek. The full suite is running; then B5 joins `feat/bench`.
+- B5 (bars and the look-ahead trap) had its review: no Critical or High, and the trap and the grid were found correct. Two Mediums: the real-data test read the pins without re-hashing them, and its tests cost avoidable CPU. Nine Lows. All are fixed (`8fe990b`, 1,043 tests). The trap's own proof now has the 23- and 25-hour Saturday bars under it, and a warm-up read is told apart from a peek. The full suite passed (173 files, 4,176 tests). **B5 is now on `feat/bench` (`8fe990b`) and pushed to #366.**
   - 11.5 years of gold data never show a bar near a US clock change, so the grid refuses the repeated 01:00 4-hour bar of a fall-back night rather than guess.
   - Its run timed out my repo-wide import scan once under load, so that scan now has its own 60 s limit and a quick filter (B1, `5690d62`).
 - B4 waits for your answer on where its values come from.
@@ -42,4 +42,4 @@ BLOCKED ON YOU
 2. If you choose the audit's watchlist auto-pause to stop new entries, will you have it run only after Saturday's deploy has verified (step 2b), or after the window?
    Recommended: after step 2b on Saturday. Run before it, the window's deploy and its rollback would both fail their check. Until the pause there could then be no deploy, and you would get dead-man pushes and the external alarm.
 
-Next action: mine. B5 joins `feat/bench` when the full suite passes, then B3 after its last commit and the full suite. B4 follows your answer to 1.
+Next action: mine. B3 joins `feat/bench` after its last commit and the full suite. B4 follows your answer to 1. With B4, milestone 1 is complete, and it merges after the pause.
