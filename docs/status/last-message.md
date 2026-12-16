@@ -11,7 +11,7 @@
   - a liveness change before the crontab change, so deploys don't break when the ticks retire;
   - what the kill switch reaches stays until V5;
   - the brokers stay Later.
-- **B:** one writer for `feat/bench`, and milestones squash-merged and then recorded with `git merge -s ours`. Decision 0018 will write this down; 0017 stays unused.
+- **B:** one writer for `feat/bench`. Milestones are squash-merged, and the squash is then merged back into the branch once `git diff` shows the trees equal. Decision 0018 writes this down; 0017 stays unused.
 - **The audit's split:** B17 goes to the audit. The audit won't read my code until B18 is matched, so B17 and that match follow M2. Research starts in February at the earliest.
 - **The earliest in-sample leg:** in practice, at B20. It also waits on four FTMO values nobody can read by script: the lot step, the minimum lot, the triple-swap weekday and the commission basis.
 
@@ -40,5 +40,9 @@ BLOCKED ON YOU
 2. If you choose the audit's watchlist auto-pause to stop new entries, will you have it run only after Saturday's deploy has verified (step 2b), or after the window?
 
 Next action: mine, then yours.
-- **Mine:** decision 0018 is written (`1f7650a`, on its own branch) and in its one docs review. It is the record of the milestone shape that milestone 1 carries. It joins `feat/bench` when the review's findings are fixed.
+- **Mine:** decision 0018, the record of the milestone shape that milestone 1 carries.
+  - Its first review found no Critical or High; the four Mediums are fixed (`7ac75dd`).
+  - H and S are now pinned to exact commands, and a plain merge replaces `-s ours`. The merge rule in CLAUDE.md, and decisions 0002 and 0013, are amended for `feat/bench`.
+  - The fix diff is in its review. 0018 joins `feat/bench` after that.
+- **CI on #366:** one run was red only because CI's download of actionlint failed; the push run passed. I re-ran the failed job.
 - **Yours:** after that, B4, the last unit of milestone 1, starts from your answer to question 1. M2's first unit, the intent and trade-record types, waits for your choices on F8 and F9 (the audit's question 3).
