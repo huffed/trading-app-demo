@@ -24,7 +24,7 @@
   B2 touches neither test, and its own 753 tests pass. It is now rebased onto that fix and running again. If the fence test times out again, its limit gets its own small fix.
 - B3's first review found one High: pins holding hold-out or locked-window bars could be written. The fixes are in.
   - The protected periods are one constant, enforced on load and on write. A bar is protected if it opens before 2015, or closes after 12 July 2026 22:00 UTC; by its close, so Sunday's first daily or 4-hour bar, which holds Monday's locked prices, is caught.
-  - B3 is in its second review.
+  - B3's second review found one more High: raw pins went through no date check. Its fix closes them outright until B11's store exists, plus a test that fails on any stray file under `data/pins/`. Then B3 gets its third and last allowed review; if that still finds a High, I stop and ask you.
 - B5 (bars and the look-ahead trap) is built and in review.
   - 11.5 years of gold data never show a bar near a US clock change, so the grid refuses the repeated 01:00 4-hour bar of a fall-back night rather than guess.
   - Its run timed out my repo-wide import scan once under load, so that scan now has its own 60 s limit and a quick filter (B1, `5690d62`).
