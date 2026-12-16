@@ -2,8 +2,8 @@
  * 07 R3.2's proof: each named time's instant, in UTC and in New York time, on
  * every DST change from 2007 to 2027 in each zone involved and in each split
  * period. Expected values come from the rules in dst.ts; the registry's
- * instants come from ICU's zone data. 2026 (and the Tokyo close's move in
- * 2024) are also worked by hand.
+ * instants come from ICU's zone data. 2026, the Tokyo close's move in 2024 and
+ * the CME settlements read on 16 December 2026 are also worked by hand.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { NEW_YORK } from "./clocks";
@@ -19,6 +19,7 @@ import {
   type NamedTime,
   NAMED_TIMES,
   checkNamedTimes,
+  findRange,
   instantOf,
   namedTime,
   namedTimeInstant,
@@ -116,10 +117,15 @@ function newYorkText(wall: {
 function mismatches(time: NamedTime): string[] {
   const zone = ruleZone(time.zone);
   const wrong: string[] = [];
+  let checked = 0;
   for (const date of datesFor(time.zone)) {
     const day = formatCivilDate(date);
+    // A date in no range (the Tokyo close's gap, the Osaka close before 2024) is refused, below.
+    const range = findRange(time, day);
+    if (range === undefined) continue;
+    checked += 1;
     const actual = instantOf(time, day);
-    const expected = ruleInstant(zone, date, rangeOn(time, day).at);
+    const expected = ruleInstant(zone, date, range.at);
     const ruleNewYork = newYorkText(
       toWall(expected + ruleOffsetMinutes(NEW_YORK, expected) * MINUTE_MS, "UTC")
     );
@@ -128,6 +134,7 @@ function mismatches(time: NamedTime): string[] {
       wrong.push(`${time.id} on ${day}: ${icuNewYork} New York, the rules give ${ruleNewYork}`);
     }
   }
+  if (checked < 20) wrong.push(`${time.id}: only ${String(checked)} dates checked`);
   return wrong;
 }
 
@@ -159,7 +166,8 @@ describe.each(HOST_ZONES)("R3.2 on every DST change, host zone %s", (hostZone, o
 });
 
 // Worked by hand from the calendar, not by the code. 2026: US forward 8 March, back 1 November;
-// UK and EU forward 29 March, back 25 October. 2024: US back 3 November. Tokyo is UTC+9 always.
+// UK and EU forward 29 March, back 25 October. 2024: US back 3 November. 2027: US forward
+// 14 March, back 7 November. Tokyo is UTC+9 always.
 const HAND = [
   ["lbma-gold-pm", "2026-03-02", "2026-03-02T15:00:00Z", "2026-03-02 10:00"],
   ["lbma-gold-pm", "2026-03-09", "2026-03-09T15:00:00Z", "2026-03-09 11:00"],
@@ -178,12 +186,20 @@ const HAND = [
   ["tokyo-close", "2024-11-01", "2024-11-01T06:00:00Z", "2024-11-01 02:00"],
   ["tokyo-close", "2024-11-05", "2024-11-05T06:30:00Z", "2024-11-05 01:30"],
   ["tokyo-close", "2026-03-09", "2026-03-09T06:30:00Z", "2026-03-09 02:30"],
+  ["tokyo-close", "2027-10-11", "2027-10-11T06:30:00Z", "2027-10-11 02:30"],
+  ["osaka-nikkei-futures-close", "2024-11-05", "2024-11-05T06:45:00Z", "2024-11-05 01:45"],
+  ["osaka-nikkei-futures-close", "2026-03-09", "2026-03-09T06:45:00Z", "2026-03-09 02:45"],
   ["comex-gold-settlement", "2026-03-06", "2026-03-06T18:30:00Z", "2026-03-06 13:30"],
   ["comex-gold-settlement", "2026-03-09", "2026-03-09T17:30:00Z", "2026-03-09 13:30"],
   ["comex-gold-settlement", "2026-10-30", "2026-10-30T17:30:00Z", "2026-10-30 13:30"],
   ["comex-gold-settlement", "2026-11-02", "2026-11-02T18:30:00Z", "2026-11-02 13:30"],
+  ["comex-gold-settlement", "2026-12-16", "2026-12-16T18:30:00Z", "2026-12-16 13:30"],
+  ["comex-gold-settlement", "2027-03-12", "2027-03-12T18:30:00Z", "2027-03-12 13:30"],
+  ["comex-gold-settlement", "2027-03-15", "2027-03-15T17:30:00Z", "2027-03-15 13:30"],
   ["comex-silver-settlement", "2026-03-09", "2026-03-09T17:25:00Z", "2026-03-09 13:25"],
+  ["comex-silver-settlement", "2027-03-15", "2027-03-15T17:25:00Z", "2027-03-15 13:25"],
   ["nymex-platinum-settlement", "2026-03-02", "2026-03-02T18:05:00Z", "2026-03-02 13:05"],
+  ["nymex-platinum-settlement", "2026-12-16", "2026-12-16T18:05:00Z", "2026-12-16 13:05"],
   ["nyse-close", "2026-03-09", "2026-03-09T20:00:00Z", "2026-03-09 16:00"],
   ["nyse-close", "2026-11-02", "2026-11-02T21:00:00Z", "2026-11-02 16:00"],
   ["release-0830", "2026-03-02", "2026-03-02T13:30:00Z", "2026-03-02 08:30"],
@@ -210,13 +226,21 @@ describe.each(HOST_ZONES)("R3.2 worked by hand, host zone %s", (hostZone, offset
   });
 });
 
-const sample = (at: string, verified = false): NamedTime => ({
+const sample = (at: string, verified = false, windowFrom?: string): NamedTime => ({
   id: "sample",
   zone: NEW_YORK,
-  ranges: [{ from: "2007-01-01", at, source: { kind: "memory", reference: "a test" }, verified }],
+  ranges: [
+    {
+      from: "2007-01-01",
+      at,
+      ...(windowFrom === undefined ? {} : { windowFrom }),
+      source: { kind: "memory", reference: "a test" },
+      verified,
+    },
+  ],
 });
 
-describe("refusals and the registry's shape", () => {
+describe("refusals", () => {
   it("refuses a date outside every range and a date the calendar lacks", () => {
     expect(() => namedTimeInstant("lbma-gold-pm", "2006-12-31")).toThrow(
       /no range of lbma-gold-pm/
@@ -230,15 +254,54 @@ describe("refusals and the registry's shape", () => {
     expect(instantOf(sample("02:30"), "2026-03-09")).toBe(iso("2026-03-09T06:30:00Z"));
   });
 
-  it("moves the Tokyo close from 15:00 to 15:30 on 5 November 2024", () => {
-    expect(rangeOn(namedTime("tokyo-close"), "2024-11-04").at).toBe("15:00");
+  it("refuses the days between the Tokyo close's two times, and its random close from 12 October 2027", () => {
+    expect(rangeOn(namedTime("tokyo-close"), "2024-11-01").at).toBe("15:00");
     expect(rangeOn(namedTime("tokyo-close"), "2024-11-05").at).toBe("15:30");
+    for (const day of ["2024-11-02", "2024-11-03", "2024-11-04", "2027-10-12"]) {
+      expect(() => namedTimeInstant("tokyo-close", day)).toThrow(/no range of tokyo-close/);
+    }
+    expect(() => namedTimeInstant("osaka-nikkei-futures-close", "2024-11-04")).toThrow(
+      /no range of osaka-nikkei-futures-close/
+    );
+  });
+});
+
+describe("the registry's shape", () => {
+  it("verifies only the audit's reads of 16 December 2026, each from its exchange", () => {
+    const verified = NAMED_TIMES.flatMap((t) =>
+      t.ranges
+        .filter((r) => r.verified)
+        .map((r) => `${t.id} ${r.from} ${r.source.kind} ${r.source.readOn ?? "unread"}`)
+    );
+    expect(verified).toEqual([
+      "tokyo-close 2007-01-01 exchange 2026-12-16",
+      "tokyo-close 2024-11-05 exchange 2026-12-16",
+      "osaka-nikkei-futures-close 2024-11-05 exchange 2026-12-16",
+      "comex-gold-settlement 2026-12-16 exchange 2026-12-16",
+      "comex-silver-settlement 2026-12-16 exchange 2026-12-16",
+      "nymex-platinum-settlement 2026-12-16 exchange 2026-12-16",
+    ]);
+    const ranges = NAMED_TIMES.flatMap((t) => t.ranges);
+    expect(ranges.filter((r) => !r.verified && r.source.readOn !== undefined)).toEqual([]);
+    expect(ranges.filter((r) => r.source.reference.length < 20)).toEqual([]);
   });
 
-  it("verifies nothing yet: no time has been read from its exchange", () => {
-    const ranges = NAMED_TIMES.flatMap((t) => t.ranges);
-    expect(ranges.filter((r) => r.verified || r.source.readOn !== undefined)).toEqual([]);
-    expect(ranges.filter((r) => r.source.reference.length < 20)).toEqual([]);
+  it("holds each CME settlement's window from 16 December 2026; the years before are unverified", () => {
+    const settlements = [
+      "comex-gold-settlement",
+      "comex-silver-settlement",
+      "nymex-platinum-settlement",
+    ] as const;
+    const seen = settlements.map((id) => {
+      const before = rangeOn(namedTime(id), "2026-12-15");
+      const after = rangeOn(namedTime(id), "2026-12-16");
+      return [before.verified, before.windowFrom, after.verified, after.windowFrom, after.at];
+    });
+    expect(seen).toEqual([
+      [false, undefined, true, "13:29", "13:30"],
+      [false, undefined, true, "13:24", "13:25"],
+      [false, undefined, true, "13:03", "13:05"],
+    ]);
   });
 
   it("refuses a malformed registry", () => {
@@ -248,6 +311,15 @@ describe("refusals and the registry's shape", () => {
     expect(() => {
       checkNamedTimes([sample("8:00")]);
     }).toThrow(/HH:MM/);
+    expect(() => {
+      checkNamedTimes([sample("13:30", false, "1:29")]);
+    }).toThrow(/HH:MM/);
+    expect(() => {
+      checkNamedTimes([sample("13:30", false, "13:30")]);
+    }).toThrow(/window does not start before it ends/);
+    expect(() => {
+      checkNamedTimes([sample("13:30", false, "13:29")]);
+    }).not.toThrow();
     expect(() => {
       checkNamedTimes([{ ...sample("08:00"), zone: "Mars/Olympus" }]);
     }).toThrow();

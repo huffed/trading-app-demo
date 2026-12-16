@@ -3,11 +3,13 @@
  * its own zone, so it moves against New York and UTC with that zone's DST; a
  * rule names the time, never an offset.
  *
- * Nothing here has been read from an exchange yet, so every range is
- * unverified, and its source says what must be read before a rule uses it.
- * This file only records that; refusing a rule that names an unverified time
- * is left to registration, a later unit. Early closes and holidays are the
- * session table's, not this registry's.
+ * The audit read the Tokyo close, the Osaka Exchange's Nikkei 225 futures
+ * close and the CME metal settlements on 16 December 2026 (07 R3.2 at
+ * f6fd2c0); those ranges are verified. Every other range is unverified, and
+ * its source says what must be read before a rule uses it. This file only
+ * records that; refusing a rule that names an unverified time is left to
+ * registration, a later unit. Early closes and holidays are the session
+ * table's, not this registry's.
  */
 import { NEW_YORK } from "./clocks";
 import { fromWall, parseCivilDate, toWall } from "./zoned";
@@ -28,6 +30,8 @@ export interface EffectiveRange {
   readonly until?: string;
   /** The wall time in the named time's zone, HH:MM. */
   readonly at: string;
+  /** When the time ends a window (a settlement's averaging window), the window's start, HH:MM. */
+  readonly windowFrom?: string;
   readonly source: TimeSource;
   /** True only once read from the exchange on `source.readOn`. */
   readonly verified: boolean;
@@ -44,18 +48,51 @@ const TOKYO = "Asia/Tokyo";
 const FRANKFURT = "Europe/Berlin";
 /** The registry vouches for nothing before the first year the clocks are checked (dst.ts). */
 const SINCE = "2007-01-01";
+/** The day the audit read the exchanges' pages (07 R3.2 at f6fd2c0). */
+const READ_ON = "2026-12-16";
 
 const memory = (reference: string): TimeSource => ({ kind: "memory", reference });
+const read = (reference: string): TimeSource => ({
+  kind: "exchange",
+  reference: `${reference}; read by the audit, 07 R3.2 at f6fd2c0`,
+  readOn: READ_ON,
+});
 
 function fixed<const Id extends string>(id: Id, zone: string, at: string, source: TimeSource) {
   return { id, zone, ranges: [{ from: SINCE, at, source, verified: false }] };
 }
 
+const CME_READ = read(
+  "CME Group Client Systems Wiki (cmegroup.com refused automated reads): the settlement is the volume-weighted average of trades in the window; no other time is given for early-close days"
+);
+const CME_EARLIER =
+  "settlement times before 16 December 2026 were not read; this is the time read then";
+
+/** A CME metal settlement: the window read on 16 December 2026 from then on, the years before unread. */
+function cmeSettlement<const Id extends string>(
+  id: Id,
+  windowFrom: string,
+  at: string,
+  earlier: TimeSource
+) {
+  return {
+    id,
+    zone: NEW_YORK,
+    ranges: [
+      { from: SINCE, until: "2026-12-15", at, source: earlier, verified: false },
+      { from: READ_ON, at, windowFrom, source: CME_READ, verified: true },
+    ],
+  };
+}
+
 const UNREAD_07 = "07 R3.2 gives it with no source read; read";
-const CME =
-  "from memory, not in 07; read CME's settlement procedure (CME states it in Chicago time)";
 const RELEASE = `${UNREAD_07} each release's time from its publisher's calendar`;
-const TOKYO_CLOSE = `07 R3.2: from memory, not read; read JPX's trading hours and the date the close moved`;
+const TSE_CLOSE = read(
+  "JPX (arrowhead 4.0): the close is 15:00 until 1 November 2024 and 15:30 from 5 November 2024, orders only from 15:25 and the closing auction at 15:30; JPX plans a random close between 15:29:30 and 15:30:00 from 12 October 2027"
+);
+const OSE_CLOSE = read(
+  "JPX: the Osaka Exchange's Nikkei 225 futures day session closes with an auction at 15:45 since 5 November 2024; its close before then was not read"
+);
 
 const REGISTRY = [
   fixed("london-open", LONDON, "08:00", memory(`${UNREAD_07} the LSE's trading hours`)),
@@ -66,24 +103,24 @@ const REGISTRY = [
   {
     id: "tokyo-close",
     zone: TOKYO,
-    // 07: the close moved to 15:30 in November 2024; the day, 5 November, is from memory.
+    // 2 to 4 November 2024 (a weekend and a holiday) lie in neither range, so a rule naming them
+    // is refused; so is any day from 12 October 2027, when the close becomes random.
     ranges: [
-      {
-        from: SINCE,
-        until: "2024-11-04",
-        at: "15:00",
-        source: memory(TOKYO_CLOSE),
-        verified: false,
-      },
-      { from: "2024-11-05", at: "15:30", source: memory(TOKYO_CLOSE), verified: false },
+      { from: SINCE, until: "2024-11-01", at: "15:00", source: TSE_CLOSE, verified: true },
+      { from: "2024-11-05", until: "2027-10-11", at: "15:30", source: TSE_CLOSE, verified: true },
     ],
   },
-  fixed("comex-gold-settlement", NEW_YORK, "13:30", {
+  {
+    id: "osaka-nikkei-futures-close",
+    zone: TOKYO,
+    ranges: [{ from: "2024-11-05", at: "15:45", source: OSE_CLOSE, verified: true }],
+  },
+  cmeSettlement("comex-gold-settlement", "13:29", "13:30", {
     kind: "paper",
-    reference: "07 R3.2: Baltussen et al.'s pit hours; check against CME before registration",
+    reference: `${CME_EARLIER}, also Baltussen et al.'s pit hours (07 R3.2)`,
   }),
-  fixed("comex-silver-settlement", NEW_YORK, "13:25", memory(CME)),
-  fixed("nymex-platinum-settlement", NEW_YORK, "13:05", memory(CME)),
+  cmeSettlement("comex-silver-settlement", "13:24", "13:25", memory(`${CME_EARLIER}, assumed`)),
+  cmeSettlement("nymex-platinum-settlement", "13:03", "13:05", memory(`${CME_EARLIER}, assumed`)),
   fixed("nyse-close", NEW_YORK, "16:00", memory(`${UNREAD_07} NYSE's trading hours`)),
   fixed("release-0830", NEW_YORK, "08:30", memory(RELEASE)),
   fixed("release-1000", NEW_YORK, "10:00", memory(RELEASE)),
@@ -103,12 +140,11 @@ function hourMinute(at: string): { hour: number; minute: number } {
   return { hour: Number(match[1]), minute: Number(match[2]) };
 }
 
-function checkRange(
+function checkDates(
   time: NamedTime,
   range: EffectiveRange,
   next: EffectiveRange | undefined
 ): void {
-  hourMinute(range.at);
   parseCivilDate(range.from);
   const { until } = range;
   if (until !== undefined) {
@@ -120,6 +156,16 @@ function checkRange(
   if (next !== undefined && (until === undefined || next.from <= until)) {
     throw new Error(`named-times: ${time.id}'s ranges overlap or are out of order`);
   }
+}
+
+function checkTimeAndSource(time: NamedTime, range: EffectiveRange): void {
+  hourMinute(range.at);
+  if (range.windowFrom !== undefined) {
+    hourMinute(range.windowFrom);
+    if (range.windowFrom >= range.at) {
+      throw new Error(`named-times: ${time.id}'s window does not start before it ends`);
+    }
+  }
   if (range.verified && (range.source.kind !== "exchange" || range.source.readOn === undefined)) {
     throw new Error(
       `named-times: ${time.id} is verified only by an exchange read on a stated date`
@@ -127,13 +173,14 @@ function checkRange(
   }
 }
 
-/** Refuses a registry with an unknown zone, a malformed time or date, overlapping ranges, or a verified time not read from its exchange. */
+/** Refuses a registry with an unknown zone, a malformed time or date, overlapping ranges, a window that does not start before its end, or a verified time not read from its exchange. */
 export function checkNamedTimes(times: readonly NamedTime[]): void {
   for (const time of times) {
     toWall(0, time.zone);
     if (time.ranges.length === 0) throw new Error(`named-times: ${time.id} has no range`);
     time.ranges.forEach((range, i) => {
-      checkRange(time, range, time.ranges[i + 1]);
+      checkDates(time, range, time.ranges[i + 1]);
+      checkTimeAndSource(time, range);
     });
   }
   if (new Set(times.map((t) => t.id)).size !== times.length) {
@@ -143,12 +190,15 @@ export function checkNamedTimes(times: readonly NamedTime[]): void {
 
 checkNamedTimes(NAMED_TIMES);
 
+/** The range of `time` in force on local date `date` (YYYY-MM-DD), if any. */
+export function findRange(time: NamedTime, date: string): EffectiveRange | undefined {
+  parseCivilDate(date);
+  return time.ranges.find((r) => r.from <= date && (r.until === undefined || date <= r.until));
+}
+
 /** The range of `time` in force on local date `date` (YYYY-MM-DD); refuses a date outside them all. */
 export function rangeOn(time: NamedTime, date: string): EffectiveRange {
-  parseCivilDate(date);
-  const range = time.ranges.find(
-    (r) => r.from <= date && (r.until === undefined || date <= r.until)
-  );
+  const range = findRange(time, date);
   if (range === undefined) throw new Error(`named-times: no range of ${time.id} holds ${date}`);
   return range;
 }
