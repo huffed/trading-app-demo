@@ -1,19 +1,21 @@
 /**
  * Writing a new pin: the file and its manifest, never over an existing one
  * (07 R4.1, "a new pin is a new file"). Everything is checked before the first
- * byte is written, and the pin is loaded back through load.ts before it is
- * returned, so a pin that is written is a pin that loads.
+ * byte is written, protected bars included (R4.3), and the pin is read back
+ * through load.ts before it is returned, so a pin that is written is a pin
+ * that reads. A raw pin's dates are for review to check: the writer cannot.
  */
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
-import { type BarSeries, barProblem } from "../../engine/bars/bar";
+import { barProblem } from "../../engine/bars/bar";
 import {
-  type LoadedBarPin,
   type LoadedRawPin,
+  type PinBars,
+  type ReadBarPin,
   factsOf,
-  loadBarPin,
   loadRawPin,
   parseBarFile,
+  readBarPin,
 } from "./load";
 import {
   MANIFEST_FORMAT,
@@ -50,14 +52,22 @@ function manifestFor(path: string, bytes: Uint8Array, origin: PinOrigin): Manife
 
 function writeNew(path: string, bytes: Uint8Array, manifest: PinManifest): void {
   const manifestPath = manifestPathOf(path);
-  parseManifest(manifest, manifestPath);
+  const text = `${JSON.stringify(manifest, null, 2)}\n`;
+  // The text that will be written is the text that is checked.
+  parseManifest(JSON.parse(text), manifestPath);
   if (path.endsWith(".manifest.json")) refuse(path, "a pin's name cannot end in .manifest.json");
   for (const target of [path, manifestPath]) {
     if (existsSync(target)) refuse(path, `${target} already exists: a new pin is a new file`);
   }
   // "wx" fails if the file appeared since the check: nothing is ever overwritten.
   writeFileSync(path, bytes, { flag: "wx" });
-  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, { flag: "wx" });
+  try {
+    writeFileSync(manifestPath, text, { flag: "wx" });
+  } catch (error) {
+    // A pin without its manifest would never load; remove the file this call created.
+    rmSync(path);
+    throw error;
+  }
 }
 
 export function writeRawPin(path: string, bytes: Uint8Array, origin: PinOrigin): LoadedRawPin {
@@ -66,13 +76,13 @@ export function writeRawPin(path: string, bytes: Uint8Array, origin: PinOrigin):
 }
 
 /** A bar pin's file, one bar to a line, so a diff or a search shows bars, not one line of megabytes. */
-export function barFileText(series: BarSeries): string {
+export function barFileText(file: PinBars): string {
   const head = JSON.stringify({
-    ticker: series.ticker,
-    timeframe: series.timeframe,
-    price: series.price,
+    ticker: file.ticker,
+    timeframe: file.timeframe,
+    price: file.price,
   });
-  const rows = series.bars.map((b) =>
+  const rows = file.bars.map((b) =>
     JSON.stringify({
       t: isoOf(b.openTime),
       o: b.open,
@@ -85,18 +95,19 @@ export function barFileText(series: BarSeries): string {
   return `${head.slice(0, -1)},"bars":[\n${rows.join(",\n")}\n]}\n`;
 }
 
-export function writeBarPin(path: string, series: BarSeries, origin: PinOrigin): LoadedBarPin {
-  series.bars.forEach((bar, i) => {
+/** Writes the bars in the order given, which the quality report then reads; `loadBarPin` refuses disorder. */
+export function writeBarPin(path: string, file: PinBars, origin: PinOrigin): ReadBarPin {
+  file.bars.forEach((bar, i) => {
     const problem = barProblem(bar);
     if (problem !== undefined) refuse(path, `bar ${String(i)}: ${problem}`);
   });
-  const text = barFileText(series);
+  const text = barFileText(file);
   parseBarFile(JSON.parse(text), path);
   const bytes = Buffer.from(text, "utf8");
   writeNew(path, bytes, {
     ...manifestFor(path, bytes, origin),
     kind: "bars",
-    series: factsOf(series, path),
+    series: factsOf(file, path),
   });
-  return loadBarPin(path);
+  return readBarPin(path);
 }

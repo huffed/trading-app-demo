@@ -130,7 +130,7 @@ bench-check: ## The new engine and the bench alone: their strict typecheck, the 
 bench-quality: ## Rewrite data/quality/<id>.json for every registered pin; commit them with the pin (make bench fails on a stale one)
 	$(PNPM) exec tsx src/bench/pins/write-reports.ts
 
-build:## Production build
+build: ## Production build
 	$(PNPM) run build
 
 env-check: ## Every env var the app reads is documented by name in .env.example (secret-shaped names in scripts too)

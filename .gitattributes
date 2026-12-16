@@ -1,0 +1,4 @@
+# The bench's pins are hashed byte for byte and its quality reports compared byte for byte
+# (src/bench/pins/README.md): git must never convert their line endings.
+data/pins/** -text
+data/quality/** -text

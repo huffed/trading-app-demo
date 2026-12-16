@@ -1,17 +1,27 @@
 /**
  * The committed quality reports, one per registered pin, at
  * data/quality/<id>.json (07 R4.4, "the report is written for every pin").
- * reports.test.ts recomputes each and requires the committed file to equal it
+ * registry.test.ts recomputes each and requires the committed file to equal it
  * byte for byte, so a stale or missing report fails; `make bench-quality`
  * rewrites them (write-reports.ts).
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { qualityReport } from "./quality";
+import { type PinBars } from "./load";
+import { refuse } from "./manifest";
+import { type QualityRules, goldRules, qualityReport } from "./quality";
 import { PINS, type RegisteredPin, loadPin } from "./registry";
 
 export function reportPathOf(pin: RegisteredPin): string {
   return `data/quality/${pin.id}.json`;
+}
+
+/** The weekend and break rules are gold's: another ticker is refused until it has its own. */
+function rulesFor(file: PinBars, pin: RegisteredPin): QualityRules {
+  if (file.ticker !== "XAU/USD") {
+    return refuse(pin.id, `has no quality rules for ${file.ticker} yet`);
+  }
+  return goldRules(file.timeframe);
 }
 
 /** A raw pin holds no bars, so its report says only which bytes it is. */
@@ -28,9 +38,10 @@ function rawReport(pin: RegisteredPin, bytes: number): object {
 /** The report's text: two-space JSON and a final newline. */
 export function reportTextOf(pin: RegisteredPin, root: string): string {
   const loaded = loadPin(pin, root);
+  const identity = { id: pin.id, path: pin.path, sha256: pin.sha256 };
   const report =
     loaded.kind === "bars"
-      ? qualityReport(loaded.series, { id: pin.id, path: pin.path, sha256: pin.sha256 })
+      ? qualityReport(loaded.file, identity, rulesFor(loaded.file, pin))
       : rawReport(pin, loaded.bytes.length);
   return `${JSON.stringify(report, null, 2)}\n`;
 }

@@ -1,7 +1,7 @@
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { loadLegacyPin } from "./legacy";
+import { readLegacyPin } from "./legacy";
 import { type Json, sha256Hex } from "./manifest";
 import { SERIES, tempDir } from "./testing";
 
@@ -47,22 +47,28 @@ function plantLegacy(text: string): { path: string; sha256: string } {
 }
 
 describe("the older pins under scripts/canonical/data, read-only (07 R4.1)", () => {
-  it("load into the engine's series, M read as mid", () => {
+  it("read into the engine's bars in file order, M read as mid", () => {
     const { path, sha256 } = plantLegacy(legacyText(BARS));
-    expect(loadLegacyPin(path, sha256).series).toEqual(SERIES);
+    expect(readLegacyPin(path, sha256).file).toEqual(SERIES);
+  });
+
+  it("refuse a bar in a protected period (07 R4.3)", () => {
+    const early = [{ ...BARS[0], date: "2014-12-31T23:00:00.000Z" }, ...BARS.slice(1)];
+    const { path, sha256 } = plantLegacy(legacyText(early, { from: "2014-12-31" }));
+    expect(() => readLegacyPin(path, sha256)).toThrow(/bar 0 .* is protected: .*hold-out/);
   });
 
   it("refuse a changed byte that their own hash does not cover", () => {
     const { path, sha256 } = plantLegacy(legacyText(BARS));
     const edited = readFileSync(path, "utf8").replace("2026-01-07T00", "2026-01-08T00");
     writeFileSync(path, edited);
-    expect(() => loadLegacyPin(path, sha256)).toThrow(/sha256 .* is not the registered/);
+    expect(() => readLegacyPin(path, sha256)).toThrow(/sha256 .* is not the registered/);
   });
 
   it("refuse bars that their own hash does not match, even with the file's hash right", () => {
     const text = legacyText(BARS).replace('"close":102', '"close":102.25');
     const { path, sha256 } = plantLegacy(text);
-    expect(() => loadLegacyPin(path, sha256)).toThrow(/the bars' sha256 .* is not the manifest's/);
+    expect(() => readLegacyPin(path, sha256)).toThrow(/the bars' sha256 .* is not the manifest's/);
   });
 
   it.each([
@@ -74,16 +80,16 @@ describe("the older pins under scripts/canonical/data, read-only (07 R4.1)", () 
     [{ granularity: "W" }, `timeframe "W" is not one of`],
   ])("refuse a manifest that disagrees with the bars or the engine (%#)", (over, message) => {
     const { path, sha256 } = plantLegacy(legacyText(BARS, over));
-    expect(() => loadLegacyPin(path, sha256)).toThrow(message);
+    expect(() => readLegacyPin(path, sha256)).toThrow(message);
   });
 
   it("refuse a malformed bar, a missing manifest and a missing file", () => {
     const bad = [...BARS.slice(0, 2), { ...BARS[2], high: 90 }];
     const malformed = plantLegacy(legacyText(bad));
-    expect(() => loadLegacyPin(malformed.path, malformed.sha256)).toThrow(/bar 2 .*high is below/);
+    expect(() => readLegacyPin(malformed.path, malformed.sha256)).toThrow(/bar 2 .*high is below/);
     const bare = plantLegacy(JSON.stringify({ bars: BARS }));
-    expect(() => loadLegacyPin(bare.path, bare.sha256)).toThrow(/has no embedded manifest/);
-    expect(() => loadLegacyPin(join(dir, "absent.json"), "0".repeat(64))).toThrow(
+    expect(() => readLegacyPin(bare.path, bare.sha256)).toThrow(/has no embedded manifest/);
+    expect(() => readLegacyPin(join(dir, "absent.json"), "0".repeat(64))).toThrow(
       /cannot read the pin/
     );
   });

@@ -50,6 +50,10 @@ describe("writing a new pin (07 R4.1, a new pin is a new file)", () => {
     expect(() => writeRawPin(path, Buffer.from("x"), { ...ORIGIN, fetchedAt: "today" })).toThrow(
       /fetched_at/
     );
+    const leaky = { ...ORIGIN, fetchedBy: "curl -H 'Authorization: Bearer abc123'" };
+    expect(() => writeRawPin(path, Buffer.from("x"), leaky)).toThrow(
+      /fetched_by looks like a credential/
+    );
     expect([existsSync(path), existsSync(manifestPathOf(path))]).toEqual([false, false]);
   });
 });

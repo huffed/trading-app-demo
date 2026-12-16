@@ -30,7 +30,7 @@ One short section per thing that was set up: **what it is, why it exists, the on
 | know when the host is unwell | ntfy pushes from the host: unit failure, deploy result, daily 07:05 UTC summary; `make logs LOG=ops-health N=2` (§19) | D4 |
 | back up, or test a restore | nightly at 02:22 UTC from the `ops` crontab; `make logs LOG=backup N=20`, runbook `docs/runbooks/d6-backups.md` (§20) | D6 |
 | catch drift nobody touched | the nightly workflow runs `make check` + `make backtest` on `dev` (scheduled 03:17 UTC, started around 10:45 UTC so far) and pushes on failure (§19) | D5 |
-| work on the bench (Phase E) | `make bench` (its tests) · `make bench-check` (its strict typecheck, the target lint set and its tests); rules in `src/bench/README.md` (§21) | E-B1 |
+| work on the bench (Phase E) | `make bench` (its tests) · `make bench-check` (its strict typecheck, the target lint set and its tests) · `make bench-quality` (rewrite each registered pin's quality report under `data/quality/`); rules in `src/bench/README.md` (§21) | E-B1 |
 
 Stubs that exit 2 with a message until the audit's scripts reach `dev`: `make validate` / `make parity`.
 
@@ -454,6 +454,7 @@ pnpm exec vitest run tests/ops/backup-script.test.ts   # the script against stan
 - **Pins:**
   - New pins go in `data/pins/`, each beside its `<file>.manifest.json`. `src/bench/pins/README.md` has the format.
   - The bench reads only the pins in `src/bench/pins/registry.ts`, each re-hashed on every load.
+  - No bar from the hold-out or the locked windows enters the repository: the writer and every read refuse one (`src/bench/pins/protected.ts`, 07 R4.3). Those bars go only to the protected store, a later unit.
   - Every registered pin has a quality report at `data/quality/<id>.json`, and `make bench` fails while one is stale. `make bench-quality` rewrites them all.
-  - Prettier ignores both folders: the pins are hashed byte for byte and the reports are compared byte for byte.
+  - Prettier ignores both folders, and `.gitattributes` marks them `-text`: the pins are hashed byte for byte and the reports are compared byte for byte.
 - **How it is built:** on the integration branch `feat/bench`, with a draft PR to `dev` so CI runs on every push. Each unit is reviewed as a PR would be; it reaches `dev` in a few milestone PRs the operator approves.

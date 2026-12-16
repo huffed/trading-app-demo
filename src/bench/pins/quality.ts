@@ -4,10 +4,11 @@
  * It describes and decides nothing. Before a run, a registration names the rule
  * it applies to each kind of finding (keep, drop, or leave out the trades that
  * touch it); the loader never repairs a series. README.md here defines each
- * finding; in short, on the New York wall clock (America/New_York, through
- * src/engine/time/zoned.ts, so DST moves the windows and the host zone plays
- * no part):
- * - a weekend bar opens from Friday 17:00 up to Sunday 17:00;
+ * finding. The default rules are gold's (XAU/USD) on OANDA's grid; reports.ts
+ * refuses any other ticker until it has rules. In short, on the New York wall
+ * clock (America/New_York, through src/engine/time/zoned.ts, so DST moves the
+ * windows and the host zone plays no part):
+ * - a weekend bar lies wholly from Friday 17:00 to Sunday 17:00;
  * - a break bar opens and closes inside the daily break, 17:00 to 18:00;
  * - a gap is a step longer than the timeframe; its missing span runs from the
  *   earlier bar's close (open plus timeframe) to the later bar's open. It is a
@@ -16,26 +17,16 @@
  *   "other" otherwise (holidays, early closes, missing data);
  * - a spike is a close more than `spikeMove` from the previous close.
  */
-import { type Bar, type BarSeries, type Timeframe, barProblem } from "../../engine/bars/bar";
+import { type Bar, type Timeframe, barProblem } from "../../engine/bars/bar";
 import { toWall } from "../../engine/time/zoned";
-import { factsOf } from "./load";
-import { type SeriesFacts, isoOf } from "./manifest";
+import { type PinBars, factsOf } from "./load";
+import { type SeriesFacts, TIMEFRAME_MINUTES, isoOf } from "./manifest";
 
 export const REPORT_FORMAT = 1;
 const MINUTE_MS = 60_000;
 const DAY_MINUTES = 1440;
 const WEEK_MINUTES = 7 * DAY_MINUTES;
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
-
-export const TIMEFRAME_MINUTES: Readonly<Record<Timeframe, number>> = {
-  M1: 1,
-  M5: 5,
-  M15: 15,
-  M30: 30,
-  H1: 60,
-  H4: 240,
-  D: DAY_MINUTES,
-};
 
 /**
  * The audit's spike thresholds for D to M30 (its fetch-holdout-pins.ts, the
@@ -53,6 +44,8 @@ export const SPIKE_MOVE: Readonly<Record<Timeframe, number>> = {
 };
 
 export interface QualityRules {
+  /** Whose rules these are, written into the report. */
+  readonly market: string;
   readonly zone: string;
   /** Minutes of the week on the zone's clock, Sunday 00:00 = 0. */
   readonly weekendFrom: number;
@@ -66,8 +59,11 @@ export interface QualityRules {
   readonly examples: number;
 }
 
-export function newYorkRules(timeframe: Timeframe): QualityRules {
+/** Gold's week and daily break as OANDA's grid has them, bars aligned to 17:00 New York; FTMO's break is the same hour. */
+export function goldRules(timeframe: Timeframe): QualityRules {
   return {
+    market:
+      "gold (XAU/USD) on OANDA's grid, aligned to 17:00 New York: the week closes Friday 17:00 and reopens Sunday at 17:00 or 18:00; the daily break is 17:00 to 18:00",
     zone: "America/New_York",
     weekendFrom: 5 * DAY_MINUTES + 17 * 60,
     weekendTo: 17 * 60,
@@ -163,6 +159,12 @@ const stepOf = (a: Bar, b: Bar): Step => ({
   minutes: (b.openTime - a.openTime) / MINUTE_MS,
 });
 
+/** A bar that opens in the weekend at `open` and closes at `close` closes in that same weekend. */
+function closesInWeekend(open: Wall, close: number, rules: QualityRules): boolean {
+  const end = wallOf(close, rules).sinceWeekend;
+  return open.sinceWeekend <= end && end <= weekendLength(rules);
+}
+
 /** The missing span [from, to] lies inside one weekend and the daily break that ends it. */
 function inWeekend(from: number, to: number, rules: QualityRules): boolean {
   const [a, b] = [wallOf(from, rules), wallOf(to, rules)];
@@ -186,7 +188,7 @@ function gapKind(from: number, to: number, rules: QualityRules): GapKind {
 }
 
 function stepFindings(
-  series: BarSeries,
+  series: PinBars,
   rules: QualityRules
 ): Pick<QualityReport, "out_of_order" | "short_steps" | "gaps"> {
   const frame = TIMEFRAME_MINUTES[series.timeframe] * MINUTE_MS;
@@ -244,6 +246,7 @@ function openTimes(walls: readonly Wall[]): Record<string, number> {
 
 function rulesOf(rules: QualityRules): QualityReport["rules"] {
   return {
+    market: rules.market,
     clock: rules.zone,
     weekend: `${weekClock(rules.weekendFrom)} to ${weekClock(rules.weekendTo)}`,
     daily_break: `${clock(rules.breakFrom)} to ${clock(rules.breakTo)}`,
@@ -252,11 +255,15 @@ function rulesOf(rules: QualityRules): QualityReport["rules"] {
   };
 }
 
-/** The report on `series`, read from the pin `pin`; `rules` default to the New York week and the audit's spike thresholds. */
+/**
+ * The report on a pin's bars in file order (`readBarPin`, not a BarSeries, so
+ * duplicates and steps back are counted, not refused). `rules` default to
+ * gold's on OANDA's grid and the audit's spike thresholds.
+ */
 export function qualityReport(
-  series: BarSeries,
+  series: PinBars,
   pin: PinIdentity,
-  rules: QualityRules = newYorkRules(series.timeframe)
+  rules: QualityRules = goldRules(series.timeframe)
 ): QualityReport {
   const bars = series.bars;
   const frame = TIMEFRAME_MINUTES[series.timeframe];
@@ -266,10 +273,16 @@ export function qualityReport(
       walls.filter(keep).map((w) => isoOf(w.bar.openTime)),
       rules
     );
-  const inWeekendBar = (w: Wall): boolean => w.sinceWeekend < weekendLength(rules);
+  const opensInWeekend = (w: Wall): boolean => w.sinceWeekend < weekendLength(rules);
+  // The whole bar must lie in the weekend: on a grid not aligned to 17:00 New York, a bar opening
+  // before the Sunday reopen runs past it and holds the new week's prices.
+  const weekendBar = (w: Wall & { bar: Bar }): boolean =>
+    opensInWeekend(w) && closesInWeekend(w, w.bar.openTime + frame * MINUTE_MS, rules);
   // Friday's 17:00 hour is the weekend's, so a bar is counted as one or the other, never both.
-  const inBreakBar = (w: Wall): boolean =>
-    w.minuteOfDay >= rules.breakFrom && w.minuteOfDay + frame <= rules.breakTo && !inWeekendBar(w);
+  const breakBar = (w: Wall): boolean =>
+    w.minuteOfDay >= rules.breakFrom &&
+    w.minuteOfDay + frame <= rules.breakTo &&
+    !opensInWeekend(w);
   return {
     format: REPORT_FORMAT,
     pin,
@@ -277,8 +290,8 @@ export function qualityReport(
     rules: rulesOf(rules),
     duplicates: summary(duplicates(bars), rules),
     ...stepFindings(series, rules),
-    weekend_bars: where(inWeekendBar),
-    break_bars: where(inBreakBar),
+    weekend_bars: where(weekendBar),
+    break_bars: where(breakBar),
     zero_volume: where((w) => w.bar.volume === 0),
     flat_bars: where(({ bar: b }) => b.open === b.high && b.high === b.low && b.low === b.close),
     malformed: summary(malformed(bars), rules),

@@ -8,23 +8,26 @@
  * passes it). So the caller also passes the whole file's sha256, which the
  * registry holds, and one changed byte anywhere is refused (07 R4.1).
  */
-import { type BarSeries, type PriceSide } from "../../engine/bars/bar";
-import { type BarKeys, barOf, factsOf, jsonOf, readOrRefuse } from "./load";
+import { type PriceSide } from "../../engine/bars/bar";
+import { type BarKeys, type PinBars, barOf, factsOf, jsonOf, readOrRefuse } from "./load";
 import {
   type Json,
   instantOf,
   isObject,
+  onlyKeys,
   refuse,
   sha256Hex,
   textField,
   timeframeOf,
 } from "./manifest";
+import { refuseProtected } from "./protected";
 
-export interface LoadedLegacyPin {
+export interface ReadLegacyPin {
   readonly path: string;
   /** The embedded manifest, as written. */
   readonly manifest: Json;
-  readonly series: BarSeries;
+  /** In file order; `seriesOf` in load.ts makes it a BarSeries. */
+  readonly file: PinBars;
 }
 
 const LEGACY_KEYS: BarKeys = ["date", "open", "high", "low", "close", "volume"];
@@ -50,8 +53,8 @@ function checkEmbeddedHash(path: string, manifest: Json, rawBars: unknown[]): vo
 }
 
 /** `from` is the request's start day (UTC), not a bar's time: the first bar may open later, not earlier. */
-function checkCountAndEnds(path: string, manifest: Json, series: BarSeries): void {
-  const facts = factsOf(series, path);
+function checkCountAndEnds(path: string, manifest: Json, file: PinBars): void {
+  const facts = factsOf(file, path);
   if (manifest.bar_count !== facts.count) {
     refuse(path, `${String(facts.count)} bars, the manifest says ${String(manifest.bar_count)}`);
   }
@@ -66,11 +69,13 @@ function checkCountAndEnds(path: string, manifest: Json, series: BarSeries): voi
   }
 }
 
-export function loadLegacyPin(path: string, fileSha256: string): LoadedLegacyPin {
+/** The bars in file order, through the same bar checks as a new pin's, the protected periods included (R4.3). */
+export function readLegacyPin(path: string, fileSha256: string): ReadLegacyPin {
   const bytes = readOrRefuse(path, "the pin", path);
   checkBytes(path, bytes, fileSha256);
   const json = jsonOf(bytes, path);
   if (!isObject(json) || !isObject(json.manifest)) return refuse(path, "has no embedded manifest");
+  onlyKeys(json, ["manifest", "bars"], "the file", path);
   const manifest = json.manifest;
   const rawBars = json.bars;
   if (!Array.isArray(rawBars) || rawBars.length === 0) {
@@ -80,12 +85,13 @@ export function loadLegacyPin(path: string, fileSha256: string): LoadedLegacyPin
   const priceCode = textField(manifest, "price", path);
   const price = LEGACY_PRICES.get(priceCode);
   if (price === undefined) return refuse(path, `price "${priceCode}" is not M, B or A`);
-  const series: BarSeries = {
+  const file: PinBars = {
     ticker: textField(manifest, "ticker", path),
     timeframe: timeframeOf(textField(manifest, "granularity", path), path),
     price,
     bars: rawBars.map((raw: unknown, i) => barOf(raw, i, LEGACY_KEYS, path)),
   };
-  checkCountAndEnds(path, manifest, series);
-  return { path, manifest, series };
+  refuseProtected(file.bars, file.timeframe, path);
+  checkCountAndEnds(path, manifest, file);
+  return { path, manifest, file };
 }

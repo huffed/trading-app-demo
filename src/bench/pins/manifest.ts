@@ -11,6 +11,17 @@ import { type PriceSide, type Timeframe, TIMEFRAMES, isTimeframe } from "../../e
 export const MANIFEST_FORMAT = 1;
 export const PRICE_SIDES: readonly PriceSide[] = ["mid", "bid", "ask"];
 
+/** Each timeframe's length: a bar closes this long after it opens. */
+export const TIMEFRAME_MINUTES: Readonly<Record<Timeframe, number>> = {
+  M1: 1,
+  M5: 5,
+  M15: 15,
+  M30: 30,
+  H1: 60,
+  H4: 240,
+  D: 1440,
+};
+
 export type Json = Readonly<Record<string, unknown>>;
 
 /** Where the bytes came from. Keys beyond these three (a copy's origin, response headers) are kept as written. */
@@ -112,6 +123,52 @@ export function priceSideOf(value: string, where: string): PriceSide {
   return side;
 }
 
+/** Refuses any key of `o` outside `allowed`: a misspelt or unknown field is not ignored. */
+export function onlyKeys(o: Json, allowed: readonly string[], what: string, where: string): void {
+  const extra = Object.keys(o).filter((key) => !allowed.includes(key));
+  if (extra.length > 0) refuse(where, `${what} has keys it does not allow: ${extra.join(", ")}`);
+}
+
+const CREDENTIAL = /api[_-]?key|token|secret|authori[sz]ation|password|bearer/i;
+
+/** Every key and text under `value`, each with its path, for the credential check. */
+function textsUnder(value: unknown, path: string): (readonly [string, string])[] {
+  if (typeof value === "string") return [[path, value]];
+  if (Array.isArray(value)) {
+    return value.flatMap((item: unknown, i) => textsUnder(item, `${path}[${String(i)}]`));
+  }
+  if (!isObject(value)) return [];
+  return Object.entries(value).flatMap(([key, item]) => [
+    [`${path}.${key}`, key] as const,
+    ...textsUnder(item, `${path}.${key}`),
+  ]);
+}
+
+/** A manifest is public: a key, token or password in it would be published. Only the path is named, never the text. */
+function refuseCredentials(json: Json, where: string): void {
+  const texts = [
+    ...textsUnder(json.source, "source"),
+    ...textsUnder(json.fetched_by, "fetched_by"),
+  ];
+  const found = texts.find(([, text]) => CREDENTIAL.test(text));
+  if (found !== undefined) {
+    refuse(where, `${found[0]} looks like a credential; a manifest never holds one`);
+  }
+}
+
+const COMMON_KEYS = [
+  "format",
+  "file",
+  "kind",
+  "bytes",
+  "sha256",
+  "source",
+  "fetched_at",
+  "fetched_by",
+  "notes",
+];
+const SERIES_KEYS = ["ticker", "timeframe", "price", "first_open", "last_open", "count"];
+
 function sourceOf(o: Json, where: string): PinSource {
   const source = o.source;
   if (!isObject(source)) refuse(where, `"source" is missing or not an object`);
@@ -128,6 +185,7 @@ function sourceOf(o: Json, where: string): PinSource {
 function seriesOf(o: Json, where: string): SeriesFacts {
   const series = o.series;
   if (!isObject(series)) refuse(where, `a bars manifest needs "series"`);
+  onlyKeys(series, SERIES_KEYS, `"series"`, where);
   return {
     ticker: textField(series, "ticker", where),
     timeframe: timeframeOf(textField(series, "timeframe", where), where),
@@ -138,10 +196,23 @@ function seriesOf(o: Json, where: string): SeriesFacts {
   };
 }
 
-/** The manifest in `json`, read from `where`; refuses a missing or mistyped field. */
-export function parseManifest(json: unknown, where: string): PinManifest {
-  if (!isObject(json)) refuse(where, "the manifest is not a JSON object");
+/** The checks before any field is read: an object, this format, no unknown key, no credential. */
+function checkShape(json: unknown, where: string): Json {
+  if (!isObject(json)) return refuse(where, "the manifest is not a JSON object");
   if (json.format !== MANIFEST_FORMAT) refuse(where, `"format" is not ${String(MANIFEST_FORMAT)}`);
+  onlyKeys(
+    json,
+    json.kind === "bars" ? [...COMMON_KEYS, "series"] : COMMON_KEYS,
+    "the manifest",
+    where
+  );
+  refuseCredentials(json, where);
+  return json;
+}
+
+/** The manifest in `json`, read from `where`; refuses a missing, mistyped or unknown field. */
+export function parseManifest(input: unknown, where: string): PinManifest {
+  const json = checkShape(input, where);
   const sha256 = textField(json, "sha256", where);
   if (!/^[0-9a-f]{64}$/.test(sha256)) refuse(where, `"sha256" is not 64 lower-case hex digits`);
   const notes = json.notes;

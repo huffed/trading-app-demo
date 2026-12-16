@@ -14,6 +14,7 @@
     "count": 68247
   },
   "rules": {
+    "market": "gold (XAU/USD) on OANDA's grid, aligned to 17:00 New York: the week closes Friday 17:00 and reopens Sunday at 17:00 or 18:00; the daily break is 17:00 to 18:00",
     "clock": "America/New_York",
     "weekend": "Fri 17:00 to Sun 17:00",
     "daily_break": "17:00 to 18:00",

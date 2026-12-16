@@ -1,9 +1,9 @@
 import { readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { loadBarPin, loadRawPin } from "./load";
+import { loadBarPin, loadRawPin, readBarPin } from "./load";
 import { manifestPathOf } from "./manifest";
-import { FACTS, ORIGIN, SERIES, barFile, plant, tempDir } from "./testing";
+import { FACTS, ORIGIN, SERIES, bar, barFile, plant, tempDir } from "./testing";
 import { writeBarPin, writeRawPin } from "./write";
 
 const dir = tempDir();
@@ -120,6 +120,36 @@ describe("a bar pin's content is refused, not repaired (07 R2.8)", () => {
       series: { ...FACTS, timeframe: "W" },
     });
     expect(() => loadBarPin(inManifest)).toThrow(/manifest\.json: timeframe "W" is not one of/);
+  });
+});
+
+describe("nothing is dropped, sorted or repaired (07 R4.4)", () => {
+  it("reads a duplicate and a step back exactly in file order; as a series, refuses them", () => {
+    const times = [
+      "2026-01-06T00:00:00.000Z",
+      "2026-01-06T01:00:00.000Z",
+      "2026-01-06T01:00:00.000Z",
+      "2026-01-06T00:00:00.000Z",
+    ];
+    const bars = times.map((t, i) => bar(t, { volume: i }));
+    const path = nextPath("disorder");
+    writeBarPin(path, { ...SERIES, bars }, ORIGIN);
+    expect(readBarPin(path).file.bars).toEqual(bars);
+    expect(() => loadBarPin(path)).toThrow(
+      /bar 2 \(2026-01-06T01:00:00\.000Z\) does not open after bar 1/
+    );
+  });
+
+  it("refuses a key the bar file does not allow, and a leading byte-order mark", () => {
+    const extra = nextPath("extra");
+    plant(
+      extra,
+      barFile({ t: FACTS.last_open, o: 1, h: 1, l: 1, c: 1, v: 1 }).replace("{", '{"note":1,')
+    );
+    expect(() => loadBarPin(extra)).toThrow(/the bar file has keys it does not allow: note/);
+    const bom = nextPath("bom");
+    plant(bom, `﻿${barFile({ t: FACTS.last_open, o: 1, h: 1, l: 1, c: 1, v: 1 })}`);
+    expect(() => loadBarPin(bom)).toThrow(/starts with a byte-order mark/);
   });
 });
 
