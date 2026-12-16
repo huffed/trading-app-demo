@@ -25,7 +25,7 @@
     - a test fails on any stray file under `data/pins/`;
     - any bar opening at or after the in-sample end is refused whatever its timeframe label.
 
-    B3 is now in its third and last allowed review. If that still finds a High, I stop and ask you.
+    **B3's third review found no Critical or High,** so its review cycle is closed. It confirmed that no path writes, registers or reports a protected price. One Medium and four Lows are being fixed in a last commit, which I check myself: raw pins also refused on reading, and a pin's timeframe label checked against its bars' spacing.
 - B5 (bars and the look-ahead trap) had its review: no Critical or High, and the trap and the grid were found correct. Two Mediums: the real-data test read the pins without re-hashing them, and its tests cost avoidable CPU. Nine Lows. All are fixed (`8fe990b`, 1,043 tests). The trap's own proof now has the 23- and 25-hour Saturday bars under it, and a warm-up read is told apart from a peek. The full suite is running; then B5 joins `feat/bench`.
   - 11.5 years of gold data never show a bar near a US clock change, so the grid refuses the repeated 01:00 4-hour bar of a fall-back night rather than guess.
   - Its run timed out my repo-wide import scan once under load, so that scan now has its own 60 s limit and a quick filter (B1, `5690d62`).
