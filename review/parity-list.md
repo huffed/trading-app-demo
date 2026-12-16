@@ -52,3 +52,4 @@ Each auto-pause is recorded here with its row and time, whenever the database is
 | 2026-12-14, 22:25 | none | no pause event and no position opened or closed since 16:00 UTC; two open; last scan 22:15 UTC |
 | 2026-12-14, 23:06 | none | still no position opened or closed since 16:00 UTC; two open; last scan 23:00 UTC |
 | 2026-12-15, about 09:20 | none | no pause event since 23:06 UTC on 14 December; no position opened or closed since 15:55 UTC on 14 December; two open; last scan 09:15 UTC; hour filter still off on all five |
+| 2026-12-16, about 09:45 | none | since the read of 15 December: no pause, halt, open or close, only `signal_no_action` rows (485); two open (the ARB pair of 4 December); last scan 09:30 UTC; none of the five's watchlist rows auto-paused |

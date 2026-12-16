@@ -95,6 +95,13 @@ The operator answered all five on 15 December (second message). The answers are 
 
    **Answer:** all three keep running until the pause, and are decided then, with the rest of the crontab in one change.
 
+**Addition, 16 December (the operator's message of 16 December). Answer 2 is replaced.**
+- **The five stop taking new trades now.** Their two open positions close when the engine closes them; nobody closes them by hand. When the last one has closed, the operator authorises the pause statement (§6).
+- **The reason given:** keeping the record would cost a closed set of 169 files and a dozen globs, a new decision with its own CI job, and the workflows, `package.json` and `tsconfig.json` shut until the pause (dev-setup's proposal 1, `docs/status/2026-12-15-p1-fence-and-landing.md` on `origin/status/2026-11-18`). This file rates the record at "very little" as evidence (§6), and its parity lessons are already requirements in 07.
+- **Decision 0017 is not built.** Decision 0015 stands as it is. Until the pause, no PR touches a file the five execute (§7).
+- **If the positions are still open** when dev-setup's first merge that needs a shared file is ready, the operator decides then whether to close them by command.
+- **The statement** that stops new entries: no single statement does exactly that, so none has been run, and the options went to the operator (§6, addition).
+
 ---
 
 ## 2. Critical and High findings of 01, 04 and 05, and their state today
@@ -337,6 +344,26 @@ The old engine's record does not carry over to the new engine as the same series
 - auto-pauses, halts and fallback fills are recorded as parity events at each database read, as now;
 - the A4 risk (a halt's close failing silently) is accepted for a paper record.
 
+**Addition, 16 December: new entries stop now, and the pause follows the last close** (§1, addition). The operator authorised one decision-0012 statement: the one that stops all five from opening new positions while the engine's own rules keep managing the open ones. The operator's condition: if no single statement does exactly that, do not improvise; give the options.
+
+**State on 16 December, about 09:45 UTC** (read-only):
+- all five `active`;
+- one watchlist row each (XAU/USD), none auto-paused;
+- two open positions, the ARB pair from 4 December, each risking about $420 to its stop on $100K;
+- no auto-pause, halt, open or close since the read of 15 December.
+
+**What each candidate does, read from the code at `5bd8470`.** None does exactly that, so **no statement has been run.**
+
+| Statement | Stops entries | Open positions | Also does |
+|---|---|---|---|
+| `algorithms.status = 'paused'` on the five | yes | **orphaned:** the manage job only takes positions whose algorithm is active (`src/lib/scan/manage.ts:192-199`), and the scan no longer runs | nothing else, but it fails the condition |
+| `algorithm_watchlist.auto_paused = true` on the five rows | yes: the scan returns before anything when every ticker is paused (`src/lib/scan/engine.ts:85-86`) | managed every 5 minutes by the manage job, through the same exit function the scan uses (`manage.ts:36,154`; `engine-process-ticker.ts:160-181`) | **(a)** the scan's daily-loss halt no longer runs for them (`engine.ts:94`). It trips at −4% of $100K in a day; each open position loses about $420 at its stop (3,626), and would reach −$4,000 only with gold near $2,200. **(b)** No `scan_completed` row is written while no active algorithm scans, so the dead-man's scan check fails each run and pushes to the phone (`.github/workflows/dead-man.yml:77`, notify-failure); `last_scanned_at` freezes and the heartbeat (every 5 minutes) writes five `scan_overdue` rows a run (`src/app/api/cron/heartbeat/route.ts:66-70`). **(c)** The scan's quotes stop, so the quote quota no longer runs out, and exits fill at a quote rather than the bar-close fallback (parity list, A11). **(d)** The rows look like the engine's own pair auto-pause, which the parity list counts; the reason text tells them apart. |
+| `status = 'paused'` on the three flat algorithms only | for those three | none open | the two ARB algorithms can open again from the scan after their own close until they are paused; that fails "all five" |
+| A rules change: `max_positions` or `max_per_ticker` set to 0 | — | — | fails the validator (`src/lib/validators/algorithm.ts:483-484`), and `src/lib/algorithm/rules-post-process.ts:98-99` resets a `max_per_ticker` below 1 to 3 for commodities wherever it runs; any other gate used this way changes the algorithm's definition. Improvising; ruled out |
+| A code switch for entries only | — | — | a PR in the files the five execute, closed until the pause; ruled out |
+
+**At the last close:** the pause statement (five rows to `paused`), then the record pinned and the forward test reported once more, as above.
+
 ---
 
 ## 7. The fence after the verdict
@@ -390,6 +417,14 @@ They may change after the verdict, with the fence's marker in the PR title. Chan
 **Recommended change to the tooling** (dev-setup designs it): the CI fence also requires a recorded pause of the five before a path in the closed list above can merge, including the executed unfenced files it names. As written, decision 0015 opens the fence as soon as this file reaches `dev`, which is earlier than this section allows. The pause is recorded the way dev-setup chooses, for example a ledger row in `docs/decisions/deploys.md` that the job reads. **The operator adopted this on 15 December, and this file does not land on `dev` before the fence has learned it.**
 
 **The hook-level fence** (`QT_ALLOW_LIVE_EDITS`) stays as decisions 0004 and 0006 set it: lifted per session, by the operator only.
+
+**Addition, 16 December** (§1, addition):
+- **The CI change recommended above is not built.** Decision 0017 (dev-setup's proposal 1) is not built, and decision 0015 stands as it is.
+- **Until the pause the rule is plain:** no PR touches a file the five execute, which is the closed list above. It is held by dev-setup and by review, not by CI.
+- **This file's landing.** The condition of 15 December, that this file waits for the fence to learn the pause rule, cannot now be met. As 0015 stands, this file on `dev` lets a PR with the marker change a fenced file. That includes the executed fenced files, and only review would stop it.
+  - **My reading:** this file lands on `dev` after the pause. Nothing dev-setup needs before then is fenced: new paths and unfenced deletions are open (above).
+  - **If** it is wanted earlier, the plain rule carries the closed list alone.
+  - The operator can override this reading.
 
 ---
 
