@@ -6,6 +6,7 @@
  *   bench does.
  * - `src/bench/` imports only Node's built-ins, its own files and the engine.
  * - Tests may also import their runner and, for the compiler checks, TypeScript.
+ * - A dynamic import or require must name a plain string, so the check can read it.
  * - Nothing outside `src/bench/` imports it, so Next never builds it.
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -15,16 +16,18 @@ import { describe, expect, it } from "vitest";
 const REPO = resolve(__dirname, "../..");
 const ENGINE = join(REPO, "src", "engine");
 const BENCH = join(REPO, "src", "bench");
-const CODE = /\.(ts|tsx|mts|js|mjs|cjs)$/;
-const SKIP_DIRS = new Set(["node_modules", ".next", ".git", "archive", "ad-hoc", "coverage"]);
+const CODE = /\.(ts|tsx|mts|cts|js|mjs|cjs)$/;
+// Skipped only when searching the rest of the repo, never inside the engine or the bench.
+const OUTSIDE_SKIP = new Set(["node_modules", ".next", ".git", "archive", "ad-hoc", "coverage"]);
+const NO_SKIP = new Set<string>();
 const TEST_ONLY_PACKAGES = new Set(["vitest", "typescript"]);
 
-function filesUnder(dir: string): string[] {
+function filesUnder(dir: string, skip: ReadonlySet<string>): string[] {
   const out: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (!SKIP_DIRS.has(entry.name)) out.push(...filesUnder(path));
+      if (!skip.has(entry.name)) out.push(...filesUnder(path, skip));
     } else if (CODE.test(entry.name)) {
       out.push(path);
     }
@@ -32,10 +35,22 @@ function filesUnder(dir: string): string[] {
   return out;
 }
 
-const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["']([^"'\n]+)["']/g;
+const SPECIFIER =
+  /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|\bimport(?:Actual|Mock)\s*\(\s*|\breference\s+path\s*=\s*)["'`]([^"'`\n]+)["'`]/g;
+const ANY_CALL = /\b(?:import|require|importActual|importMock)\s*\(/g;
+const LITERAL_CALL = /\b(?:import|require|importActual|importMock)\s*\(\s*["'`][^"'`$\n]*["'`]/g;
+// Built from pieces so this file does not match its own check.
+const CREATE_REQUIRE = new RegExp("\\bcreate" + "Require\\b");
 
 function importsOf(source: string): string[] {
   return [...source.matchAll(SPECIFIER)].map((m) => m[1] ?? "");
+}
+
+/** Dynamic imports and requires whose argument is not a plain string, which nothing can check. */
+function unreadableCalls(source: string): number {
+  const all = source.match(ANY_CALL)?.length ?? 0;
+  const literal = source.match(LITERAL_CALL)?.length ?? 0;
+  return all - literal + (CREATE_REQUIRE.test(source) ? 1 : 0);
 }
 
 function inside(path: string, dir: string): boolean {
@@ -49,7 +64,7 @@ function refusal(
 ): string | undefined {
   if (specifier.startsWith("node:")) return undefined;
   if (file.endsWith(".test.ts") && TEST_ONLY_PACKAGES.has(specifier)) return undefined;
-  if (specifier.startsWith(".")) {
+  if (specifier.startsWith(".") && !specifier.includes("${")) {
     const target = resolve(dirname(file), specifier);
     if (allowedDirs.some((dir) => inside(target, dir))) return undefined;
   }
@@ -57,18 +72,55 @@ function refusal(
 }
 
 function refusalsIn(dir: string, allowedDirs: readonly string[]): string[] {
-  return filesUnder(dir).flatMap((file) =>
-    importsOf(readFileSync(file, "utf8"))
-      .map((specifier) => refusal(file, specifier, allowedDirs))
-      .filter((r): r is string => r !== undefined)
-  );
+  return filesUnder(dir, NO_SKIP).flatMap((file) => {
+    const source = readFileSync(file, "utf8");
+    const unreadable = unreadableCalls(source);
+    return [
+      ...importsOf(source).map((specifier) => refusal(file, specifier, allowedDirs)),
+      unreadable > 0
+        ? `${relative(REPO, file)} names a module by something other than a plain string, ${String(unreadable)} times`
+        : undefined,
+    ].filter((r): r is string => r !== undefined);
+  });
 }
 
 describe("the bench's import boundary", () => {
   it("reads import specifiers in every form the code uses", () => {
-    const source =
-      'import a from "./a";\nexport { b } from "./b";\nimport "./c";\nconst d = await import("./d");';
-    expect(importsOf(source)).toEqual(["./a", "./b", "./c", "./d"]);
+    const source = [
+      'import a from "./a";',
+      'export { b } from "./b";',
+      'import "./c";',
+      'const d = await import("./d");',
+      "const e = await import(`./e`);",
+      'export * from "./f";',
+      'import type { G } from "./g";',
+      'import h = require("./h");',
+      'import {\n  i,\n} from "./i";',
+      'const j = await vi.importActual("./j");',
+      '/// <reference path="./k.d.ts" />',
+    ].join("\n");
+    expect(importsOf(source)).toEqual([
+      "./a",
+      "./b",
+      "./c",
+      "./d",
+      "./e",
+      "./f",
+      "./g",
+      "./h",
+      "./i",
+      "./j",
+      "./k.d.ts",
+    ]);
+    expect(unreadableCalls(source)).toBe(0);
+  });
+
+  it("counts a dynamic import or require it cannot read", () => {
+    // Built from pieces so this file itself holds no such call.
+    const call = (fn: string, arg: string): string => `${fn}(${arg})`;
+    expect(unreadableCalls(call("imp" + "ort", "name"))).toBe(1);
+    expect(unreadableCalls(call("req" + "uire", "`./${name}`"))).toBe(1);
+    expect(unreadableCalls("const r = create" + "Require(x);")).toBe(1);
   });
 
   it("keeps the engine to Node and its own files", () => {
@@ -79,16 +131,21 @@ describe("the bench's import boundary", () => {
     expect(refusalsIn(BENCH, [BENCH, ENGINE])).toEqual([]);
   });
 
-  it("is imported by nothing outside the bench", () => {
-    const outside = ["src", "tests", "scripts"]
-      .flatMap((top) => filesUnder(join(REPO, top)))
-      .filter((file) => !inside(file, BENCH));
+  it("is imported by nothing outside the bench, the root's files included", () => {
+    const rootFiles = readdirSync(REPO, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && CODE.test(entry.name))
+      .map((entry) => join(REPO, entry.name));
+    const outside = [
+      ...rootFiles,
+      ...["src", "tests", "scripts"].flatMap((top) => filesUnder(join(REPO, top), OUTSIDE_SKIP)),
+    ].filter((file) => !inside(file, BENCH));
     const importers = outside.filter((file) =>
       importsOf(readFileSync(file, "utf8")).some(
         (s) =>
           s.startsWith("@/bench") || (s.startsWith(".") && inside(resolve(dirname(file), s), BENCH))
       )
     );
+    expect(rootFiles.map((f) => relative(REPO, f))).toContain("next.config.ts");
     expect(importers.map((f) => relative(REPO, f))).toEqual([]);
   });
 });

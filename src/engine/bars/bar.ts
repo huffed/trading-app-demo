@@ -45,8 +45,14 @@ export function isTimeframe(value: string): value is Timeframe {
  */
 export function barProblem(bar: Bar): string | undefined {
   const prices = [bar.open, bar.high, bar.low, bar.close];
-  if (!Number.isFinite(bar.openTime)) return "open time is not an instant";
-  if (!prices.every(Number.isFinite)) return "a price is not a finite number";
+  // Whole milliseconds: a fractional stamp is a unit or parsing mistake.
+  if (!Number.isSafeInteger(bar.openTime)) {
+    return "open time is not an instant in whole milliseconds";
+  }
+  // A zero or negative price is a placeholder for missing data, which fails closed (07 R2.8).
+  if (!prices.every((p) => Number.isFinite(p) && p > 0)) {
+    return "a price is not a positive finite number";
+  }
   if (bar.low > Math.min(bar.open, bar.close)) return "low is above the open or the close";
   if (bar.high < Math.max(bar.open, bar.close)) return "high is below the open or the close";
   if (!Number.isFinite(bar.volume) || bar.volume < 0) return "volume is negative or not a number";

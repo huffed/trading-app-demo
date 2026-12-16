@@ -118,12 +118,61 @@ describe.each(HOST_ZONES)("round trips 2007 to 2027, host zone %s", (hostZone) =
       for (let t = iso("2007-01-01T00:00:00Z"); t < iso("2028-01-01T00:00:00Z"); t += step) {
         const instants = instantsOfWall(toWall(t, zone), zone);
         expect(instants).toContain(t);
+        // Only a repeated hour gives a second instant, one hour from the first.
+        expect(instants.filter((x) => x !== t).every((x) => Math.abs(x - t) === 3_600_000)).toBe(
+          true
+        );
+        expect(instants.length).toBeLessThanOrEqual(2);
       }
     }
   );
 });
 
-describe("dates", () => {
+describe.each(HOST_ZONES)(
+  "half-hour changes and wall times off the calendar, host zone %s",
+  (hostZone) => {
+    underHostZone(hostZone);
+
+    it("handles Lord Howe's half-hour skip and repeat", () => {
+      const skipped = { year: 2026, month: 10, day: 4, hour: 2, minute: 15 };
+      expect(instantsOfWall(skipped, LORD_HOWE)).toEqual([]);
+      expect(fromWall(skipped, LORD_HOWE, "earlier")).toBe(iso("2026-10-03T15:15:00Z"));
+      expect(fromWall(skipped, LORD_HOWE, "later")).toBe(iso("2026-10-03T15:45:00Z"));
+      const repeated = { year: 2026, month: 4, day: 5, hour: 1, minute: 45 };
+      expect(instantsOfWall(repeated, LORD_HOWE)).toEqual([
+        iso("2026-04-04T14:45:00Z"),
+        iso("2026-04-04T15:15:00Z"),
+      ]);
+    });
+
+    it("drops milliseconds: the wall time is to the whole second", () => {
+      const t = iso("2026-07-01T12:00:00.750Z");
+      expect(toWall(t, NY)).toMatchObject({ hour: 8, minute: 0, second: 0 });
+      expect(fromWall(toWall(t, NY), NY)).toBe(iso("2026-07-01T12:00:00Z"));
+    });
+
+    it.each([
+      { year: 2026, month: 2, day: 30, hour: 17, minute: 0 },
+      { year: 2026, month: 7, day: 1, hour: 24, minute: 0 },
+      { year: 2026, month: 0, day: 15, hour: 17, minute: 0 },
+      { year: 2026, month: 7, day: 1, hour: 17, minute: 30.5 },
+    ])("refuses %o in every mode, never rolling it over", (wall) => {
+      expect(() => instantsOfWall(wall, NY)).toThrow(/not a wall time/);
+      for (const mode of ["reject", "earlier", "later"] as const) {
+        expect(() => fromWall(wall, NY, mode)).toThrow(/not a wall time/);
+      }
+    });
+
+    it("refuses a date off the calendar and a fractional day count", () => {
+      expect(() => addCivilDays({ year: 2026, month: 2, day: 30 }, 1)).toThrow(/not a wall time/);
+      expect(() => addCivilDays({ year: 2026, month: 2, day: 1 }, 0.5)).toThrow(/whole number/);
+    });
+  }
+);
+
+describe.each(HOST_ZONES)("dates, host zone %s", (hostZone) => {
+  underHostZone(hostZone);
+
   it("gives the local calendar date", () => {
     expect(localDate(iso("2026-07-01T22:30:00Z"), PRAGUE)).toBe("2026-07-02");
     expect(localDate(iso("2026-07-01T22:30:00Z"), NY)).toBe("2026-07-01");

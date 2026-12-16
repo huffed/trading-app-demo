@@ -31,6 +31,9 @@ function diagnosticsUnder(configPath: string): Map<string, number[]> {
     }
   );
   if (parsed === undefined) throw new Error(`could not read ${configPath}`);
+  if (parsed.errors.length > 0) {
+    throw new Error(`${configPath} has errors: ${String(parsed.errors.length)}`);
+  }
   const dir = join(REPO, "src", "bench");
   const files = new Map(Object.entries(PLANTED).map(([name, text]) => [join(dir, name), text]));
   const host = ts.createCompilerHost(parsed.options);

@@ -91,7 +91,7 @@ make python-lock                         # after editing pyproject.toml: uv lock
 
 **Why:** before this, "run the checks" meant remembering five pnpm scripts, and nothing ran `scripts/` at all. One name per check also lets CLAUDE.md and the hooks refer to checks without repeating their commands.
 
-**Commands:** see the cheat-sheet (§1). The targets wrap `pnpm exec …`; the pnpm scripts in `package.json` still work (`pnpm lint`, `pnpm typecheck`, `pnpm test`). `BASE=origin/dev` is the comparison point for `format`/`format-check`, which leave the audit's `review/` as committed; override with `make format BASE=main`.
+**Commands:** see the cheat-sheet (§1). The targets wrap `pnpm exec …`; the pnpm scripts in `package.json` still work (`pnpm lint`, `pnpm typecheck`, `pnpm test`), but `pnpm lint` and `pnpm typecheck` skip the bench's strict checks (§21), so use `make`. `BASE=origin/dev` is the comparison point for `format`/`format-check`, which leave the audit's `review/` as committed; override with `make format BASE=main`.
 
 ## 7. Lint, types, format — the baseline and the target
 
@@ -449,4 +449,5 @@ pnpm exec vitest run tests/ops/backup-script.test.ts   # the script against stan
 - **Strict from the first commit:** each folder has its own `tsconfig.json` with `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` (VERDICT P17). `make typecheck` runs `tsc -p` on both after the root, and `make lint` holds both folders to `eslint.config.strict.mjs` always, not only on added files. `src/bench/strict-flags.test.ts` fails if a flag is dropped.
 - **The boundary:** the engine imports only Node and itself; the bench imports Node, itself and the engine; nothing else imports the bench (`src/bench/boundary.test.ts`).
 - **Time:** no code there reads the host's zone; `src/engine/time/zoned.ts` converts between instants and wall times in named zones, and its tests run under three host zones.
+- **The live paths:** once the live adapter imports `src/engine/`, its paths join `.claude/hooks/live-paths.txt`, by the operator (the guard is frozen).
 - **How it is built:** on the integration branch `feat/bench`, with a draft PR to `dev` so CI runs on every push. Each unit is reviewed as a PR would be; it reaches `dev` in a few milestone PRs the operator approves.

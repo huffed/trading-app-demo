@@ -23,8 +23,11 @@ describe("bars", () => {
   it.each([
     [{ ...good, low: 10.5 }, /low is above/],
     [{ ...good, high: 10.5 }, /high is below/],
-    [{ ...good, close: Number.NaN }, /not a finite number/],
+    [{ ...good, close: Number.NaN }, /not a positive finite number/],
+    [{ ...good, open: 0, high: 0, low: 0, close: 0 }, /not a positive finite number/],
+    [{ ...good, low: -1 }, /not a positive finite number/],
     [{ ...good, openTime: Number.POSITIVE_INFINITY }, /not an instant/],
+    [{ ...good, openTime: good.openTime + 0.5 }, /not an instant/],
     [{ ...good, volume: -1 }, /volume/],
   ])("names the first problem of a malformed bar (%#)", (bar, problem) => {
     expect(barProblem(bar)).toMatch(problem);

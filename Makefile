@@ -63,7 +63,7 @@ install: ## Install dependencies exactly as locked
 
 lint: ## ESLint, baseline rules; fails on any error or on more warnings than .eslint-warning-budget; the new engine and the bench always meet the target set
 	$(PNPM) exec eslint . --max-warnings "$$(cat .eslint-warning-budget)"
-	$(PNPM) exec eslint --config eslint.config.strict.mjs --no-ignore src/engine src/bench
+	$(PNPM) exec eslint --config eslint.config.strict.mjs --no-ignore --max-warnings 0 src/engine src/bench
 
 # lint-strict splits FILES on spaces and passes it NUL-separated: make expands the variable inline,
 # and a path with a Next.js route group such as src/app/(dashboard)/… is a bash syntax error unquoted.
@@ -124,7 +124,7 @@ bench: ## The new engine's and the bench's tests only (src/engine, src/bench); m
 bench-check: ## The new engine and the bench alone: their strict typecheck, the target lint set and their tests
 	$(PNPM) exec tsc --noEmit -p src/engine/tsconfig.json
 	$(PNPM) exec tsc --noEmit -p src/bench/tsconfig.json
-	$(PNPM) exec eslint --config eslint.config.strict.mjs --no-ignore src/engine src/bench
+	$(PNPM) exec eslint --config eslint.config.strict.mjs --no-ignore --max-warnings 0 src/engine src/bench
 	$(PNPM) exec vitest run src/engine src/bench
 
 build: ## Production build

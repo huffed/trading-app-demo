@@ -68,7 +68,47 @@ function utcOfWall(wall: WallTime): number {
   return Date.UTC(wall.year, wall.month - 1, wall.day, wall.hour, wall.minute, wall.second ?? 0);
 }
 
-/** The wall time in `zone` at `instantMs`, with the weekday and the zone's offset then. */
+function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+/**
+ * Why `wall` is not a wall time on the calendar, or undefined. `Date.UTC` would
+ * silently roll 30 February into March, hour 24 into the next day and month 0
+ * into the year before; the engine refuses them instead.
+ */
+export function wallProblem(wall: WallTime): string | undefined {
+  const second = wall.second ?? 0;
+  const fields = [wall.year, wall.month, wall.day, wall.hour, wall.minute, second];
+  if (!fields.every(Number.isInteger)) return "a field is not a whole number";
+  const ranges: readonly (readonly [string, number, number, number])[] = [
+    ["month", wall.month, 1, 12],
+    [
+      "day",
+      wall.day,
+      1,
+      wall.month >= 1 && wall.month <= 12 ? daysInMonth(wall.year, wall.month) : 31,
+    ],
+    ["hour", wall.hour, 0, 23],
+    ["minute", wall.minute, 0, 59],
+    ["second", second, 0, 59],
+  ];
+  const bad = ranges.find(([, value, low, high]) => value < low || value > high);
+  return bad === undefined
+    ? undefined
+    : `${bad[0]} ${String(bad[1])} is outside ${String(bad[2])} to ${String(bad[3])}`;
+}
+
+function assertWall(wall: WallTime): void {
+  const problem = wallProblem(wall);
+  if (problem !== undefined) throw new Error(`zoned: not a wall time: ${problem}`);
+}
+
+/**
+ * The wall time in `zone` at `instantMs`, with the weekday and the zone's offset
+ * then. Milliseconds are dropped: the wall time is to the whole second, so
+ * `fromWall(toWall(t))` equals `t` only when `t` is a whole second.
+ */
 export function toWall(instantMs: number, zone: string): ZonedWall {
   if (!Number.isFinite(instantMs)) throw new Error(`zoned: not an instant: ${String(instantMs)}`);
   const wholeSecond = Math.floor(instantMs / 1000) * 1000;
@@ -111,6 +151,7 @@ function sameWall(a: ZonedWall, b: WallTime): boolean {
  * change at most once within a day either side of any date the engine uses.
  */
 export function instantsOfWall(wall: WallTime, zone: string): number[] {
+  assertWall(wall);
   const asUtc = utcOfWall(wall);
   const offsets = new Set([
     offsetMinutes(asUtc - DAY_MS, zone),
@@ -152,9 +193,18 @@ export function fromWall(
     if (picked === undefined) throw new Error("zoned: unreachable");
     return picked;
   }
+  return inSkippedHour(wall, zone, disambiguation);
+}
+
+/** A skipped wall time read with the offset after the change ("earlier") or before it ("later"). */
+function inSkippedHour(wall: WallTime, zone: string, disambiguation: "earlier" | "later"): number {
   const asUtc = utcOfWall(wall);
   const before = offsetMinutes(asUtc - DAY_MS, zone);
   const after = offsetMinutes(asUtc + DAY_MS, zone);
+  // No instant and no change of offset nearby: the assumption above failed, so refuse.
+  if (before === after) {
+    throw new Error(`zoned: no instant for ${describe(wall, zone)} and no clock change near it`);
+  }
   return asUtc - (disambiguation === "earlier" ? after : before) * MINUTE_MS;
 }
 
@@ -170,6 +220,10 @@ export function addCivilDays(
   date: Pick<WallTime, "year" | "month" | "day">,
   days: number
 ): Pick<WallTime, "year" | "month" | "day"> {
+  assertWall({ ...date, hour: 0, minute: 0 });
+  if (!Number.isInteger(days)) {
+    throw new Error(`zoned: not a whole number of days: ${String(days)}`);
+  }
   const shifted = new Date(Date.UTC(date.year, date.month - 1, date.day) + days * DAY_MS);
   return {
     year: shifted.getUTCFullYear(),
