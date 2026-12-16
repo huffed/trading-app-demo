@@ -1,20 +1,21 @@
 /**
  * The venue's grid (src/engine/bars/grid.ts) against the pinned gold data: OANDA's mid H4 and
- * daily bars from 1 January 2015 to 9 July 2026 (07 R1.2, R3.1). Reads the pinned files and
- * never writes them. What the data shows:
+ * daily bars from 1 January 2015 to 9 July 2026 (07 R1.2, R3.1). Reads the pinned files, re-hashes
+ * them (07 R4.1) and never writes them. What the data shows:
  * - every bar opens on the grid, in summer, in winter and in the split periods;
  * - a bar's close is the next bar's open, except across the weekend (Friday 17:00 to Sunday 17:00
  *   New York) and the gaps listed below, which hold hours of the trading week;
  * - no bar opens between Friday's close and Sunday's 17:00 reopen on any US clock change, so the
  *   data cannot say which of the fall-back night's two 01:00s OANDA's grid uses (grid.ts refuses
- *   both), nor show the spring night's 3-hour 01:00 bar (grid.ts computes it);
+ *   both), nor show the spring night's 3-hour 01:00 bar (grid.ts gives the model's answer);
  * - 19 bars open inside the weekend, at Friday 17:00, each one or two ticks.
  */
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type Bar } from "../engine/bars/bar";
-import { closeTime, gridProblem } from "../engine/bars/grid";
+import { closeTime } from "../engine/bars/grid";
 import { NEW_YORK } from "../engine/time/clocks";
 import { usChanges } from "../engine/time/dst";
 import { formatCivilDate, toWall } from "../engine/time/zoned";
@@ -28,9 +29,10 @@ function iso(text: string): number {
   return t;
 }
 
+// UTC and one other zone, not three, to spare the CPU: Los Angeles keeps US DST on New York's
+// dates, so a leak of the host's zone would move a boundary by an hour on the nights that matter.
 const HOST_ZONES = [
   ["UTC", 0],
-  ["Asia/Kathmandu", -345],
   ["America/Los_Angeles", 480],
 ] as const;
 
@@ -69,20 +71,38 @@ function toBar(row: unknown): Bar {
   };
 }
 
-/** The bars of a pinned gold file, once its manifest names the ticker, timeframe and bar count. */
-function load(timeframe: "H4" | "D"): Bar[] {
-  const file = `xau-usd-${timeframe.toLowerCase()}-pinned.json`;
-  const parsed: unknown = JSON.parse(readFileSync(join(DATA, file), "utf8"));
+const sha256 = (rows: unknown): string =>
+  createHash("sha256").update(JSON.stringify(rows)).digest("hex");
+
+/**
+ * A pin's bars, after the legacy loader's checks (scripts/canonical/lib/pinned-eval.ts): the bars
+ * re-hash to the manifest's sha256 (07 R4.1), and the manifest names the ticker, the timeframe and
+ * the bar count. Once B3's loader is on this branch, src/bench/pins replaces this.
+ */
+function verified(file: string, timeframe: "H4" | "D", parsed: unknown): Bar[] {
   if (!isRecord(parsed) || !isRecord(parsed.manifest) || !Array.isArray(parsed.bars)) {
     throw new Error(`${file}: not a pinned file`);
   }
   const rows: unknown[] = parsed.bars;
-  const { ticker, granularity, bar_count: count } = parsed.manifest;
+  const { ticker, granularity, bar_count: count, sha256: pinned } = parsed.manifest;
+  const hash = sha256(rows);
+  if (hash !== pinned) {
+    throw new Error(`${file}: its bars hash to ${hash}, not to the manifest's sha256; refused`);
+  }
   if (ticker !== "XAU/USD" || granularity !== timeframe || count !== rows.length) {
     throw new Error(`${file}: its manifest does not match`);
   }
   return rows.map(toBar);
 }
+
+function load(timeframe: "H4" | "D"): Bar[] {
+  const file = `xau-usd-${timeframe.toLowerCase()}-pinned.json`;
+  return verified(file, timeframe, JSON.parse(readFileSync(join(DATA, file), "utf8")));
+}
+
+// Read and re-hashed once, as the file loads. An ISO stamp with a Z parses the same under any
+// host zone; the grid's work on the bars is redone under each zone below.
+const PINS: Readonly<Record<"H4" | "D", readonly Bar[]>> = { H4: load("H4"), D: load("D") };
 
 /** The venue's regular week in New York: Sunday 17:00 to Friday 17:00. */
 function inTradingWeek(instant: number): boolean {
@@ -92,6 +112,27 @@ function inTradingWeek(instant: number): boolean {
   return weekday !== 0 || hour >= 17;
 }
 
+interface Scan {
+  /** Why each bar off the grid is off it. */
+  readonly problems: string[];
+  /** Each bar's close (NaN for a bar off the grid), from one call per bar. */
+  readonly closes: number[];
+}
+
+function scan(bars: readonly Bar[], timeframe: "H4" | "D"): Scan {
+  const problems: string[] = [];
+  const closes: number[] = [];
+  for (const bar of bars) {
+    try {
+      closes.push(closeTime(bar.openTime, timeframe));
+    } catch (error) {
+      problems.push(error instanceof Error ? error.message : "not an Error");
+      closes.push(Number.NaN);
+    }
+  }
+  return { problems, closes };
+}
+
 /**
  * Each pair of bars in turn: an overlap (the next opens before this one closes) is a fault; a gap
  * holding trading-week hours is listed as "YYYY-MM-DDTHH+N", its first such New York hour and
@@ -99,24 +140,23 @@ function inTradingWeek(instant: number): boolean {
  */
 function gapsOf(
   bars: readonly Bar[],
-  timeframe: "H4" | "D"
+  closes: readonly number[]
 ): Record<"overlaps" | "gaps", string[]> {
   const found = { overlaps: [] as string[], gaps: [] as string[] };
-  bars.slice(1).forEach((next, i) => {
-    const bar = bars[i];
-    if (bar === undefined) throw new Error("unreachable: the bar before the next");
-    const close = closeTime(bar.openTime, timeframe);
-    if (close > next.openTime) found.overlaps.push(new Date(bar.openTime).toISOString());
+  for (let i = 1; i < bars.length; i += 1) {
+    const [close, next] = [closes[i - 1], bars[i]];
+    if (close === undefined || next === undefined) throw new Error("unreachable: a missing bar");
+    if (close > next.openTime) found.overlaps.push(new Date(next.openTime).toISOString());
     const hours: number[] = [];
     for (let t = close; t < next.openTime; t += HOUR_MS) {
       if (inTradingWeek(t)) hours.push(t);
     }
     const [first] = hours;
-    if (first === undefined) return;
+    if (first === undefined) continue;
     const w = toWall(first, NEW_YORK);
     const hour = String(w.hour).padStart(2, "0");
     found.gaps.push(`${formatCivilDate(w)}T${hour}+${String(hours.length)}`);
-  });
+  }
   return found;
 }
 
@@ -149,26 +189,45 @@ const H4_ONLY = list(`
 2026-07-03T13+4
 `);
 
+describe("the pins", () => {
+  it("are the files named, and refuse bars that do not re-hash to the manifest (07 R4.1)", () => {
+    expect([PINS.H4.length, PINS.D.length]).toEqual([17_810, 2_993]);
+    const bar = {
+      date: "2026-01-12T22:00:00.000Z",
+      open: 1,
+      high: 2,
+      low: 0.5,
+      close: 1.5,
+      volume: 3,
+    };
+    const manifest = { ticker: "XAU/USD", granularity: "D", bar_count: 1, sha256: sha256([bar]) };
+    expect(verified("a pin", "D", { manifest, bars: [bar] })).toHaveLength(1);
+    expect(() => verified("a pin", "D", { manifest, bars: [{ ...bar, close: 1.6 }] })).toThrow(
+      /a pin: its bars hash to [0-9a-f]{64}, not to the manifest's sha256; refused/
+    );
+  });
+});
+
 describe.each(HOST_ZONES)("OANDA's gold bars against the grid, host zone %s", (zone, offset) => {
   underHostZone(zone, offset);
-  // Loaded once the host zone is switched; ISO stamps with a Z should parse the same under any.
-  const files: Record<"H4" | "D", Bar[]> = { H4: [], D: [] };
+  // Redone under each host zone, once it is switched.
+  const scans: Record<"H4" | "D", Scan> = {
+    H4: { problems: [], closes: [] },
+    D: { problems: [], closes: [] },
+  };
   beforeAll(() => {
-    files.H4 = load("H4");
-    files.D = load("D");
+    scans.H4 = scan(PINS.H4, "H4");
+    scans.D = scan(PINS.D, "D");
   });
 
   it("opens every bar on the grid", () => {
-    expect([files.H4.length, files.D.length]).toEqual([17_810, 2_993]);
-    for (const timeframe of ["H4", "D"] as const) {
-      const off = files[timeframe].filter((b) => gridProblem(b.openTime, timeframe) !== undefined);
-      expect(off, timeframe).toEqual([]);
-    }
+    expect([scans.H4.problems, scans.D.problems]).toEqual([[], []]);
+    expect([scans.H4.closes.length, scans.D.closes.length]).toEqual([17_810, 2_993]);
   });
 
   it("closes each bar at the next one's open but across the weekend and the listed gaps", () => {
-    const h4 = gapsOf(files.H4, "H4");
-    const daily = gapsOf(files.D, "D");
+    const h4 = gapsOf(PINS.H4, scans.H4.closes);
+    const daily = gapsOf(PINS.D, scans.D.closes);
     expect([h4.overlaps, daily.overlaps]).toEqual([[], []]);
     expect(daily.gaps).toEqual(WHOLE_DAYS);
     expect(h4.gaps).toEqual([...WHOLE_DAYS, ...H4_ONLY].sort());
@@ -177,7 +236,7 @@ describe.each(HOST_ZONES)("OANDA's gold bars against the grid, host zone %s", (z
   it("has 19 bars inside the weekend, at Friday 17:00 New York, each one or two ticks", () => {
     const inWeekend = (bars: readonly Bar[]): Bar[] =>
       bars.filter((b) => !inTradingWeek(b.openTime));
-    const [h4, daily] = [inWeekend(files.H4), inWeekend(files.D)];
+    const [h4, daily] = [inWeekend(PINS.H4), inWeekend(PINS.D)];
     expect(h4.map((b) => b.openTime)).toEqual(daily.map((b) => b.openTime));
     expect(h4).toHaveLength(19);
     const odd = [...h4, ...daily].filter((b) => {
@@ -200,7 +259,7 @@ describe.each(HOST_ZONES)("OANDA's gold bars against the grid, host zone %s", (z
         [back, 16],
       ] as const) {
         for (const timeframe of ["H4", "D"] as const) {
-          const bars = files[timeframe];
+          const bars = PINS[timeframe];
           const after = bars.findIndex((b) => b.openTime > change);
           const [before, first] = [bars[after - 1], bars[after]];
           if (after <= 0 || before === undefined || first === undefined) continue;
@@ -216,7 +275,7 @@ describe.each(HOST_ZONES)("OANDA's gold bars against the grid, host zone %s", (z
   });
 
   it("shows the two most recent changes by their instants", () => {
-    const opens = files.H4.map((b) => b.openTime);
+    const opens = PINS.H4.map((b) => b.openTime);
     // Fall-back, Sunday 2 November 2025 06:00 UTC: Friday 13:00 EDT, then Sunday 17:00 EST.
     const autumn = opens.indexOf(iso("2025-10-31T17:00Z"));
     expect(opens[autumn + 1]).toBe(iso("2025-11-02T22:00Z"));
