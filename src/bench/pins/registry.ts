@@ -15,6 +15,7 @@ import { type BarSeries, type PriceSide, type Timeframe } from "../../engine/bar
 import { readLegacyPin } from "./legacy";
 import { type PinBars, readBarPin, seriesOf } from "./load";
 import { refuse } from "./manifest";
+import { RAW_PINS_WAIT } from "./protected";
 
 export interface ExpectedSeries {
   readonly ticker: string;
@@ -54,8 +55,7 @@ const gold = (timeframe: Timeframe): ExpectedSeries => ({
   price: "mid",
 });
 
-const RAW_REFUSED =
-  "is a raw pin: its dates cannot be checked against the protected periods (07 R4.3), so raw pins are not registered until B11's protected store";
+const RAW_REFUSED = `is a raw pin, not registered: ${RAW_PINS_WAIT}`;
 
 /** The registry's own rules, checked as it loads: no raw pin, and each id, path and hash at most once. */
 export function checkRegistry(pins: readonly RegisteredPin[]): readonly RegisteredPin[] {

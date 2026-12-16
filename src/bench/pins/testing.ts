@@ -73,7 +73,7 @@ export function plant(path: string, text: string, over: Json = {}): void {
   plantBytes(path, Buffer.from(text, "utf8"), { kind: "bars", series: FACTS, ...over });
 }
 
-/** A raw pin in a temporary folder, for the reader's tests: nothing in the repository writes one (07 R4.3). */
+/** A raw pin in a temporary folder, for the tests that show it refused: nothing in the repository writes or reads one (07 R4.3). */
 export function plantRaw(path: string, bytes: Uint8Array): void {
   plantBytes(path, bytes, { kind: "raw" });
 }

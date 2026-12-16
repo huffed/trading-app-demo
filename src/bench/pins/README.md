@@ -37,16 +37,21 @@ A pin is a file of market data whose exact bytes are hashed, so that every resul
 - **Why a guard from the in-sample end:** a bar's close comes from its timeframe label, and a label can be wrong. An H4 bar labelled M30 opening at 21:00 UTC that Sunday would seem to close at 21:30, before the reopen.
   - So any bar that opens at or after the last in-sample close, 21:00 UTC on Friday 10 July (the M30 pin's last close), is refused whatever its label.
   - Gold trades no bar between then and the reopen, so the guard changes nothing for a true series or for the four pins.
+- **The label is held to the data:** in a pin of two or more bars, at least one step between consecutive opens must equal the labelled timeframe, or the pin is refused on write and on read. So a series of monthly bars labelled M1 is refused.
+- **The limit that remains:** open times cannot show the true length of a pin's last bar. A bar that is not last is bounded by the next bar's open, which is checked.
+  - A single-bar pin, or a last bar longer than its label, can reach past its labelled close unseen.
+  - The guard refuses such a bar only if it opens at or after the in-sample end.
 - **The edge of the in-sample data:** the M30 and H1 gold pins end at that close; M30 holds 42 bars and H1 21 bars dated 10 July in UTC. Under the ruling those bars are in-sample, and no pin is rewritten. The D and H4 pins end on 7 and 9 July.
 - **Who refuses a protected bar:**
   - `writeBarPin` refuses to write it;
   - every bar-pin read refuses it, naming the bar and the rule;
   - a registry test requires every registered bar pin to lie wholly outside the periods.
-- **Raw pins are not written or registered at all.** Their dates cannot be read, so nothing could show that one holds no protected price.
-  - `writeRawPin` always refuses.
-  - The registry refuses any `raw` entry, both when it loads and in `loadPin`.
-  - Raw pins wait for B11's protected store. `loadRawPin` remains only to read pins the tests plant in a temporary folder.
-- **Nothing unregistered:** a test fails on any file in `data/pins/` or `data/quality/` that is not a registered pin, its manifest or its report.
+- **Raw pins are neither written, registered, reported nor read.** Their dates cannot be read, so nothing could show that one holds no protected price. Raw pins wait for B11's protected store. Each of these refuses before anything is read, with the same reason (`RAW_PINS_WAIT` in `protected.ts`):
+  - `writeRawPin`;
+  - `loadRawPin`;
+  - the registry, both when it loads and in `loadPin`;
+  - `reportTextOf`.
+- **Nothing unregistered:** a test fails on any file in `data/pins/` or `data/quality/` that is not a registered pin, its manifest (bar pins only) or its report.
 - **Not built yet:** 07 R4.3(a), a test that greps the tree for a known protected price. It needs a price from the protected data, which only B11's store will hold (`docs/DEBT.md` D-55).
 
 ## The format for new pins
@@ -66,7 +71,7 @@ A JSON object. Every field is required except `notes`, and any other key is refu
 |---|---|
 | `format` | `1`, the version of this manifest format |
 | `file` | The pin's file name, without its folder |
-| `kind` | `"bars"` for a bar file; `"raw"` (anything else) is read only in tests until B11 |
+| `kind` | `"bars"` for a bar file; `"raw"` (anything else) is refused everywhere until B11 |
 | `bytes` | The pin's size in bytes |
 | `sha256` | SHA-256 of the pin's exact bytes, 64 lower-case hex digits (`shasum -a 256 <file>`) |
 | `source` | An object: `provider` (text), `request` (text: the URL or the call made), `parameters` (an object: what was asked for, such as the price side, the alignment, whether incomplete candles were dropped). Further keys are kept as written, for example response headers or where a copy came from |
@@ -114,16 +119,24 @@ The shape is the one the bench was asked for. I found no reason to change it. Th
 ### Writing one
 
 From TypeScript, use `writeBarPin(path, bars, origin)`. It:
-1. checks everything first, protected bars and credentials included;
+1. checks everything first: protected bars, the timeframe label against the steps, and credentials included;
 2. validates the manifest's exact text;
 3. refuses if either the pin or its manifest already exists;
 4. writes the pin and then the manifest, each with an exclusive create, so nothing is overwritten;
 5. reads the pin back before returning it, in file order.
 
-**If the manifest write fails** (step 4), the pin goes and the write's own error is raised.
-- When the manifest appeared since the check (`EEXIST`), that manifest is not this call's, and is kept.
-- On any other failure, the partly written manifest goes too.
-- A removal that fails does not replace the write's error.
+**If a create fails** (step 4), the write's own error is raised and what this call made goes:
+- **The pin's create fails:**
+  - with `EEXIST`, a file appeared since the check; it is not this call's and is kept;
+  - on any other failure, the partly written pin goes.
+- **The manifest's create fails:**
+  - the pin goes;
+  - with `EEXIST`, the manifest is not this call's and is kept;
+  - on any other failure, the partly written manifest goes too.
+- **A removal that fails** does not hide the write's error. The error raised is then a `LeftoverError`:
+  - its message is the write's message followed by the paths it could not remove;
+  - `leftovers` lists those paths;
+  - `cause` is the write's own error.
 - The file operations come through `PinIo`, which tests replace to fail one at a chosen moment.
 
 `writeRawPin` always refuses (above).
@@ -145,8 +158,9 @@ Every refusal is an error starting `pin <path>:`. A pin is refused when:
 - the timeframe is not in `TIMEFRAMES`, or the price side is not `mid`, `bid` or `ask`;
 - a bar is malformed: a missing or extra key, a time not in the format above, a value that is not a number, or one that `barProblem` refuses;
 - a bar lies in a protected period;
+- two or more bars have no step between consecutive opens equal to the labelled timeframe;
 - a bar file has no bars;
-- the pin is loaded as the wrong kind.
+- the pin is a raw pin: `loadRawPin` refuses any path, and `readBarPin` refuses a raw manifest as the wrong kind.
 
 Through the registry, a pin is also refused when:
 - the pin's SHA-256 or its manifest's own SHA-256 is not the one registered, so a pin rewritten together with its manifest still fails;

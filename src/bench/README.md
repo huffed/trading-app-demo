@@ -17,7 +17,7 @@ The offline half of Phase E: the adapter that runs a registered rule over pinned
 - **No host clock.** Every time is an instant (milliseconds since the epoch) or a wall time in a named zone (`src/engine/time/zoned.ts`). Tests that touch time run under more than one host zone.
 - **Missing data fails closed (07 R2.8).** No fallback, no substitute provider, no stale bar.
 - **A pin is immutable.** A new pin is a new file, re-hashed on every load (07 R4.1).
-- **No protected bar enters the repository (07 R4.3).** The hold-out and the locked windows are in `src/bench/pins/protected.ts`; the bar writer and every bar read refuse a bar inside them. Raw pins, whose dates cannot be read, are neither written nor registered. All of them wait for the protected store (B11).
+- **No protected bar enters the repository (07 R4.3).** The hold-out and the locked windows are in `src/bench/pins/protected.ts`; the bar writer and every bar read refuse a bar inside them. Raw pins, whose dates cannot be read, are neither written, registered nor read. All of them wait for the protected store (B11).
 
 ## Commands
 

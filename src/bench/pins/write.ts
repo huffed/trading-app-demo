@@ -23,6 +23,7 @@ import {
   refuse,
   sha256Hex,
 } from "./manifest";
+import { RAW_PINS_WAIT } from "./protected";
 
 /** Where the bytes came from and how they were fetched; `fetchedAt` as `toISOString` writes it. */
 export interface PinOrigin {
@@ -61,16 +62,49 @@ function manifestFor(path: string, bytes: Uint8Array, origin: PinOrigin): Manife
   };
 }
 
+/**
+ * A write failed and so did the removal of what it may have left: `leftovers`
+ * are those files, also named in the message. The write's own error is the
+ * cause, and its message comes first, so the cleanup never hides it.
+ */
+export class LeftoverError extends Error {
+  readonly leftovers: readonly string[];
+
+  constructor(cause: unknown, leftovers: readonly string[]) {
+    const first = cause instanceof Error ? cause.message : String(cause);
+    super(`${first}; could not remove ${leftovers.join(", ")}`, { cause });
+    this.name = "LeftoverError";
+    this.leftovers = leftovers;
+  }
+}
+
 function codeOf(error: unknown): unknown {
   return typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
 }
 
-/** A failed removal must not replace the write's own error, which is the one raised. */
-function removeQuietly(io: PinIo, path: string): void {
+function removed(io: PinIo, path: string): boolean {
   try {
     io.remove(path);
+    return true;
   } catch {
-    // Nothing to add: the caller rethrows the error that matters.
+    return false;
+  }
+}
+
+/**
+ * Creates `target`, or, if that fails, removes what this call made and raises
+ * the failure. EEXIST means the file appeared since the check and is not this
+ * call's, so it stays; any other failure may have left part of `target`, which
+ * goes. `made` are the files this call created before.
+ */
+function createOrClean(io: PinIo, target: string, data: Uint8Array | string, made: string[]): void {
+  try {
+    io.create(target, data);
+  } catch (error) {
+    const own = codeOf(error) === "EEXIST" ? made : [target, ...made];
+    const leftovers = own.filter((file) => !removed(io, file));
+    if (leftovers.length > 0) throw new LeftoverError(error, leftovers);
+    throw error;
   }
 }
 
@@ -84,24 +118,13 @@ function writeNew(path: string, bytes: Uint8Array, manifest: PinManifest, io: Pi
     if (existsSync(target)) refuse(path, `${target} already exists: a new pin is a new file`);
   }
   // An exclusive create fails if the file appeared since the check: nothing is ever overwritten.
-  io.create(path, bytes);
-  try {
-    io.create(manifestPath, text);
-  } catch (error) {
-    // EEXIST: another manifest appeared since the check, and it is not this call's to remove.
-    // Any other failure may have left part of this call's manifest. Either way the pin goes.
-    const own = codeOf(error) === "EEXIST" ? [path] : [manifestPath, path];
-    for (const target of own) removeQuietly(io, target);
-    throw error;
-  }
+  createOrClean(io, path, bytes, []);
+  createOrClean(io, manifestPath, text, [path]);
 }
 
-/** Refuses always (07 R4.3): a raw pin's dates cannot be checked, so raw pins wait for B11's protected store. */
+/** Refuses always (07 R4.3): raw pins wait for B11's protected store. */
 export function writeRawPin(path: string): never {
-  return refuse(
-    path,
-    "a raw pin is not written here: its dates cannot be checked against the protected periods, so raw pins wait for B11's protected store"
-  );
+  return refuse(path, `a raw pin is not written here: ${RAW_PINS_WAIT}`);
 }
 
 /** A bar pin's file, one bar to a line, so a diff or a search shows bars, not one line of megabytes. */

@@ -20,7 +20,6 @@ import {
   type BarsManifest,
   type Json,
   type PinManifest,
-  type RawManifest,
   type SeriesFacts,
   instantOf,
   isObject,
@@ -34,7 +33,7 @@ import {
   textField,
   timeframeOf,
 } from "./manifest";
-import { refuseProtected } from "./protected";
+import { RAW_PINS_WAIT, refuseProtected } from "./protected";
 
 /** A bar pin's content in file order, as written: it may hold duplicates and steps back. */
 export interface PinBars {
@@ -48,11 +47,6 @@ interface Checked {
   readonly path: string;
   /** Over the manifest file's bytes, for the registry. */
   readonly manifestSha256: string;
-}
-
-export interface LoadedRawPin extends Checked {
-  readonly manifest: RawManifest;
-  readonly bytes: Buffer;
 }
 
 export interface ReadBarPin extends Checked {
@@ -194,10 +188,9 @@ function checkedPin(path: string): Checked & { manifest: PinManifest; bytes: Buf
   return { path, manifestSha256: sha256Hex(manifestBytes), manifest, bytes };
 }
 
-export function loadRawPin(path: string): LoadedRawPin {
-  const { manifest, bytes, manifestSha256 } = checkedPin(path);
-  if (manifest.kind !== "raw") return refuse(path, `is a ${manifest.kind} pin, not raw`);
-  return { path, manifest, manifestSha256, bytes };
+/** Refuses always, before reading anything (07 R4.3): raw pins wait for B11's protected store. */
+export function loadRawPin(path: string): never {
+  return refuse(path, `a raw pin is not read here: ${RAW_PINS_WAIT}`);
 }
 
 /** The bars in file order, for the quality report; every check but the order. */

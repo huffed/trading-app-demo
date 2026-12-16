@@ -14,11 +14,17 @@
  * timeframe label can be wrong, so a guard that does not depend on it also
  * refuses any bar that opens at or after the last in-sample close, 21:00 UTC
  * on Friday 10 July (the M30 pin's last close). Gold trades no bar between
- * then and the reopen, so the guard changes nothing for a true series.
+ * then and the reopen, so the guard changes nothing for a true series. The
+ * label itself is held to the data: in two or more bars, some step between
+ * consecutive opens must equal it. The limit that remains: open times cannot
+ * show the true length of a pin's last bar. A single-bar pin, or a last bar
+ * longer than its label, can reach past its labelled close unseen; the guard
+ * refuses only such a bar that opens at or after the in-sample end. (A bar
+ * that is not last is bounded by the next bar's open, which is checked.)
  *
  * Protected bars go only to the protected store (B11, a later unit); the
  * reader and the writer refuse them here, and raw pins, whose dates cannot be
- * read, are not written or registered at all. B11 reuses PROTECTED_PERIODS.
+ * read, are neither written, registered nor read. B11 reuses PROTECTED_PERIODS.
  */
 import { type Bar, type Timeframe } from "../../engine/bars/bar";
 import { TIMEFRAME_MINUTES, isoOf, refuse } from "./manifest";
@@ -59,7 +65,28 @@ function label(ms: number): string {
   return Number.isNaN(new Date(ms).getTime()) ? String(ms) : isoOf(ms);
 }
 
-/** Refuses the first bar in a protected period, naming the bar and the rule. */
+/**
+ * A bar's close comes from its timeframe label, so the label is held to the
+ * data: in two or more bars, at least one step between consecutive opens must
+ * equal the timeframe's length. Otherwise a monthly bar labelled M1 would seem
+ * to close a minute after it opens.
+ */
+function refuseUncheckedLabel(bars: readonly Bar[], timeframe: Timeframe, where: string): void {
+  const length = TIMEFRAME_MINUTES[timeframe] * 60_000;
+  const steps = bars.slice(1).map((bar, i) => bar.openTime - (bars[i]?.openTime ?? Number.NaN));
+  if (steps.length > 0 && !steps.includes(length)) {
+    refuse(
+      where,
+      `no step between consecutive opens is ${String(TIMEFRAME_MINUTES[timeframe])} minutes, so the bars are not ${timeframe} bars and their closes cannot be known`
+    );
+  }
+}
+
+/**
+ * Refuses the first bar in a protected period, naming the bar and the rule,
+ * then a series whose steps contradict its timeframe label. What open times
+ * cannot show is the true length of a pin's last bar (above).
+ */
 export function refuseProtected(bars: readonly Bar[], timeframe: Timeframe, where: string): void {
   bars.forEach((bar, i) => {
     const rule = protectedPeriodOf(bar.openTime, timeframe);
@@ -67,4 +94,9 @@ export function refuseProtected(bars: readonly Bar[], timeframe: Timeframe, wher
       refuse(where, `bar ${String(i)} (${label(bar.openTime)}) is protected: ${rule}`);
     }
   });
+  refuseUncheckedLabel(bars, timeframe, where);
 }
+
+/** Why a raw pin is refused everywhere: by the writer, the registry, the reports and the reader. */
+export const RAW_PINS_WAIT =
+  "its dates cannot be checked against the protected periods (07 R4.3), so raw pins wait for B11's protected store: here they are neither written, registered, reported nor read";

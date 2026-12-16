@@ -30,10 +30,14 @@ function filesUnder(dir: string): string[] {
   });
 }
 
-/** Files in data/pins and data/quality that are not a registered pin, its manifest or its report. */
+/** Files in data/pins and data/quality that are not a registered pin, its manifest (bar pins only) or its report. */
 function strayFiles(root: string, pins: readonly RegisteredPin[]): string[] {
   const allowed = new Set(
-    pins.flatMap((pin) => [pin.path, manifestPathOf(pin.path), reportPathOf(pin)])
+    pins.flatMap((pin) => [
+      pin.path,
+      ...(pin.kind === "bars" ? [manifestPathOf(pin.path)] : []),
+      reportPathOf(pin),
+    ])
   );
   return ["data/pins", "data/quality"]
     .flatMap((dir) => filesUnder(join(root, dir)))
@@ -83,8 +87,25 @@ describe("the pin registry (07 R4.1, R4.3, R4.4)", () => {
     const root = tempDir();
     try {
       mkdirSync(join(root, "data", "pins"), { recursive: true });
-      writeFileSync(join(root, "data", "pins", "dropped.json"), "{}");
-      expect(strayFiles(root, PINS)).toEqual(["data/pins/dropped.json"]);
+      const files = [
+        "dropped.json",
+        "b.json",
+        "b.json.manifest.json",
+        "l.json",
+        "l.json.manifest.json",
+      ];
+      for (const name of files) writeFileSync(join(root, "data", "pins", name), "{}");
+      const [first] = PINS;
+      if (first?.kind !== "legacy-bars") throw new Error("the first pin is in the older format");
+      const pins: RegisteredPin[] = [
+        { ...first, kind: "bars", id: "b", path: "data/pins/b.json", manifestSha256: WRONG },
+        { ...first, id: "l", path: "data/pins/l.json" },
+      ];
+      // Only a bar pin has a manifest beside it; one beside an older-format pin is stray.
+      expect(strayFiles(root, pins)).toEqual([
+        "data/pins/dropped.json",
+        "data/pins/l.json.manifest.json",
+      ]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -113,11 +134,18 @@ describe("the registry's own rules (07 R4.3)", () => {
     sha256: sha256Hex(Buffer.from([0, 255, 10])),
     manifestSha256: sha256Hex(readFileSync(manifestPathOf(join(root, "raw.bin")))),
   };
-  const RAW = /t-raw: is a raw pin: .* raw pins are not registered until B11's protected store/;
+  const RAW = /t-raw: is a raw pin, not registered: .* raw pins wait for B11's protected store/;
 
   it("refuses a registry that holds a raw pin, and a raw entry passed to the loader", () => {
     expect(() => checkRegistry([...PINS, rawPin])).toThrow(RAW);
     expect(() => loadPin(rawPin, root)).toThrow(RAW);
+  });
+
+  it("refuses a raw entry's report itself, before loadPin would, with nothing read", () => {
+    const nowhere = { ...rawPin, path: "nowhere.bin" };
+    expect(() => reportTextOf(nowhere, root)).toThrow(
+      /t-raw: has no quality report: it is a raw pin; .* raw pins wait for B11's protected store/
+    );
   });
 
   it("refuses a registry that repeats an id, a path or a hash", () => {
@@ -150,7 +178,10 @@ describe("a registered pin in the new format (pins written to a temporary folder
   });
   writeBarPin(join(root, "bars.json"), SERIES, ORIGIN);
   writeBarPin(join(root, "eur.json"), { ...SERIES, ticker: "EUR/USD" }, ORIGIN);
-  const back = [bar("2026-01-06T01:00:00.000Z"), bar("2026-01-06T00:00:00.000Z")];
+  // One step of the timeframe (the label check), then a step back.
+  const back = ["2026-01-06T00:00", "2026-01-06T01:00", "2026-01-06T00:30"].map((t) =>
+    bar(`${t}:00.000Z`)
+  );
   writeBarPin(join(root, "back.json"), { ...SERIES, bars: back }, ORIGIN);
   const barsPin = entry("t-bars", "bars.json");
 
@@ -159,7 +190,7 @@ describe("a registered pin in the new format (pins written to a temporary folder
     const backPin = entry("t-back", "back.json");
     expect(loadPin(backPin, root).file.bars).toEqual(back);
     expect(() => barsOf(backPin, root)).toThrow(
-      /bar 1 \(2026-01-06T00:00:00\.000Z\) does not open after bar 0/
+      /bar 2 \(2026-01-06T00:30:00\.000Z\) does not open after bar 1/
     );
   });
 

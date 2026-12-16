@@ -4,7 +4,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { loadBarPin, loadRawPin, readBarPin } from "./load";
 import { manifestPathOf } from "./manifest";
 import { FACTS, ORIGIN, SERIES, bar, barFile, plant, plantRaw, tempDir } from "./testing";
-import { writeBarPin } from "./write";
+import { barFileText, writeBarPin } from "./write";
 
 const dir = tempDir();
 afterAll(() => {
@@ -154,22 +154,36 @@ describe("nothing is dropped, sorted or repaired (07 R4.4)", () => {
   });
 });
 
-describe("a raw pin, planted in a temporary folder, reads only as pinned (07 R4.1)", () => {
-  const bytes = Buffer.from('{"any":"bytes"}\n');
-
-  it("reads its exact bytes, and refuses one changed byte", () => {
-    const path = join(dir, "raw.json");
-    plantRaw(path, bytes);
-    expect(loadRawPin(path).bytes.equals(bytes)).toBe(true);
-    writeFileSync(path, Buffer.from('{"any":"bytez"}\n'));
-    expect(() => loadRawPin(path)).toThrow(/raw\.json: sha256 .* is not the manifest's/);
+describe("a raw pin is never read (07 R4.3)", () => {
+  it("is refused by the raw reader whatever the path, before anything is read", () => {
+    const raw = join(dir, "raw.json");
+    plantRaw(raw, Buffer.from('{"any":"bytes"}\n'));
+    for (const path of [raw, goodPin(), join(dir, "absent.bin")]) {
+      expect(() => loadRawPin(path)).toThrow(
+        /a raw pin is not read here: .*raw pins wait for B11's protected store/
+      );
+    }
   });
 
-  it("refuses a raw pin read as bars, and a bar pin read as raw", () => {
+  it("is refused by the bar reader as the wrong kind", () => {
     const raw = join(dir, "raw-kind.json");
-    plantRaw(raw, bytes);
+    plantRaw(raw, Buffer.from('{"any":"bytes"}\n'));
     expect(() => loadBarPin(raw)).toThrow(/is a raw pin, not bars/);
-    expect(() => loadRawPin(goodPin())).toThrow(/is a bars pin, not raw/);
+  });
+});
+
+describe("a bar pin's timeframe label is held to its data (07 R4.3)", () => {
+  it("refuses, on load, two or more bars with no step of the labelled length", () => {
+    const path = nextPath("monthly");
+    const monthly = [
+      "2026-04-30T21:00:00.000Z",
+      "2026-05-31T21:00:00.000Z",
+      "2026-06-30T21:00:00.000Z",
+    ];
+    plant(path, barFileText({ ...SERIES, timeframe: "M1", bars: monthly.map((t) => bar(t)) }));
+    expect(() => readBarPin(path)).toThrow(
+      /no step between consecutive opens is 1 minutes, so the bars are not M1 bars/
+    );
   });
 });
 

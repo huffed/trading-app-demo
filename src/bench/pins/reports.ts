@@ -9,6 +9,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { type PinBars } from "./load";
 import { refuse } from "./manifest";
+import { RAW_PINS_WAIT } from "./protected";
 import { type QualityRules, goldRules, qualityReport } from "./quality";
 import { PINS, type RegisteredPin, loadPin } from "./registry";
 
@@ -24,8 +25,11 @@ function rulesFor(file: PinBars, pin: RegisteredPin): QualityRules {
   return goldRules(file.timeframe);
 }
 
-/** The report's text: two-space JSON and a final newline. A raw pin is refused by `loadPin`. */
+/** The report's text: two-space JSON and a final newline. A raw pin is refused here, before anything is read. */
 export function reportTextOf(pin: RegisteredPin, root: string): string {
+  if (pin.kind === "raw") {
+    refuse(pin.id, `has no quality report: it is a raw pin; ${RAW_PINS_WAIT}`);
+  }
   const { file } = loadPin(pin, root);
   const identity = { id: pin.id, path: pin.path, sha256: pin.sha256 };
   return `${JSON.stringify(qualityReport(file, identity, rulesFor(file, pin)), null, 2)}\n`;
