@@ -17,7 +17,7 @@
 
 **The bench:**
 - B1 is on #366.
-- B2 had its review and all eight findings are fixed. One I decided myself: the Osaka close stays unverified, because 07 lists it but records no read of it. `make check` is running, and then B2 joins `feat/bench`.
+- B2 had its review and all eight findings are fixed. One I decided myself: the Osaka close stays unverified, because 07 lists it but records no read of it. `make check` failed once: a shell-spawning fence test timed out at 5 s under the full suite's load. It passes alone (27 tests, 2.45 s), and B2 touches no test, script or workflow. `make test` is running again. If it passes, B2 joins `feat/bench`; if the timeout recurs, that test's limit gets its own small fix.
 - B3 had its review and its agent is fixing it:
   - B3 had one High: pins holding hold-out or locked-window bars could be written. It now gets one constant for the protected periods, before 2015 and from 12 July 2026 22:00 UTC.
 - B5 is being built.
