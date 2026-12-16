@@ -42,15 +42,24 @@ const LITERAL_CALL = /\b(?:import|require|importActual|importMock)\s*\(\s*["'`][
 // Built from pieces so this file does not match its own check.
 const CREATE_REQUIRE = new RegExp("\\bcreate" + "Require\\b");
 
+/**
+ * The source without its comments, which are prose ("differs from `before`"),
+ * not imports. A triple-slash directive is kept, and a `//` after a colon (a URL) is not a comment.
+ */
+function code(source: string): string {
+  return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:/\\])\/\/(?!\/).*$/gm, "$1");
+}
+
 function importsOf(source: string): string[] {
-  return [...source.matchAll(SPECIFIER)].map((m) => m[1] ?? "");
+  return [...code(source).matchAll(SPECIFIER)].map((m) => m[1] ?? "");
 }
 
 /** Dynamic imports and requires whose argument is not a plain string, which nothing can check. */
 function unreadableCalls(source: string): number {
-  const all = source.match(ANY_CALL)?.length ?? 0;
-  const literal = source.match(LITERAL_CALL)?.length ?? 0;
-  return all - literal + (CREATE_REQUIRE.test(source) ? 1 : 0);
+  const text = code(source);
+  const all = text.match(ANY_CALL)?.length ?? 0;
+  const literal = text.match(LITERAL_CALL)?.length ?? 0;
+  return all - literal + (CREATE_REQUIRE.test(text) ? 1 : 0);
 }
 
 function inside(path: string, dir: string): boolean {
@@ -98,6 +107,8 @@ describe("the bench's import boundary", () => {
       'import {\n  i,\n} from "./i";',
       'const j = await vi.importActual("./j");',
       '/// <reference path="./k.d.ts" />',
+      "// prose in a comment, as in: the offset differs from `before`",
+      '/* or a block comment that names from "./nowhere" */',
     ].join("\n");
     expect(importsOf(source)).toEqual([
       "./a",
