@@ -39,4 +39,6 @@ BLOCKED ON YOU
 1. Where should B4's instrument values come from, now that FTMO's data can't be pinned here?
 2. If you choose the audit's watchlist auto-pause to stop new entries, will you have it run only after Saturday's deploy has verified (step 2b), or after the window?
 
-Next action: yours, on question 1. B4, the last unit of milestone 1, starts from your answer. Until then I start nothing new: M2's first unit, the intent and trade-record types, depends on your choices on F8 and F9 (the audit's question 3).
+Next action: mine, then yours.
+- **Mine:** decision 0018 is written (`1f7650a`, on its own branch) and in its one docs review. It is the record of the milestone shape that milestone 1 carries. It joins `feat/bench` when the review's findings are fixed.
+- **Yours:** after that, B4, the last unit of milestone 1, starts from your answer to question 1. M2's first unit, the intent and trade-record types, waits for your choices on F8 and F9 (the audit's question 3).
