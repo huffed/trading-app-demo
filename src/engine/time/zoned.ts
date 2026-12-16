@@ -82,6 +82,8 @@ export function wallProblem(wall: WallTime): string | undefined {
   const fields = [wall.year, wall.month, wall.day, wall.hour, wall.minute, second];
   if (!fields.every(Number.isInteger)) return "a field is not a whole number";
   const ranges: readonly (readonly [string, number, number, number])[] = [
+    // Date.UTC reads years 0 to 99 as 1900 to 1999; no data the engine reads is outside this.
+    ["year", wall.year, 1900, 2199],
     ["month", wall.month, 1, 12],
     [
       "day",
@@ -208,18 +210,35 @@ function inSkippedHour(wall: WallTime, zone: string, disambiguation: "earlier" |
   return asUtc - (disambiguation === "earlier" ? after : before) * MINUTE_MS;
 }
 
+/** A calendar date with no zone attached. */
+export type CivilDate = Pick<WallTime, "year" | "month" | "day">;
+
+/** `date` as YYYY-MM-DD. */
+export function formatCivilDate(date: CivilDate): string {
+  const pad = (n: number): string => String(n).padStart(2, "0");
+  return `${String(date.year).padStart(4, "0")}-${pad(date.month)}-${pad(date.day)}`;
+}
+
+const CIVIL_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Reads YYYY-MM-DD; refuses any other shape and a date the calendar lacks (2026-02-30). */
+export function parseCivilDate(text: string): CivilDate {
+  const match = CIVIL_DATE.exec(text);
+  const date = { year: Number(match?.[1]), month: Number(match?.[2]), day: Number(match?.[3]) };
+  const offCalendar = wallProblem({ ...date, hour: 0, minute: 0 }) !== undefined;
+  if (match === null || offCalendar || formatCivilDate(date) !== text) {
+    throw new Error(`zoned: not a calendar date (YYYY-MM-DD): ${text}`);
+  }
+  return date;
+}
+
 /** The calendar date in `zone` at `instantMs`, as YYYY-MM-DD. */
 export function localDate(instantMs: number, zone: string): string {
-  const wall = toWall(instantMs, zone);
-  const pad = (n: number): string => String(n).padStart(2, "0");
-  return `${String(wall.year)}-${pad(wall.month)}-${pad(wall.day)}`;
+  return formatCivilDate(toWall(instantMs, zone));
 }
 
 /** The civil date `days` after `year-month-day` (negative for before), with no zone involved. */
-export function addCivilDays(
-  date: Pick<WallTime, "year" | "month" | "day">,
-  days: number
-): Pick<WallTime, "year" | "month" | "day"> {
+export function addCivilDays(date: CivilDate, days: number): CivilDate {
   assertWall({ ...date, hour: 0, minute: 0 });
   if (!Number.isInteger(days)) {
     throw new Error(`zoned: not a whole number of days: ${String(days)}`);

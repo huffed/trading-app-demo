@@ -1,5 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { addCivilDays, fromWall, instantsOfWall, localDate, offsetMinutes, toWall } from "./zoned";
+import {
+  addCivilDays,
+  formatCivilDate,
+  fromWall,
+  instantsOfWall,
+  localDate,
+  offsetMinutes,
+  parseCivilDate,
+  toWall,
+} from "./zoned";
 
 const NY = "America/New_York";
 const LONDON = "Europe/London";
@@ -194,6 +203,14 @@ describe.each(HOST_ZONES)("dates, host zone %s", (hostZone) => {
       month: 2,
       day: 28,
     });
+  });
+
+  it("reads and writes YYYY-MM-DD, refusing other shapes and dates the calendar lacks", () => {
+    expect(parseCivilDate("2024-02-29")).toEqual({ year: 2024, month: 2, day: 29 });
+    expect(formatCivilDate({ year: 2026, month: 3, day: 8 })).toBe("2026-03-08");
+    for (const bad of ["2026-02-29", "2026-13-01", "2026-3-8", "2026-03-08T00:00", "0099-01-01"]) {
+      expect(() => parseCivilDate(bad)).toThrow(/not a calendar date/);
+    }
   });
 
   it("refuses a value that is not an instant", () => {
