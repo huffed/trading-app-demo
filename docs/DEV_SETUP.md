@@ -257,7 +257,7 @@ pnpm exec vitest run tests/golden
 
 **What:** every PR targets `dev` directly. Work that depends on an open PR waits for that PR to merge, then rebases onto `dev` and opens its own PR. Never stack PRs more than one deep (a PR whose base is another PR's branch). Merges are squash merges; the `protect-dev` ruleset requires linear history.
 
-**The one exception:** the bench's integration branch `feat/bench` reaches `dev` in a few milestone PRs the operator approves. Units are reviewed on their own branches first, `dev` is merged in rather than rebased, and after each squash the branch records it with `git merge -s ours` once `git diff` shows the trees equal (decision 0018).
+**The one exception:** the bench's integration branch `feat/bench` reaches `dev` in a few milestone PRs the operator approves. Units are reviewed on their own branches first, `dev` is merged in rather than rebased, and after each squash the branch merges it once `git diff --quiet` shows the trees equal (decision 0018).
 
 **Why:** squash-merging the bottom of a stack creates a commit the next branch does not descend from. Git then sees the same files added on both sides and reports add/add conflicts in every following PR. That is exactly what happened at #293 on 2026-10-29 after #292 merged: the remaining twelve branches had to be rebuilt one by one as single commits on `dev` with `--force-with-lease` and merged in turn. One PR at a time costs nothing and cannot produce that state. Independent PRs in parallel are fine.
 
@@ -459,4 +459,4 @@ pnpm exec vitest run tests/ops/backup-script.test.ts   # the script against stan
   - No bar from the hold-out or the locked windows enters the repository (`src/bench/pins/protected.ts`, 07 R4.3). The bar writer and every bar read refuse one. Raw pins, whose dates cannot be read, are neither written, registered nor read; they wait for the protected store, a later unit (B11), with those bars. A test fails on any file in `data/pins/` or `data/quality/` that the registry does not name.
   - Every registered pin has a quality report at `data/quality/<id>.json`, and `make bench` fails while one is stale. `make bench-quality` rewrites them all.
   - Prettier ignores both folders, and `.gitattributes` marks them `-text`: the pins are hashed byte for byte and the reports are compared byte for byte.
-- **How it is built:** on the integration branch `feat/bench`, with a draft PR to `dev` so CI runs on every push. Each unit is reviewed as a PR would be; it reaches `dev` in a few milestone PRs the operator approves.
+- **How it is built:** on the integration branch `feat/bench`, with a draft PR to `dev` that adds the PR-only checks to every push's CI (decision 0018 has the milestone steps). Each unit is reviewed as a PR would be; it reaches `dev` in a few milestone PRs the operator approves.
