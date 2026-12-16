@@ -96,7 +96,7 @@ describe("a bar pin's content is refused, not repaired (07 R2.8)", () => {
     ],
     [
       { t: "2026-01-06T00:00:00.000Z", o: "100", h: 101, l: 99, c: 100, v: 1 },
-      /not a finite number/,
+      /not a positive finite number/,
     ],
     [{ t: "2026-01-06T00:00:00.000Z", o: 100, h: 101, l: 99, c: 100, v: -1 }, /volume is negative/],
     [{ t: "2026-01-06 00:00", o: 100, h: 101, l: 99, c: 100, v: 1 }, /bar 1: open time is not/],
