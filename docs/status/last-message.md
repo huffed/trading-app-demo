@@ -1,26 +1,29 @@
-I'm part-way through your 16 December message; this is a progress note. One correction first: **`live-path fence` has been a required check on `dev` since 14 December 17:45 UTC.**
-- I made it required that day with decision 0015's call, on your answer 8 of 14 December. The ruleset's history shows the change.
-- Proposal 1 and my 15 December messages said it was not required. That was wrong: I took it from D-48's stale text and didn't re-read the ruleset.
-- So L's first step is already done. What's left is a docs PR saying so: #365 (D-48, DEV_SETUP §12, 0015, `CLAUDE.md`'s line). It has had its one review: three Mediums and three Lows, all fixed. It goes on READY TO MERGE once CI is green.
+This is a progress note on your 16 December message. One question for you is at the end: where B4's instrument values come from.
 
-Done since your message:
-- **#364 is merged** (`4b9a6bd`). The window sheet is filled in again for that head (`0f2a354`); the expected list and the empty third command are unchanged.
-- **The `price=BA` request** ran at 10:40 UTC. It returned M1 bid and ask candles for gold, with a spread of 0.13 to 0.14 at that minute. How far back the history goes is still to be seen; B12's first pull will show it.
-- **B1 is committed** on the new integration branch `feat/bench` (`0cb32e5`, not pushed yet). It contains:
-  - `src/engine/` and `src/bench/`, each with its own tsconfig carrying P17's two flags; a planted-file test fails if either flag is dropped;
-  - an import-boundary test;
-  - wall times in named zones, tested under three host zones;
-  - the bar types;
-  - `make bench` and `make bench-check`.
-- **The plain rule's proof:** `wt/tools/five_check.py <worktree>` lists any file the five execute that a branch changes. B1 touches none.
-- **The short revision** is written: `docs/status/2026-12-16-p3-revision.md`, under its one review and pushed once that's done.
-  - **B17** goes to the audit.
-  - **What the audit needs from me first:** the bar types (in B1), the pin format (B3, today), the specification (B4), and then the intent and trade-record types, first in M2.
-  - **The audit's work lands in** `src/bench/acceptance`, `src/bench/stats`, `src/bench/selftest` and `src/replica`.
+**Two corrections, both mine:**
+- **The fence.** `live-path fence` has been a required check on `dev` since 14 December 17:45 UTC; I added it on your order. My 15 December documents said it wasn't required. #365 records it. It's green and on READY TO MERGE.
+- **I read a stale audit.** My first revision of proposal 3 was written against the audit's `886ef49`. Its review showed the audit had pushed five commits that morning (now `f6fd2c0`). Three of those change my work:
+  - **New entries have not stopped yet.** No single statement does exactly what you asked, so the audit ran none. It put the choice to you, as its question 1.
+  - **FTMO's terms forbid automated reading and copying of its site.** So there is no logger on FTMO's quote stream, and no FTMO symbol data in this public repository; the audit asks you about the existing file.
+    - My B3 brief had copied that file in. I withdrew it before anything was committed.
+  - **07 §13 adds 24 findings from B18,** with fixes that change B4 and B6 to B8. Two of them are your choices, in the audit's question 3: the sizing base and which R the statistics use.
 
-Running now: B1's review, B2 (clocks) and B3 (pins) by agents, and the revision's review. `make check` passed on B1: 166 test files, 3,201 tests passed, 32 expected failures.
+**Done:**
+- **#366,** the bench's draft PR on `feat/bench`, is open. It carries B1 after one review (no Critical or High, two Mediums fixed, the rest in D-54).
+- **B2 (clocks and named times)** is built and rebased: 609 engine and bench tests pass. It now holds the audit's reads of 16 December: the Tokyo close, the Osaka close and the CME settlement windows.
+- **B3 (pins and the data-quality report)** is built and rebased: 143 tests pass, and no FTMO data is in its history.
+- **`five_check.py`** now covers VERDICT §7's whole closed list, plus the build, deploy and kill-switch files.
+  - **B1 touches one of those: the Makefile**, because it runs the kill switch. B1 only adds lint and bench targets, but milestone 1 merges after the pause all the same.
+- **The window sheet** is filled in again for `dev` at `4b9a6bd` (`0f2a354`).
+
+**Running now:** the reviews of B2 and B3, B5 (bars and the look-ahead trap) by an agent, and the second review of the rewritten revision. I push the revision once that review's findings are fixed.
 
 READY TO MERGE
+- #365 `49c8b4e`: docs only. It records that the fence is required (D-48, DEV_SETUP §12, 0015, `CLAUDE.md`'s line). It had one review; three Mediums and three Lows were found and fixed. Checks are green, and it touches no file the five execute.
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
 
-Next action: mine. When B1's review is clean, I push `feat/bench` and open its draft PR. Then I push the revision after its review, and fold in B2 and B3 once they're reviewed. B4 and B5 follow.
+BLOCKED ON YOU
+1. Where should B4's instrument values come from, now that FTMO's data can't be pinned here?
+   Recommended: for gold, build B4 from the values in the audit's own 07a and 07b, cited as the audit's reading of 15 December. Mark unverified what they lack: the lot step, the minimum lot, the triple-swap weekday and the commission basis. Other instruments wait until you read their values from FTMO's page by hand, or until an account exists.
+
+Next action: mine. I fold B2 and B3 into `feat/bench` as their reviews clear and push the revision after its review. Then B4 follows your answer and B5 follows its agent.
