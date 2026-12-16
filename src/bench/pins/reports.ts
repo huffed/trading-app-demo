@@ -24,26 +24,11 @@ function rulesFor(file: PinBars, pin: RegisteredPin): QualityRules {
   return goldRules(file.timeframe);
 }
 
-/** A raw pin holds no bars, so its report says only which bytes it is. */
-function rawReport(pin: RegisteredPin, bytes: number): object {
-  return {
-    format: 1,
-    pin: { id: pin.id, path: pin.path, sha256: pin.sha256 },
-    kind: "raw",
-    bytes,
-    bar_checks: "none: a raw pin holds no bars; the code that reads it checks its content",
-  };
-}
-
-/** The report's text: two-space JSON and a final newline. */
+/** The report's text: two-space JSON and a final newline. A raw pin is refused by `loadPin`. */
 export function reportTextOf(pin: RegisteredPin, root: string): string {
-  const loaded = loadPin(pin, root);
+  const { file } = loadPin(pin, root);
   const identity = { id: pin.id, path: pin.path, sha256: pin.sha256 };
-  const report =
-    loaded.kind === "bars"
-      ? qualityReport(loaded.file, identity, rulesFor(loaded.file, pin))
-      : rawReport(pin, loaded.bytes.length);
-  return `${JSON.stringify(report, null, 2)}\n`;
+  return `${JSON.stringify(qualityReport(file, identity, rulesFor(file, pin)), null, 2)}\n`;
 }
 
 /** Rewrites every registered pin's report under `root`; returns the paths written. */

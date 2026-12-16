@@ -8,7 +8,7 @@ The offline half of Phase E: the adapter that runs a registered rule over pinned
 - `src/bench/`: the offline adapter: pins, the runner, registration and ledgers, statistics, the one-page result. It imports only Node's built-ins, its own files and `src/engine/`.
 - Nothing outside `src/bench/` imports it, so Next never builds it.
 - `src/bench/boundary.test.ts` checks all three rules on every run.
-- `src/bench/pins/`: pinned data (07 R4.1, R4.4). It covers the format for new pins, loading that fails closed, the older pins (read-only), the registry, and the quality reports committed under `data/quality/`. Its README has the format.
+- `src/bench/pins/`: pinned data (07 R4.1, R4.3, R4.4). It covers the format for new pins, loading that fails closed, the protected periods (`protected.ts`), the older pins (read-only), the registry, and the quality reports committed under `data/quality/`. Its README has the format.
 
 ## Rules for code here
 
@@ -17,6 +17,7 @@ The offline half of Phase E: the adapter that runs a registered rule over pinned
 - **No host clock.** Every time is an instant (milliseconds since the epoch) or a wall time in a named zone (`src/engine/time/zoned.ts`). Tests that touch time run under more than one host zone.
 - **Missing data fails closed (07 R2.8).** No fallback, no substitute provider, no stale bar.
 - **A pin is immutable.** A new pin is a new file, re-hashed on every load (07 R4.1).
+- **No protected bar enters the repository (07 R4.3).** The hold-out and the locked windows are in `src/bench/pins/protected.ts`; the bar writer and every bar read refuse a bar inside them. Raw pins, whose dates cannot be read, are neither written nor registered. All of them wait for the protected store (B11).
 
 ## Commands
 

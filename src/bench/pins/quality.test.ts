@@ -4,8 +4,11 @@ import { type QualityRules, goldRules, qualityReport } from "./quality";
 import { bar } from "./testing";
 
 const PIN = { id: "test", path: "test.json", sha256: "0".repeat(64) };
-const report = (bars: Bar[], timeframe: Timeframe = "H1", rules?: QualityRules) =>
-  qualityReport({ ticker: "XAU/USD", timeframe, price: "mid", bars }, PIN, rules);
+const report = (
+  bars: Bar[],
+  timeframe: Timeframe = "H1",
+  rules: QualityRules = goldRules(timeframe)
+) => qualityReport({ ticker: "XAU/USD", timeframe, price: "mid", bars }, PIN, rules);
 const at = (...times: string[]): Bar[] => times.map((t) => bar(t));
 
 // Thursday 16:00 and 18:00, Friday 16:00, Sunday 18:00, New York: one daily break, one other gap, one weekend.
@@ -115,6 +118,17 @@ describe("the data-quality report's findings and rules (07 R4.4)", () => {
       examples: 1,
     });
     expect(r.weekend_bars).toEqual({ count: 3, examples: [WEEKEND[1]] });
+  });
+
+  it("has no default rules: the caller names whose market they are", () => {
+    const series = {
+      ticker: "XAU/USD",
+      timeframe: "H1",
+      price: "mid",
+      bars: at(...WEEKEND),
+    } as const;
+    // @ts-expect-error -- `rules` is required; the strict typecheck fails here if it becomes optional again.
+    expect(() => qualityReport(series, PIN)).toThrow(TypeError);
   });
 
   it("is the same under any host zone (07 R3.1)", () => {

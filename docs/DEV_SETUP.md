@@ -454,7 +454,7 @@ pnpm exec vitest run tests/ops/backup-script.test.ts   # the script against stan
 - **Pins:**
   - New pins go in `data/pins/`, each beside its `<file>.manifest.json`. `src/bench/pins/README.md` has the format.
   - The bench reads only the pins in `src/bench/pins/registry.ts`, each re-hashed on every load.
-  - No bar from the hold-out or the locked windows enters the repository: the writer and every read refuse one (`src/bench/pins/protected.ts`, 07 R4.3). Those bars go only to the protected store, a later unit.
+  - No bar from the hold-out or the locked windows enters the repository (`src/bench/pins/protected.ts`, 07 R4.3). The bar writer and every bar read refuse one. Raw pins, whose dates cannot be read, are neither written nor registered; they wait for the protected store, a later unit (B11), with those bars. A test fails on any file in `data/pins/` or `data/quality/` that the registry does not name.
   - Every registered pin has a quality report at `data/quality/<id>.json`, and `make bench` fails while one is stale. `make bench-quality` rewrites them all.
   - Prettier ignores both folders, and `.gitattributes` marks them `-text`: the pins are hashed byte for byte and the reports are compared byte for byte.
 - **How it is built:** on the integration branch `feat/bench`, with a draft PR to `dev` so CI runs on every push. Each unit is reviewed as a PR would be; it reaches `dev` in a few milestone PRs the operator approves.

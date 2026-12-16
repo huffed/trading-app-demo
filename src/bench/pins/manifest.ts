@@ -149,6 +149,7 @@ function refuseCredentials(json: Json, where: string): void {
   const texts = [
     ...textsUnder(json.source, "source"),
     ...textsUnder(json.fetched_by, "fetched_by"),
+    ...textsUnder(json.notes, "notes"),
   ];
   const found = texts.find(([, text]) => CREDENTIAL.test(text));
   if (found !== undefined) {

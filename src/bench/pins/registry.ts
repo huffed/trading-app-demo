@@ -5,13 +5,15 @@
  * rewritten without changing this file, in review. A bar pin's entry also
  * names the ticker, timeframe and price it must hold.
  *
- * Kinds: "bars" and "raw" are the format in README.md here; "legacy-bars" is
- * the older embedded format of scripts/canonical/data (legacy.ts).
+ * Kinds: "bars" is the format in README.md here; "legacy-bars" is the older
+ * embedded format of scripts/canonical/data (legacy.ts). "raw" exists only to
+ * be refused: a raw pin's dates cannot be checked against the protected
+ * periods (07 R4.3), so raw pins wait for B11's protected store.
  */
 import { join } from "node:path";
 import { type BarSeries, type PriceSide, type Timeframe } from "../../engine/bars/bar";
 import { readLegacyPin } from "./legacy";
-import { type PinBars, loadRawPin, readBarPin, seriesOf } from "./load";
+import { type PinBars, readBarPin, seriesOf } from "./load";
 import { refuse } from "./manifest";
 
 export interface ExpectedSeries {
@@ -52,7 +54,25 @@ const gold = (timeframe: Timeframe): ExpectedSeries => ({
   price: "mid",
 });
 
-export const PINS: readonly RegisteredPin[] = [
+const RAW_REFUSED =
+  "is a raw pin: its dates cannot be checked against the protected periods (07 R4.3), so raw pins are not registered until B11's protected store";
+
+/** The registry's own rules, checked as it loads: no raw pin, and each id, path and hash at most once. */
+export function checkRegistry(pins: readonly RegisteredPin[]): readonly RegisteredPin[] {
+  for (const pin of pins) {
+    if (pin.kind === "raw") refuse(pin.id, RAW_REFUSED);
+  }
+  for (const key of ["id", "path", "sha256"] as const) {
+    const seen = new Set<string>();
+    for (const pin of pins) {
+      if (seen.has(pin[key])) refuse(pin.id, `repeats the ${key} of another registered pin`);
+      seen.add(pin[key]);
+    }
+  }
+  return pins;
+}
+
+export const PINS: readonly RegisteredPin[] = checkRegistry([
   {
     id: "xau-usd-d-oanda-2026-07-09",
     path: "scripts/canonical/data/xau-usd-d-pinned.json",
@@ -81,11 +101,13 @@ export const PINS: readonly RegisteredPin[] = [
     sha256: "05893c83880e01970cdc5512a60f032ff5b887bcc9d2ba14217fda6bd4d8676d",
     series: gold("M30"),
   },
-];
+]);
 
-export type LoadedPin =
-  | { readonly pin: RegisteredPin; readonly kind: "bars"; readonly file: PinBars }
-  | { readonly pin: RegisteredPin; readonly kind: "raw"; readonly bytes: Buffer };
+export interface LoadedPin {
+  readonly pin: RegisteredPin;
+  /** In file order; `barsOf` makes it a BarSeries. */
+  readonly file: PinBars;
+}
 
 export function registeredPin(id: string): RegisteredPin {
   const pin = PINS.find((p) => p.id === id);
@@ -96,7 +118,7 @@ export function registeredPin(id: string): RegisteredPin {
 function checkRegistered(
   path: string,
   loaded: { manifest: { sha256: string }; manifestSha256: string },
-  pin: BarsEntry | RawEntry
+  pin: BarsEntry
 ): void {
   if (loaded.manifest.sha256 !== pin.sha256) {
     refuse(
@@ -127,24 +149,19 @@ export function loadPin(pin: RegisteredPin, root: string): LoadedPin {
   switch (pin.kind) {
     case "legacy-bars": {
       const file = readLegacyPin(path, pin.sha256).file;
-      return { pin, kind: "bars", file: checkExpected(file, pin.series, path) };
+      return { pin, file: checkExpected(file, pin.series, path) };
     }
     case "bars": {
       const loaded = readBarPin(path);
       checkRegistered(path, loaded, pin);
-      return { pin, kind: "bars", file: checkExpected(loaded.file, pin.series, path) };
+      return { pin, file: checkExpected(loaded.file, pin.series, path) };
     }
-    case "raw": {
-      const loaded = loadRawPin(path);
-      checkRegistered(path, loaded, pin);
-      return { pin, kind: "raw", bytes: loaded.bytes };
-    }
+    case "raw":
+      return refuse(pin.id, RAW_REFUSED);
   }
 }
 
-/** The bars of a registered pin as a BarSeries (`barsOf(registeredPin(id), root)`): refuses a raw pin, a duplicate or a step back. */
+/** The bars of a registered pin as a BarSeries (`barsOf(registeredPin(id), root)`): refuses a duplicate or a step back. */
 export function barsOf(pin: RegisteredPin, root: string): BarSeries {
-  const loaded = loadPin(pin, root);
-  if (loaded.kind !== "bars") return refuse(pin.id, "is a raw pin, not bars");
-  return seriesOf(loaded.file, join(root, pin.path));
+  return seriesOf(loadPin(pin, root).file, join(root, pin.path));
 }

@@ -84,8 +84,10 @@ export function jsonOf(bytes: Uint8Array, where: string): unknown {
   if (BOM.every((byte, i) => bytes[i] === byte)) refuse(where, "starts with a byte-order mark");
   try {
     return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
-  } catch (error) {
-    return refuse(where, "is not UTF-8 JSON", error);
+  } catch {
+    // The parser's message quotes the text, which may be a manifest's secret or a protected price:
+    // neither it nor the error is passed on.
+    return refuse(where, "is not UTF-8 JSON");
   }
 }
 

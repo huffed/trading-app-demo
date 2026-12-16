@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { loadBarPin, loadRawPin, readBarPin } from "./load";
 import { manifestPathOf } from "./manifest";
-import { FACTS, ORIGIN, SERIES, bar, barFile, plant, tempDir } from "./testing";
-import { writeBarPin, writeRawPin } from "./write";
+import { FACTS, ORIGIN, SERIES, bar, barFile, plant, plantRaw, tempDir } from "./testing";
+import { writeBarPin } from "./write";
 
 const dir = tempDir();
 afterAll(() => {
@@ -148,17 +148,18 @@ describe("nothing is dropped, sorted or repaired (07 R4.4)", () => {
     );
     expect(() => loadBarPin(extra)).toThrow(/the bar file has keys it does not allow: note/);
     const bom = nextPath("bom");
-    plant(bom, `﻿${barFile({ t: FACTS.last_open, o: 1, h: 1, l: 1, c: 1, v: 1 })}`);
+    const mark = String.fromCharCode(0xfeff);
+    plant(bom, `${mark}${barFile({ t: FACTS.last_open, o: 1, h: 1, l: 1, c: 1, v: 1 })}`);
     expect(() => loadBarPin(bom)).toThrow(/starts with a byte-order mark/);
   });
 });
 
-describe("a raw pin loads only as pinned (07 R4.1)", () => {
+describe("a raw pin, planted in a temporary folder, reads only as pinned (07 R4.1)", () => {
   const bytes = Buffer.from('{"any":"bytes"}\n');
 
-  it("loads its exact bytes, and refuses one changed byte", () => {
+  it("reads its exact bytes, and refuses one changed byte", () => {
     const path = join(dir, "raw.json");
-    writeRawPin(path, bytes, ORIGIN);
+    plantRaw(path, bytes);
     expect(loadRawPin(path).bytes.equals(bytes)).toBe(true);
     writeFileSync(path, Buffer.from('{"any":"bytez"}\n'));
     expect(() => loadRawPin(path)).toThrow(/raw\.json: sha256 .* is not the manifest's/);
@@ -166,8 +167,27 @@ describe("a raw pin loads only as pinned (07 R4.1)", () => {
 
   it("refuses a raw pin read as bars, and a bar pin read as raw", () => {
     const raw = join(dir, "raw-kind.json");
-    writeRawPin(raw, bytes, ORIGIN);
+    plantRaw(raw, bytes);
     expect(() => loadBarPin(raw)).toThrow(/is a raw pin, not bars/);
     expect(() => loadRawPin(goodPin())).toThrow(/is a bars pin, not raw/);
+  });
+});
+
+describe("a manifest that is not JSON is refused without repeating it", () => {
+  it("names the manifest but neither quotes its text nor passes on the parser's error", () => {
+    const path = goodPin();
+    writeFileSync(manifestPathOf(path), '{"fetched_by": token-abc123}');
+    const error = (() => {
+      try {
+        loadBarPin(path);
+      } catch (thrown) {
+        return thrown;
+      }
+      return undefined;
+    })();
+    expect(error).toBeInstanceOf(Error);
+    expect(String(error)).toMatch(/manifest\.json: is not UTF-8 JSON$/);
+    expect(String(error)).not.toMatch(/abc123/);
+    expect((error as Error).cause).toBeUndefined();
   });
 });

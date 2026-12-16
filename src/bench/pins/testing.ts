@@ -52,23 +52,30 @@ export const FACTS = {
   count: 3,
 };
 
-/** Writes `text` and a bars manifest that matches its bytes, with `over` laid over the manifest. */
-export function plant(path: string, text: string, over: Json = {}): void {
-  const bytes = Buffer.from(text, "utf8");
+/** Writes `bytes` and a manifest that matches them, with `fields` laid over the common ones. */
+function plantBytes(path: string, bytes: Uint8Array, fields: Json): void {
   writeFileSync(path, bytes);
   const manifest = {
     format: 1,
     file: basename(path),
-    kind: "bars",
     bytes: bytes.length,
     sha256: sha256Hex(bytes),
     source: ORIGIN.source,
     fetched_at: ORIGIN.fetchedAt,
     fetched_by: ORIGIN.fetchedBy,
-    series: FACTS,
-    ...over,
+    ...fields,
   };
   writeFileSync(manifestPathOf(path), JSON.stringify(manifest));
+}
+
+/** Writes `text` and a bars manifest that matches its bytes, with `over` laid over the manifest. */
+export function plant(path: string, text: string, over: Json = {}): void {
+  plantBytes(path, Buffer.from(text, "utf8"), { kind: "bars", series: FACTS, ...over });
+}
+
+/** A raw pin in a temporary folder, for the reader's tests: nothing in the repository writes one (07 R4.3). */
+export function plantRaw(path: string, bytes: Uint8Array): void {
+  plantBytes(path, bytes, { kind: "raw" });
 }
 
 /** A bar file around one bar object, as text, for planting malformed bars. */

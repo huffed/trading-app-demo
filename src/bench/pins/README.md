@@ -19,29 +19,41 @@ A pin is a file of market data whose exact bytes are hashed, so that every resul
 
 ## The hold-out and the locked windows (07 R4.3)
 
-**Protected bars never enter this repository.** They go only to the protected store, which a later unit (B11) builds. The bounds are the audit's, in `review/locked-window.md` at f6fd2c0 (its ruling of 16 December 2026). Both are in one constant, `PROTECTED_PERIODS` in `protected.ts`, for B11 to reuse.
+**Protected bars never enter this repository.** They go only to the protected store, which a later unit (B11) builds. The bounds are the audit's, in `review/locked-window.md` at f6fd2c0 (its ruling of 16 December 2026), and are held in one constant, `PROTECTED_PERIODS` in `protected.ts`, for B11 to reuse.
+
+**Every ticker.** The ruling is about gold. Until the audit rules on another market, the same periods apply to every ticker: that fails closed.
 
 | Period | A bar is protected when it… |
 |---|---|
 | The hold-out | opens before `2015-01-01T00:00:00.000Z` |
 | The locked windows | closes after `2026-07-12T22:00:00.000Z`, the Sunday reopen |
+| After the in-sample end, whatever its timeframe label | opens at or after `2026-07-10T21:00:00.000Z` |
+| Unknown | has a close (open plus timeframe) that is not a finite instant |
 
 - **The locked windows:**
   - the first runs from the Sunday reopen to 28 October 2026 and extends forward as time passes;
   - the second, pinned on 11 December, lies inside it.
 - **Why the close and not the open:** on OANDA's grid a D or H4 bar opens at 21:00 UTC that Sunday and holds Monday's prices.
-- **The edge of the in-sample data:** its last bar closes at 21:00 UTC on Friday 10 July. The M30 and H1 gold pins end there; M30 holds 42 bars and H1 21 bars dated 10 July in UTC. Under the ruling those bars are in-sample, and no pin is rewritten. The D and H4 pins end on 7 and 9 July.
+- **Why a guard from the in-sample end:** a bar's close comes from its timeframe label, and a label can be wrong. An H4 bar labelled M30 opening at 21:00 UTC that Sunday would seem to close at 21:30, before the reopen.
+  - So any bar that opens at or after the last in-sample close, 21:00 UTC on Friday 10 July (the M30 pin's last close), is refused whatever its label.
+  - Gold trades no bar between then and the reopen, so the guard changes nothing for a true series or for the four pins.
+- **The edge of the in-sample data:** the M30 and H1 gold pins end at that close; M30 holds 42 bars and H1 21 bars dated 10 July in UTC. Under the ruling those bars are in-sample, and no pin is rewritten. The D and H4 pins end on 7 and 9 July.
 - **Who refuses a protected bar:**
   - `writeBarPin` refuses to write it;
   - every bar-pin read refuses it, naming the bar and the rule;
-  - a registry test requires every registered bar pin to lie wholly outside both periods.
-- **A raw pin's dates** cannot be read by the code. Review checks that a raw pin holds nothing from a protected period.
+  - a registry test requires every registered bar pin to lie wholly outside the periods.
+- **Raw pins are not written or registered at all.** Their dates cannot be read, so nothing could show that one holds no protected price.
+  - `writeRawPin` always refuses.
+  - The registry refuses any `raw` entry, both when it loads and in `loadPin`.
+  - Raw pins wait for B11's protected store. `loadRawPin` remains only to read pins the tests plant in a temporary folder.
+- **Nothing unregistered:** a test fails on any file in `data/pins/` or `data/quality/` that is not a registered pin, its manifest or its report.
+- **Not built yet:** 07 R4.3(a), a test that greps the tree for a known protected price. It needs a price from the protected data, which only B11's store will hold (`docs/DEBT.md` D-55).
 
 ## The format for new pins
 
 A new pin is two files in `data/pins/`:
 
-- **the pin**, any bytes: a provider's response as it came, or a bar file (below);
+- **the pin**: a bar file (below). Raw pins, a provider's response kept as it came, are refused until B11 (above);
 - **its manifest**, `<the pin's full file name>.manifest.json`. The full name is kept, extension and all, so `x.csv` and `x.json` can never share a manifest.
 
 **Naming.** Name a pin `<what>-<provider>-<first day>-<last day>.<extension>`, by the UTC days its data spans, all lower case. For example, `xau-usd-m30-bid-oanda-2015-01-02-2026-07-10.json` has the manifest `xau-usd-m30-bid-oanda-2015-01-02-2026-07-10.json.manifest.json`. A pin is never edited or replaced: data fetched again is a new file, with a suffix if its name would repeat one.
@@ -54,7 +66,7 @@ A JSON object. Every field is required except `notes`, and any other key is refu
 |---|---|
 | `format` | `1`, the version of this manifest format |
 | `file` | The pin's file name, without its folder |
-| `kind` | `"bars"` for a bar file, `"raw"` for anything else |
+| `kind` | `"bars"` for a bar file; `"raw"` (anything else) is read only in tests until B11 |
 | `bytes` | The pin's size in bytes |
 | `sha256` | SHA-256 of the pin's exact bytes, 64 lower-case hex digits (`shasum -a 256 <file>`) |
 | `source` | An object: `provider` (text), `request` (text: the URL or the call made), `parameters` (an object: what was asked for, such as the price side, the alignment, whether incomplete candles were dropped). Further keys are kept as written, for example response headers or where a copy came from |
@@ -63,7 +75,9 @@ A JSON object. Every field is required except `notes`, and any other key is refu
 | `series` | Only for `"bars"`: exactly `ticker`, `timeframe`, `price`, `first_open`, `last_open`, `count`, which must agree with the bar file |
 | `notes` | Optional text |
 
-**Never a credential.** A manifest never holds a key, token, password or account number, in `request`, anywhere else in `source`, or in `fetched_by`. The repository is public. The loader refuses any key or text there matching `api[_-]?key`, `token`, `secret`, `authori[sz]ation`, `password` or `bearer`, in any case. It names where the match is, never the text.
+**Never a credential.** A manifest never holds a key, token, password or account number, in `request`, anywhere else in `source`, in `fetched_by` or in `notes`. The repository is public.
+- The loader refuses any key or text in those fields matching `api[_-]?key`, `token`, `secret`, `authori[sz]ation`, `password` or `bearer`, in any case. It names where the match is, never the text.
+- A manifest that is not valid JSON is refused as "not UTF-8 JSON". Neither the parser's message nor its error is passed on, since that message quotes the text.
 
 ### A bar file
 
@@ -99,14 +113,22 @@ The shape is the one the bench was asked for. I found no reason to change it. Th
 
 ### Writing one
 
-From TypeScript, use `writeBarPin(path, bars, origin)` or `writeRawPin(path, bytes, origin)`. Each:
+From TypeScript, use `writeBarPin(path, bars, origin)`. It:
 1. checks everything first, protected bars and credentials included;
 2. validates the manifest's exact text;
 3. refuses if either the pin or its manifest already exists;
-4. writes the pin and then the manifest, with an exclusive create, so nothing is overwritten. If the manifest write fails, the pin is removed;
+4. writes the pin and then the manifest, each with an exclusive create, so nothing is overwritten;
 5. reads the pin back before returning it, in file order.
 
-Written by other means, a pin must load through `readBarPin` or `loadRawPin` before it is registered.
+**If the manifest write fails** (step 4), the pin goes and the write's own error is raised.
+- When the manifest appeared since the check (`EEXIST`), that manifest is not this call's, and is kept.
+- On any other failure, the partly written manifest goes too.
+- A removal that fails does not replace the write's error.
+- The file operations come through `PinIo`, which tests replace to fail one at a chosen moment.
+
+`writeRawPin` always refuses (above).
+
+Written by other means, a bar pin must load through `readBarPin` before it is registered.
 
 ## Reading refuses, and names the file
 
@@ -128,7 +150,8 @@ Every refusal is an error starting `pin <path>:`. A pin is refused when:
 
 Through the registry, a pin is also refused when:
 - the pin's SHA-256 or its manifest's own SHA-256 is not the one registered, so a pin rewritten together with its manifest still fails;
-- its ticker, timeframe or price is not the registry's.
+- its ticker, timeframe or price is not the registry's;
+- it is a raw pin.
 
 ### Two ways to read bars
 
@@ -170,6 +193,7 @@ These files are never written here. The hooks refuse it, and pins are immutable.
 ### Gold's rules, on OANDA's grid
 
 The weekend and break rules below are **gold's**, as OANDA's grid has them: bars aligned to 17:00 New York, the week closing Friday 17:00 and reopening Sunday, and a daily break from 17:00 to 18:00 (FTMO's break is the same hour).
+- `qualityReport` has no default rules: its caller passes them (`goldRules` for gold).
 - Each report says so in its `rules.market`.
 - `reports.ts` refuses to report on any other ticker until it has rules of its own.
 - A pin on another grid still gets sensible weekend bars, since a bar must lie wholly in the weekend. Its gaps and break bars are read against gold's hours.
@@ -219,10 +243,12 @@ The thresholds are a parameter (`QualityRules.spikeMove`). A flagged bar is not 
 
 - an `id`; the four older pins' ids carry the day they were fetched;
 - a `path` from the repository root;
-- a `kind`: `bars`, `raw`, or `legacy-bars` for the older format;
+- a `kind`: `bars`, or `legacy-bars` for the older format (`raw` exists only to be refused);
 - the `sha256` of the file's bytes;
-- for `bars` and `raw`, the `manifestSha256` of the manifest's bytes;
-- for bar pins, the `series` it must hold: ticker, timeframe, price.
+- for `bars`, the `manifestSha256` of the manifest's bytes;
+- the `series` it must hold: ticker, timeframe, price.
+
+**When the registry loads,** `checkRegistry` refuses a `raw` entry and any id, path or hash that appears twice.
 
 **To add a pin:**
 1. Write it with `write.ts`, or by hand to the format above.
@@ -230,8 +256,11 @@ The thresholds are a parameter (`QualityRules.spikeMove`). A flagged bar is not 
 3. Run `make bench-quality`.
 4. Commit the pin, its manifest, the entry and its report together.
 
-**No raw pin is registered yet.** FTMO's public symbol data (07 R4.2's source) was meant to be the first. On 16 December the audit found that FTMO's terms (Challenge T&Cs 9.4.3, 9.4.5, 9.4.6) bar copying its site content, so it is not in the repository. The raw path is tested on pins the tests write to a temporary folder.
+**No raw pin is registered**, nor can be until B11 (above). FTMO's public symbol data (07 R4.2's source) was meant to be the first. On 16 December the audit found that FTMO's terms (Challenge T&Cs 9.4.3, 9.4.5, 9.4.6) bar copying its site content, so it is not in the repository either way.
 
-**What guards `data/pins` today.** The hooks refuse writes to `scripts/canonical/data` but not yet to `data/pins` (`docs/DEBT.md` D-55). Here the guards are the registry's two hashes and review.
+**What guards `data/pins` today.** The hooks refuse writes to `scripts/canonical/data` but not yet to `data/pins` (`docs/DEBT.md` D-55). Here the guards are:
+- the registry's two hashes;
+- the test that fails on any file there the registry does not name;
+- review.
 
 `.gitattributes` marks `data/pins` and `data/quality` `-text`, so git never converts their line endings.

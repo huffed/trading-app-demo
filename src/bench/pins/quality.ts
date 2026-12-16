@@ -4,8 +4,9 @@
  * It describes and decides nothing. Before a run, a registration names the rule
  * it applies to each kind of finding (keep, drop, or leave out the trades that
  * touch it); the loader never repairs a series. README.md here defines each
- * finding. The default rules are gold's (XAU/USD) on OANDA's grid; reports.ts
- * refuses any other ticker until it has rules. In short, on the New York wall
+ * finding. The only rules so far are gold's (XAU/USD) on OANDA's grid
+ * (`goldRules`); reports.ts refuses any other ticker until it has rules of its
+ * own, and the caller always passes the rules. In short, on the New York wall
  * clock (America/New_York, through src/engine/time/zoned.ts, so DST moves the
  * windows and the host zone plays no part):
  * - a weekend bar lies wholly from Friday 17:00 to Sunday 17:00;
@@ -257,13 +258,13 @@ function rulesOf(rules: QualityRules): QualityReport["rules"] {
 
 /**
  * The report on a pin's bars in file order (`readBarPin`, not a BarSeries, so
- * duplicates and steps back are counted, not refused). `rules` default to
- * gold's on OANDA's grid and the audit's spike thresholds.
+ * duplicates and steps back are counted, not refused). `rules` are required:
+ * the caller names whose market they are (`goldRules` for gold on OANDA's grid).
  */
 export function qualityReport(
   series: PinBars,
   pin: PinIdentity,
-  rules: QualityRules = goldRules(series.timeframe)
+  rules: QualityRules
 ): QualityReport {
   const bars = series.bars;
   const frame = TIMEFRAME_MINUTES[series.timeframe];
