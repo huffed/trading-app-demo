@@ -97,6 +97,10 @@ describe.each(HOST_ZONES)("refusals, host zone %s", (hostZone, offsetJan2026) =>
     expect(() => namedTimeInstant("osaka-nikkei-futures-close", "2024-11-04", ALLOW)).toThrow(
       /no range of osaka-nikkei-futures-close/
     );
+    // Listed by 07 R3.2 but not recorded as read, so refused unless the caller allows it.
+    expect(() => namedTimeInstant("osaka-nikkei-futures-close", "2026-03-09")).toThrow(
+      /unverified/
+    );
   });
 });
 
@@ -117,7 +121,6 @@ describe.each(HOST_ZONES)("which ranges are verified, host zone %s", (hostZone, 
     );
     expect(verified).toEqual([
       "tokyo-close 2024-11-05 exchange 2026-12-16",
-      "osaka-nikkei-futures-close 2024-11-05 exchange 2026-12-16",
       "comex-gold-settlement 2026-12-16 exchange 2026-12-16",
       "comex-silver-settlement 2026-12-16 exchange 2026-12-16",
       "nymex-platinum-settlement 2026-12-16 exchange 2026-12-16",

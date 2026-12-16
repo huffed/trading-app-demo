@@ -103,8 +103,10 @@ const TSE_CLOSE = read(
 const TSE_CLOSE_BEFORE = read(
   `${JPX}: the read gives when the 15:00 close ended (1 November 2024), not since when it held; read JPX's earlier trading hours before a rule uses it`
 );
-const OSE_CLOSE = read(
-  `${JPX}: the Osaka Exchange's Nikkei 225 futures day session closes with an auction at 15:45 since 5 November 2024, as ${AUDIT_07} records it (the MM draft lists the pages, not this close); its close before then was not read`
+// 07 R3.2 lists this close beside the JPX read of 16 December, but neither it nor the MM draft records a read of it,
+// so it stays unverified until it is read from JPX.
+const OSE_CLOSE = memory(
+  `the Osaka Exchange's Nikkei 225 futures day session closes with an auction at 15:45 since 5 November 2024, as ${AUDIT_07} lists it; no read of this close is recorded (the MM draft lists JPX's pages, not this close); read it from JPX before a rule uses it; its close before then was not read`
 );
 
 const REGISTRY = [
@@ -126,7 +128,7 @@ const REGISTRY = [
   {
     id: "osaka-nikkei-futures-close",
     zone: TOKYO,
-    ranges: [{ from: "2024-11-05", at: "15:45", source: OSE_CLOSE, verified: true }],
+    ranges: [{ from: "2024-11-05", at: "15:45", source: OSE_CLOSE, verified: false }],
   },
   cmeSettlement("comex-gold-settlement", ["13:29", "13:30"], "gold, version 10 (2026-04-15)", {
     kind: "paper",
