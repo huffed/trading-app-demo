@@ -178,7 +178,7 @@ A rule is four numbers:
    - A rule with no edge, at 1% risk and 25 trades a month, is funded on its first attempt 30% of the time. On average it ends 24 months **ahead** by $4,206 on one $100K account, after buying 4.15 challenges.
    - At σ = 1.75 the same is +$12,306 after 9.29 challenges.
    - The reason is FTMO's shape. A funded account can lose at most 10% before it ends, while every gain above $20 is paid out and the account starts again. A zero-edge rule is worth about 8% of the account to the trader over its life, plus the refund, by the arithmetic of a fair game stopped at the floor.
-   - **So payouts, passes and months to funded are not evidence of an edge.** Only a forward test against the rule's own registered numbers is.
+   - **So payouts, passes and months to funded are not evidence of an edge.** Only registered out-of-sample evidence is (§3, revised 16 December).
    - The high-risk version of this, buying and blowing accounts one after another, is what FTMO forbids as "account rolling" (§1, practice 6). At 2% risk the no-edge rule buys from 3.4 challenges in 24 months (5 trades a month) to 27 (40 a month) (JSON).
 2. **Below about 0.05R, risk decides the result, not the rule.**
    - At 0.5% risk a no-edge rule is rarely funded and loses its fee.
@@ -197,9 +197,116 @@ A rule is four numbers:
 
 ---
 
-## 3. The lines: the smallest edge that is worth trading and provable
+## 3. The lines (revised 16 December 2026): evidence counted together
 
-### Provable
+**What changed.** On 15 December the operator adopted the provable lines below as the pass lines of the forward test. On 16 December the operator withdrew them as that test's burden, and set the direction this section designs:
+- the hold-out leg carries the proof of an edge;
+- the forward test shows parity and that the edge has not gone;
+- the in-sample kill is the higher of "worth trading" and what the hold-out can detect;
+- all the out-of-sample evidence is counted together.
+
+**Why the old lines asked too much.** μ/σ ≥ 2.487/√bets is the same as an annualised Sharpe ratio of at least 2.487/√(years), whatever the trade rate: 3.52 for 6 months, 2.49 for 12 and 2.03 for 18. "Worth trading" (below) sits near a Sharpe ratio of 1.
+- As the drafts stood, the in-sample kill was the 18-month line and the forward test had to pass the 12-month one.
+- So a rule with a true Sharpe ratio of 1.5 reached the challenge decision **1.6%** of the time, and one of 1.0 almost never: 0 to 0.03% across the cells (table below, last column).
+
+### The unit
+
+**Every line is an annualised Sharpe ratio (SR) of net results:** SR = (μ/σ per bet) × √(bets a year).
+- A registration converts each line to μ/σ per bet with its **in-sample count of bets a year**. That count is made from the signals before any return is computed.
+- For a multi-market rule the bet is the day (07 R6.3), at about 252 a year.
+
+### The two lines
+
+- **W, worth trading: SR 1.0.**
+  - The cells of "Worth trading" below sit between SR 0.63 and 1.34 once converted. They are 0.05 or 0.10 in μ, on a grid with steps of 0.05, so the conversion is coarse:
+    - 15 bets a month: 1.34 at σ 1.0, 0.77 at σ 1.75;
+    - 25 bets a month: 0.87 and 0.99;
+    - 40 bets a month: 1.10 and 0.63.
+  - 1.0 is the round number in the middle.
+- **H, what the hold-out can detect:** H = 2.487 / √(hold-out years). That is the edge the hold-out's one-sided 5% test finds with 80% power.
+  - Gold's hold-out (2007–2014, 8 years): **H = 0.88.**
+  - A market with 5 years: 1.11. With 3 years: 1.44.
+- **K, the in-sample kill line:** K = max(W, H). For gold, K = 1.0.
+
+### The legs, in order
+
+1. **In-sample** (2015-01-01 to the pins' last bar, 11.5 years).
+   - **Stop if the one-sided 90% upper bound of the SR is below K.** On gold that means stop if the estimate is below K − 1.2816/√11.53 = **0.62** in SR.
+   - The upper bound is used, not the estimate: "below the line" read as the estimate would stop half the rules that sit exactly at the line. With the bound, a rule at SR 1.0 continues 90% of the time, against 50% with the estimate (table).
+   - **This is my departure from the operator's wording, for the false-kill reason the operator gave.**
+2. **Hold-out** (pre-registered, run once; 07 R5.2).
+   - **Passes if the one-sided 95% lower bound of the mean per bet is above 0,** by the circular block bootstrap by day (07 R6).
+   - Fails or "not shown out of sample": **stop.** This leg is the proof of an edge.
+3. **Forward test,** on the new engine's paper, for **at least 6 months and at least 50 bets.**
+   - **The locked windows join it for the final candidate only** (the standing rule), read once at the end. Their bets and the forward test's are the "recent" evidence.
+   - **Parity (07 R7.5).** The engine's trades must match the bench's replay of the same weeks, trade for trade. A mismatch is an engine defect, not the rule's: it is fixed and the forward test restarts.
+   - **The edge has not gone.** Fails if the recent evidence's one-sided 90% upper bound of the SR is below W. Put plainly: stop when the recent evidence says, at 90%, that the rule is below worth trading.
+   - **Evidence counted together.** The hold-out and the recent bets are pooled, and their one-sided 95% lower bound must be above 0.
+   - **Checkpoints during the forward test look at parity only,** not at the edge. So no multiple-look correction is needed. There is no early pass.
+4. **Both hold:** the operator's challenge decision, with §2's tables read at the pooled out-of-sample estimate, the no-edge rows included.
+
+### How often a rule reaches the decision
+
+Simulated: `pnpm exec tsx review/scripts/07a-evidence-design.ts`, seed 20261216, 20,000 runs a cell, about 1 s, writing `review/results/07a-evidence-design.json`.
+- **The model:** two-point bets, as in §2. The tests use the normal approximation on independent bets, which the bench's block bootstrap widens a little where bets cluster.
+- **The cell shown:** σ 1.0, 15 bets a month, an 8-year hold-out, a 6-month forward test, the locked windows (0.43 years) included.
+- **Across 6 to 40 bets a month, and σ 1.0 or 1.75,** every figure stays within about two points of this cell, because SR units absorb the trade rate. At 6 bets a month, the 50-bet minimum makes the forward test 9 months.
+
+| True SR | In-sample continues | Hold-out passes | Forward fails, given the hold-out passed | **Reaches the decision** | Withdrawn design |
+|---|---|---|---|---|---|
+| 0 (no edge) | 1.8% | 5.0% | 36% | **0.05%**; **3.0% given it reached the hold-out** | 0 |
+| 0.5 | 34% | 41% | 22% | **11%** | 0 |
+| 1.0 | 91% | 88% | 11% | **71%** | 0 |
+| 1.5 | 99.8% | 99.5% | 3% | **96%** | 1.6% |
+| 2.0 | 100% | 100% | 1% | **99%** | 28% |
+
+**No edge, per direction.** The in-sample period has been searched over for years, and a direction is chosen because something looked good there. So the in-sample kill cannot be counted on to stop a direction with no edge. The honest figure is the one given that it reached the hold-out:
+- **2.2% to 3.2% per direction,** across all cells;
+- with a clean in-sample, it would be 0.02% to 0.08%.
+
+**No edge, across the directions that have spent a hold-out evaluation,** at 3% each: 1 − 0.97^k.
+
+| Directions | 1 | 3 | 5 | 10 |
+|---|---|---|---|---|
+| At least one no-edge rule reaches the decision | 3% | 9% | 14% | 26% |
+
+**Months from a registered run to the decision.**
+- The bench's legs take days.
+- The forward test takes **6 months**, or 9 at 6 bets a month.
+- The locked windows are read at the end.
+- So the decision comes **6 to 9 months** after registration, against 12 under the withdrawn design.
+- **A 12-month forward test changes little:** a rule at SR 1.0 or 1.5 reaches the decision as often (71% and 96%), and a no-edge rule slightly less often (2.2% to 2.7% given the hold-out, as the forward check catches 43% to 50% of lucky passes instead of 34% to 44%). So 6 months is the default.
+
+**Shorter hold-outs** (a multi-market rule whose markets start later; daily unit, 6-month forward):
+
+| Hold-out years | K | True SR 1.0 reaches | True SR 1.5 reaches | No edge, given the hold-out |
+|---|---|---|---|---|
+| 8 | 1.0 | 71% | 95% | 3.0% |
+| 5 | 1.11 | 51% | 90% | 2.8% |
+| 3 | 1.44 | 21% | 73% | 2.8% |
+
+**Without the locked windows,** a direction that reaches the forward test but is not the final candidate is decided at the forward test alone. At SR 1.0 it reaches the decision 70% of the time, at SR 1.5 93%, and with no edge 3.2% given the hold-out.
+
+### Where it is weaker than the withdrawn lines, and whether that is acceptable
+
+**Where it is weaker:**
+1. **A no-edge rule now gets through.** It does so up to 3% of the time per direction, and about 9% across three directions or 26% across ten. Under the withdrawn lines almost nothing got through, including real edges.
+2. **A small edge (SR 0.5), below worth trading, reaches the decision 11% of the time.**
+3. **The proof rests on 2007–2014.**
+   - An edge that existed then and has gone since is caught only by the forward check, which stops about 40% of no-edge rules in 6 months.
+   - Gold's market then differed from now: other participants, other volatility, other spreads.
+   - This is the main risk. The forward check cannot remove it, only lower it.
+4. **One hold-out period, shared.** Every gold direction spends its own evaluation, but on the same years. Directions that resemble each other get correlated luck, so the across-directions figures are, if anything, low for similar directions.
+5. **The forward test no longer proves an edge by itself.** A forward pass means "consistent and in parity", not "shown".
+
+**Whether it is acceptable: yes, in my view, on the operator's own costs.**
+- **A false kill** under the withdrawn lines was near certain for every edge of SR 1.5 or less, which are the edges published effects suggest.
+- **A false pass costs one fee and some months.** In §2's model a no-edge rule at 1% risk with re-buys even ends 24 months ahead on average (+$4,206 at 25 trades a month, σ 1.0), though re-buying blown accounts is close to what FTMO forbids as account rolling. So the money cost of a false pass is small. Its real cost is the months, and a belief in an edge that is not there. The decision is the operator's either way.
+- **Two guards keep it that way:**
+  - **The trial and hold-out ledgers count every direction that spent a hold-out.** The across-directions figure above is reported with every decision, for the count at that time.
+  - **The edge check keeps running after a challenge starts.** A funded account's trades are recent evidence too. When their one-sided 90% upper bound falls below W, the rule stops.
+
+### The provable lines (information only; withdrawn on 16 December as the forward test's burden)
 
 A forward test proves an edge when the one-sided 95% test on its mean R per bet passes. With 80% power that needs:
 
@@ -235,25 +342,25 @@ From the tables, the smallest μ in the simulated grid (0, 0.05, 0.10, …) that
 | 25 | 0.05 (1%: +$12,885; 75%) | 0.10 (+$21,348; 94%) |
 | 40 | 0.05 (1%: +$21,424; 89%) | 0.05 (+$12,105; 96%) |
 
-### The lines
+### The lines a registration states (replacing "How research is held to them")
 
-**In every cell the provable line is above the worth-trading line, so provability decides.** The smallest edge both worth trading and provable is the provable μ above:
+- **Stated in the registration:** its expected bets a year and its hold-out years.
+- **Fixed before any return:** its in-sample count of bets a year, and with it, in μ/σ per bet:
+  - K;
+  - the in-sample stop threshold, K − 1.2816/√(in-sample years);
+  - W, for the forward check.
+- **For gold at 8 years of hold-out,** K = W = 1.0:
 
-| Forward test of | 15 bets a month | 25 bets a month | 40 bets a month |
-|---|---|---|---|
-| 6 months | μ/σ ≥ 0.26 | μ/σ ≥ 0.20 | μ/σ ≥ 0.16 |
-| 12 months | μ/σ ≥ 0.19 | μ/σ ≥ 0.14 | μ/σ ≥ 0.11 |
-| 18 months | μ/σ ≥ 0.15 | μ/σ ≥ 0.12 | μ/σ ≥ 0.09 |
+| Bets a year | K and W in μ/σ per bet | In-sample stop if the estimate is below (μ/σ) |
+|---|---|---|
+| 72 (6 a month) | 0.118 | 0.073 |
+| 144 (12 a month) | 0.083 | 0.052 |
+| 180 (15 a month) | 0.075 | 0.046 |
+| 252 (21 a month, or daily) | 0.063 | 0.039 |
+| 300 (25 a month) | 0.058 | 0.036 |
+| 480 (40 a month) | 0.046 | 0.028 |
 
-**How research is held to them** (proposed).
-- A registration states its expected bets a month, σ and the forward months it accepts.
-- Its pass line is the cell above, in μ after all costs.
-- The bench's in-sample and hold-out legs must show a lower bound that does not rule that μ out. A registration whose in-sample estimate is below the line is not worth a forward test.
-- Round 1's lesson: the in-sample 0.255 became +0.004 out of sample (06b). So an in-sample estimate near the line is not enough, and the hold-out leg decides whether a forward test starts.
-
-**What the lines mean in plain words.** To prove a rule within a year, it needs about 25 independent bets a month and a mean of at least 0.14R per bet at σ = 1, after costs. Evidence a month grows with (μ/σ)² times bets a month, so that is about six times the rate the five would have had even at their in-sample estimate. The five had 0.255R at σ 1.74 (μ/σ 0.15) but only about 4 bets a month, so about 279 bets, or six years (06b). At 15 bets a month the year's line is 0.19R. At 40 it is 0.11R.
-
----
+- **Round 1's lesson stays:** the five's in-sample 0.255R became +0.004R out of sample (06b). That is why the hold-out, not the in-sample, carries the proof.
 
 ## Least sure of, and not checked
 
@@ -284,5 +391,10 @@ From the tables, the smallest μ in the simulated grid (0, 0.05, 0.10, …) that
   - the $400K allocation cap;
   - the **gap-trading** clause: no new position in the two hours before a closure of two hours or more. It is a requirement on the engine (07 R2.6).
 - **The challenge.** A rule with no edge passes often enough, at 1% risk, to come out ahead over 24 months on re-buys. Payouts are therefore not evidence. With an edge of 0.10R to 0.15R at 25 trades a month, a $100K account is funded in about 3 to 4 months with 83% to 92% on the first attempt.
-- **The pass lines.** μ/σ per independent bet of 0.14 for a 12-month forward test at 25 bets a month. The full table is in §3: 0.09 to 0.26 across 6 to 18 months and 15 to 40 bets. Four checkpoints raise them by about a quarter.
-- **For research.** Only rules with about 15 or more independent bets a month can meet a line within 18 months unless their μ/σ is large. Of the old five's kind (4 a month), none can.
+- **The lines (revised 16 December, §3).**
+  - **The proof is the hold-out's.** Its one-sided 95% lower bound must be above 0.
+  - **The in-sample stops a rule** whose 90% upper bound is below K = max(1.0, what the hold-out detects). In Sharpe-ratio units, K is 1.0 for gold's 8 years.
+  - **The forward test** (6 months, at least 50 bets) checks parity, and stops a rule whose recent 90% upper bound is below SR 1.0. All the out-of-sample evidence pooled must keep its lower bound above 0.
+  - **What that gives:** a rule at SR 1.0 reaches the challenge decision 71% of the time, and one at 1.5 96%. A no-edge rule that reached the hold-out gets through 2% to 3% of the time per direction.
+  - The provable lines (0.09 to 0.26 μ/σ) stay in §3 as information.
+- **For research.** Trade rate no longer decides whether a rule can be proven within a year, because the proof comes from eight years of hold-out. What matters is SR: about 1.0 after costs. For a rule of the old five's kind (4 bets a month), that means μ/σ ≥ 0.144 per bet.

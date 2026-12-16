@@ -62,19 +62,19 @@
 
   The line uses the in-sample count of bets a month, computed before any return, as in D11.
 - **σ:** the target in R varies from trade to trade. Its median W is computed from the entries alone, before outcomes. With no edge, a two-point trade has σ = √W. So at W = 1, σ = 1.
-- **The line from 07a §3, 12 months, one look:**
+- **The lines, from 07a §3 as revised on 16 December,** in Sharpe-ratio units: K = W = 1.0 for gold's 8-year hold-out. The in-sample stop is a one-sided 90% upper bound below K, which means an estimate below SR 0.62.
 
-  | Bets a month | μ/σ |
-  |---|---|
-  | 6 | 0.293 |
-  | 12 | 0.207 |
+  | Bets a month | K and W, in μ/σ per bet | In-sample stop if the estimate is below |
+  |---|---|---|
+  | 6 | 0.118 | 0.073 |
+  | 12 | 0.083 | 0.052 |
 
-  A cell at 6 bets a month can be proven in a year only if its μ/σ per bet is near 0.3. With four checkpoints in the forward test, the four-looks factor 3.083 replaces 2.487.
-- **The kill line, 18 months:** 0.239 at 6 bets a month, 0.169 at 12.
+  At 6 bets a month, the forward test's 50-bet minimum makes it about 9 months.
+- **The withdrawn lines** (0.293 to 0.207 for 12 months; 0.239 to 0.169 for 18) stay in 07a §3 as information only. Under them, D4 at 6 bets a month needed μ/σ near 0.3. Under the revised lines it needs 0.118.
 
 ## Periods and data
 
-As D11: in-sample 2015-01-01 to 2026-07-09 on the canonical M30 pin; the hold-out 2007–2014 on the pre-2015 M30 pin, read only through a registered evaluation; the forward test on the new engine's paper; the locked windows untouched.
+As D11: in-sample 2015-01-01 to the pins' last bar (2026-07-10 21:00 UTC) on the canonical M30 pin; the hold-out 2007–2014 on the pre-2015 M30 pin, read only through a registered evaluation; the forward test on the new engine's paper; the locked windows untouched.
 
 ## Statistics
 
@@ -88,14 +88,17 @@ As D11:
 
 ## The kill and what happens next
 
+From 07a §3 as revised on 16 December; the same as D11's.
+
 | Stage | Outcome | What happens next |
 |---|---|---|
-| In-sample | Primary cell's μ/σ after costs **below the 18-month kill line** | **Stop.** Recorded; the hold-out is not read |
-| In-sample | At or above the kill line | The hold-out leg runs, once |
+| In-sample | Primary cell's one-sided 90% upper bound, in SR after costs, **below K = 1.0** | **Stop.** Recorded; the hold-out is not read |
+| In-sample | Otherwise | The hold-out leg runs, once |
 | Hold-out | Fails, or not shown out of sample | **Stop.** Recorded in both ledgers |
-| Hold-out | Passes | The forward test on the new engine's paper, at the 12-month line |
-| Forward | Passes its line | The operator decides on a challenge, with 07a's tables |
-| Forward | Fails, or not shown by its horizon | Stop and record |
+| Hold-out | Passes | The forward test on the new engine's paper: at least 6 months and 50 bets. The locked windows join it if D4 is the final candidate |
+| Forward | Parity mismatch (07 R7.5) | An engine defect: fixed, and the forward test restarts |
+| Forward | Recent one-sided 90% upper bound below SR 1.0, or the pooled out-of-sample lower bound at or below 0 | Stop and record |
+| Forward | Neither | The operator decides on a challenge, with 07a's tables at the pooled out-of-sample estimate, the no-edge rows included; the count of directions that spent a hold-out is reported with it |
 
 ## What it needs from the bench
 

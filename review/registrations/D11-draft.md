@@ -61,22 +61,24 @@
 
   The line uses the **in-sample count of independent bets a month**. The runner computes it from the signals before any return is computed, and the line is fixed then.
 - **σ:** with a 1.5R target, a trade with no edge has σ ≈ 1.22R. That is (W+1)·√(p₀(1−p₀)) with p₀ = 1/(1+W), W = 1.5; time exits make it smaller. The line is in μ/σ, so it does not depend on this figure.
-- **The line from 07a §3, 12 months, one look:** μ/σ ≥ 2.487 / √(12 × bets a month). In R at σ 1.22:
+- **The lines, from 07a §3 as revised on 16 December,** in Sharpe-ratio units, converted with the in-sample count of bets a year:
+  - **K = max(W 1.0, H 0.88) = 1.0** for gold's 8-year hold-out.
+  - **The in-sample stop:** the one-sided 90% upper bound below K. That is an estimate below SR 0.62.
+  - **The forward check:** the recent 90% upper bound below W = 1.0.
 
-  | Bets a month | μ/σ | μ (R) |
-  |---|---|---|
-  | 10 | 0.227 | 0.28 |
-  | 15 | 0.185 | 0.23 |
-  | 25 | 0.144 | 0.18 |
+  | Bets a month | K and W, in μ/σ per bet | In-sample stop if the estimate is below | μ (R) at σ 1.22, for K |
+  |---|---|---|---|
+  | 10 | 0.091 | 0.057 | 0.11 |
+  | 15 | 0.075 | 0.046 | 0.09 |
+  | 25 | 0.058 | 0.036 | 0.07 |
 
-  With four checkpoints in the forward test, the four-looks column applies: 2.241 + 0.842 = 3.083 in place of 2.487.
-- **The kill line, 18 months:** μ/σ ≥ 2.487 / √(18 × bets a month). That is 0.151 at 15 bets and 0.185 at 10.
+- **The withdrawn lines** (0.185 at 15 bets for 12 months, 0.151 for 18) stay in 07a §3 as information only.
 
 ## Periods and data
 
 | Period | Dates | Data |
 |---|---|---|
-| In-sample | 2015-01-01 to 2026-07-09 | The canonical M30, H1 and D pins |
+| In-sample | 2015-01-01 to the pins' last bar, 2026-07-10 21:00 UTC (`review/locked-window.md`, ruling of 16 December) | The canonical M30, H1 and D pins |
 | Hold-out | 2007-01-01 to 2014-12-31 | The pre-2015 M30 and D pins. S, the weekend-bar drop and the spike-bar report are as fixed for round 1 (06-improvements §0). Read only through a registered evaluation (07 R4.3) |
 | Forward | From the day the new engine paper-trades it | The new engine's paper record |
 | Locked windows | 2026-07-10 to 2026-10-28, and the second window | Not touched; final candidate only |
@@ -97,14 +99,19 @@
 
 ## The kill and what happens next
 
+From 07a §3 as revised on 16 December.
+
 | Stage | Outcome | What happens next |
 |---|---|---|
-| In-sample | Primary cell's μ/σ after costs **below the 18-month kill line** | **Stop.** Recorded; the hold-out is not read, so it stays unspent for D11 |
-| In-sample | At or above the kill line | The hold-out leg runs, once (the operator's rule: one evaluation per direction) |
+| In-sample | Primary cell's one-sided 90% upper bound, in SR after costs, **below K = 1.0** | **Stop.** Recorded; the hold-out is not read, so it stays unspent for D11 |
+| In-sample | Otherwise | The hold-out leg runs, once (the operator's rule: one evaluation per direction) |
 | Hold-out | **Fails** or **not shown out of sample** | **Stop.** Recorded in the hold-out and trial ledgers; no tuning, no second look |
-| Hold-out | **Passes** | The forward test on the new engine's paper, at the 12-month line, with four checkpoints at α 0.0125 each, if the registration chooses checkpoints |
-| Forward | Passes its line | The operator decides on a challenge, with 07a's tables, including the no-edge rows |
-| Forward | Fails, or not shown by 12 months | Stop and record; the paper record stays as parity evidence |
+| Hold-out | **Passes** (one-sided 95% lower bound above 0) | The forward test on the new engine's paper: at least 6 months and 50 bets. If D11 is the final candidate, the locked windows join it, read once at the end |
+| Forward | Parity mismatch with the bench's replay (07 R7.5) | An engine defect: fixed, and the forward test restarts. It does not count against D11 |
+| Forward | Recent one-sided 90% upper bound below SR 1.0, or the pooled out-of-sample lower bound at or below 0 | Stop and record; the paper record stays as parity evidence |
+| Forward | Neither | The operator decides on a challenge, with 07a's tables read at the pooled out-of-sample estimate, the no-edge rows included |
+
+**Reported with the decision:** the number of directions that have spent a hold-out evaluation, and 07a §3's chance that at least one no-edge rule among them got this far.
 
 ## What it needs from the bench
 
