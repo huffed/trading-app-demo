@@ -35,8 +35,10 @@ function filesUnder(dir: string, skip: ReadonlySet<string>): string[] {
   return out;
 }
 
+// A static import names its module in quotes only; a call may also use a template without
+// substitutions. So "from" before a template string in a message is not read as an import.
 const SPECIFIER =
-  /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|\bimport(?:Actual|Mock)\s*\(\s*|\breference\s+path\s*=\s*)["'`]([^"'`\n]+)["'`]/g;
+  /(?:\bfrom\s*|\bimport\s*|\breference\s+path\s*=\s*)["']([^"'\n]+)["']|(?:\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport(?:Actual|Mock)\s*\(\s*)["'`]([^"'`\n]+)["'`]/g;
 const ANY_CALL = /\b(?:import|require|importActual|importMock)\s*\(/g;
 const LITERAL_CALL = /\b(?:import|require|importActual|importMock)\s*\(\s*["'`][^"'`$\n]*["'`]/g;
 // Built from pieces so this file does not match its own check.
@@ -51,7 +53,7 @@ function code(source: string): string {
 }
 
 function importsOf(source: string): string[] {
-  return [...code(source).matchAll(SPECIFIER)].map((m) => m[1] ?? "");
+  return [...code(source).matchAll(SPECIFIER)].map((m) => m[1] ?? m[2] ?? "");
 }
 
 /** Dynamic imports and requires whose argument is not a plain string, which nothing can check. */
@@ -109,6 +111,7 @@ describe("the bench's import boundary", () => {
       '/// <reference path="./k.d.ts" />',
       "// prose in a comment, as in: the offset differs from `before`",
       '/* or a block comment that names from "./nowhere" */',
+      "throw new Error(`read from ${where} at ${when}`);",
     ].join("\n");
     expect(importsOf(source)).toEqual([
       "./a",
