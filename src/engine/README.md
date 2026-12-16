@@ -8,7 +8,7 @@ What the bench (`src/bench/`) and, later, the live adapter share: one implementa
 
 | Folder | Holds | 07 |
 |---|---|---|
-| `time/` | Instants and wall times in named zones | R3.1 |
+| `time/` | Instants and wall times in named zones; the three clocks (New York, FTMO's platform time, FTMO's Prague day); the US and EU DST changes and split periods, from the rules; the named daily times, each unverified until read from its exchange | R3.1, R3.2 |
 | `bars/` | The bar and series types | R1.1, R1.2 |
 
 The bench's README has the rules for code in both folders.
