@@ -1,33 +1,14 @@
-This message needs your answer: five decisions, below.
+Twelve Data's `/price` answered with a price, not a refusal. It's recorded in `docs/status/2026-12-16-price-read.md` on `status/2026-11-18` (`01b68df`). I won't repeat it unless you answer question 6.
 
-The four items are done. Each proposal had two reviews, which is the most a docs file gets. Everything both reviews found is fixed. All of it is pushed at `276fbd9` on `status/2026-11-18`, read against the audit's `886ef49`.
-
-- **1, the fence** (`docs/status/2026-12-15-p1-fence-and-landing.md`):
-  - **What stays closed until the pause:** TypeScript's own resolution finds 169 executed files, 22 of them not on `live-paths.txt`. To those a short hand-kept list adds what Next runs by name, the dependencies, the deploy script, the service unit and the check's own machinery.
-  - **The pause:** a ledger row of fixed shape, with the five ids held in a closed file, and an unpause row that withdraws it.
-  - **The fence blocks nothing today,** because it is not a required check. So making it required is a step before the verdict lands.
-- **2, quotes** (`...-p2-quote-logger.md`): FTMO's public data has no quotes (the audit's 07b).
-  - The spread history can come now from OANDA's bid and ask candles, with no window. That is a download I will ask about.
-  - FTMO's own quotes can come from the repo's existing MetaApi sampler, if the connection is an FTMO account.
-- **3, the re-plan** (`...-p3-phase-e-replan.md`):
-  1. landing;
-  2. deletions nothing running reaches;
-  3. about 20 bench PRs in new paths;
-  4. research at `make bench-accept`;
-  5. the live adapter with the placebo, after #342's full window;
-  6. the old engine retired, importers first.
-
-  The pause falls at the live adapter's migrations, months away, so nothing waits for the five.
-- **4, the skill:** #364, reviewed, fixed and green.
-- **Two findings for you and the audit:**
-  - `dev`'s canonical gold M30 and H1 pins hold 40 bars from 10 July 2026, 01:00 to 20:30 UTC, inside the first locked window.
-  - A16's "loss on fixed capital" does not match the halt code; the real differences are the UTC day and the missing swap.
-- **Where I disagree with the audit:**
-  - its results files stay on the branch, because some carry hold-out prices;
-  - a rule's own replica comes before its hold-out leg rather than before its cheap kill;
-  - D1's p can be reproduced only within Monte Carlo error;
-  - E2b is dropped;
-  - declining a quote source departs from R4.6.
+- **It ran after midnight, not in the evening.** I sent it at about 20:08 UTC on Tuesday. It started at 00:41:31 UTC on Wednesday, either when its prompt was approved or when the machine woke.
+- **The reply:** `HTTP/2 200`, `api-credits-left: 7`, `api-credits-request: 1`, `api-credits-used: 1`, and a `{"price":"…"}` body. The full reply is saved under `wt/tools/td/` on the workstation.
+- **The quota was not spent at 00:41 UTC, but that tells us nothing about the evening.** If Twelve Data's day is the UTC day, its count had restarted 41 minutes earlier. I haven't checked when its day turns.
+  - Which status `/price` gives once the day's credits are spent is still unknown, as D-04 and D-47 already say.
+  - The E0 tests already cover both a 429 and a 200 for that case.
+- **The credit headers look like per-minute counts.** Used plus left was 8 in both replies (3 + 5 on 14 December, 1 + 7 tonight). That's inferred; I haven't checked Twelve Data's documentation.
+- **No tests-and-docs PR.** Your message tied that PR to a refusal. The fixtures' source notes, D-04 and D-47 are still accurate.
+- **D-47's escaped pipes are back on the ledger branch** (`6ef62a8`, local only), where your message first placed them. They go out in the ledger PR after step 6 on Sunday.
+- **I did not run the `manage.log` read for D-50.** You allowed it "the same evening", and the evening had passed.
 
 READY TO MERGE
 - #364 `b673c5b`: the `ftmo-rules` skill, corrected from the audit's 07a (one review, fixed, green). A docs PR; it can merge before Friday 20:00 UK or after the window.
@@ -35,14 +16,11 @@ READY TO MERGE
 
 BLOCKED ON YOU
 1. Approve proposal 3's order as Phase E's order?
-   Recommended: yes, with the landing first, from the Sunday after the window.
 2. Approve proposal 1's rule as decision 0017, built after Saturday's deploy, then the fence and closure checks made required on `protect-dev` (a settings change you authorise)?
-   Recommended: yes.
 3. Which accounts does the existing MetaApi connection hold, and does a `scripts/broker-spread-samples.jsonl` from earlier runs exist anywhere?
-   Recommended: if one account is FTMO's, run the repo's own sampler read-only on a timer, installed in a short window after Saturday's.
 4. The 40 bars of 10 July in `dev`'s M30 and H1 pins: will you ask the audit to rule on them?
-   Recommended: yes; if they are in the window, new trimmed pins as new files, before the bench reads them.
 5. R7.4: each rule's own replica before its hold-out leg, and before a kill that lands within a quarter of the line, rather than before every run?
-   Recommended: yes, if the audit agrees.
+6. Should I repeat the `/price` read on another weekday evening, with the `manage.log` read for D-50?
+   Recommended: no for `/price`, because the E0 tests already cover both statuses, so the answer would change no test. Yes for `manage.log`, once, on an evening before Friday 20:00 UK. It would be one prompted read-only command that checks the clock first and does nothing after 23:59 UTC.
 
-Next action: mine. At 20:07 UTC I run the `/price` read, then the optional `manage.log` read for D-50; each asks for your approval. Then I open the small tests-and-docs PR from the reply.
+Next action: mine, after step 6 on Sunday 20 December: the ledger PR from the window's rows. Until then I run nothing on the host, unless your answer to 6 allows the `manage.log` read.
