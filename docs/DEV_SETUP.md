@@ -182,7 +182,7 @@ make lint-workflows                     # actionlint over .github/workflows (bre
 
 ## 12. Branch protection on `dev` — what to click
 
-CI only matters if nothing can merge around it. Protect `dev` (the branch the VPS deploys; `main` is sorted out in Phase D). Created on 2026-10-30 with the CLI command at the end of this section, after the operator authorised it (ruleset id 26211551, enforcement active; the required checks are the three CI job names exactly as the first `dev` run reported them). The fourth, `live-path fence` (integration 15368, the GitHub Actions app), was added on 2026-12-14 at 17:45 UTC by decision 0015's call, on the operator's order of that day, once the fence's `pull_request_target` runs had been seen passing on PRs that afternoon with the Actions event policy in place (id 17708, added 2026-11-25; decision 0015, D-48). `gh api repos/huffed/trading-app-demo/rulesets/26211551/history` lists both versions. The clicks below are the equivalent for a fresh repository.
+CI only matters if nothing can merge around it. Protect `dev` (the branch the VPS deploys; `main` is sorted out in Phase D). Created on 2026-10-30 with the CLI command at the end of this section, after the operator authorised it (ruleset id 26211551, enforcement active; the required checks are the three CI job names exactly as the first `dev` run reported them). The fourth, `live-path fence` (integration 15368, the GitHub Actions app), was added on 2026-12-14 at 17:45 UTC by decision 0015's call, on the operator's order of 2026-11-21, confirmed on 14 December, once the fence's `pull_request_target` runs had been seen passing on PRs that afternoon with the Actions event policy in place (id 17708, added 2026-11-25; decision 0015, D-48). `gh api repos/huffed/trading-app-demo/rulesets/26211551/history` lists both versions. The clicks below are the equivalent for a fresh repository.
 
 1. Repo → **Settings** → **Rules** → **Rulesets** → **New ruleset** → **New branch ruleset**.
 2. Name `protect-dev`; **Enforcement status: Active**; **Target branches** → Add target → *Include by pattern* → `dev`.
@@ -195,7 +195,7 @@ CI only matters if nothing can merge around it. Protect `dev` (the branch the VP
 
 Verify: `gh api repos/huffed/trading-app-demo/rulesets --jq '.[].name'` lists `protect-dev`; a direct `git push origin dev` is now rejected with "Changes must be made through a pull request".
 
-Same thing via the CLI (one call, same effect; the required check names must match the job names above):
+Same thing via the CLI (one call, the same effect as steps 1 to 8 before the fence, whose check decision 0015's call then adds; the required check names must match the job names above):
 
 ```bash
 gh api -X POST repos/huffed/trading-app-demo/rulesets --input - <<'JSON'
