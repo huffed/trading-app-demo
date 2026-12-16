@@ -16,7 +16,9 @@ This is a progress note on your 16 December message. One question for you is at 
   - **B1 touches one of those: the Makefile**, because it runs the kill switch. B1 only adds lint and bench targets, but milestone 1 merges after the pause all the same.
 - **The window sheet** is filled in again for `dev` at `4b9a6bd` (`0f2a354`).
 
-**Running now:** the reviews of B2 and B3, B5 (bars and the look-ahead trap) by an agent, and the second review of the rewritten revision. I push the revision once that review's findings are fixed.
+**Running now:**
+- B2's review is back: no Critical or High, two Mediums and six Lows. Its agent is fixing them. One Medium is that a named exchange time not yet read from its exchange is now refused unless a caller asks for it.
+- B3's review, B5 (bars and the look-ahead trap) by an agent, and the second review of the rewritten revision are still running. I push the revision once that review's findings are fixed.
 
 READY TO MERGE
 - #365 `49c8b4e`: docs only. It records that the fence is required (D-48, DEV_SETUP §12, 0015, `CLAUDE.md`'s line). It had one review; three Mediums and three Lows were found and fixed. Checks are green, and it touches no file the five execute.
