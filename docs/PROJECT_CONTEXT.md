@@ -356,7 +356,7 @@ Plus opt-in `regime_filter` (daily ATR percentile) and `adx_filter` (trend stren
 `lib/scan/consec-loss-halt.ts` (live) — 3-strikes daily halt counting only losses ≥ 0.25R (the file's `SIGNIFICANT_LOSS_R_THRESHOLD`). Micro stagnant-cut nips don't reset OR count toward the streak. **Backtest equivalent (Phase B.1.1, 2026-06-18):** `closeSimPosition` in `lib/market-data/prop-firm-backtest.ts` applies the same 0.25R filter when the position carries `slDistance`. PortfolioPosition (portfolio-backtest) populates slDistance; backtest-engine.ts simpler positions don't, so those callers preserve legacy "any loss counts" behaviour.
 
 ### FTMO Consistency Halt
-`lib/scan/consistency-halt.ts` — refuses new entries on a day whose net profit ≥ N% of total accumulated profit (FTMO challenge: 40%). Live-only; backtest flags violations end-of-run.
+`lib/scan/consistency-halt.ts` — refuses new entries on a day whose net profit ≥ N% of total accumulated profit (a self-imposed threshold, 40 in the preset; FTMO's 2-Step has no consistency rule). Live-only; backtest flags violations end-of-run.
 
 ### Combinatorial Search (Wave 7)
 `lib/algorithm/combinatorial-search.ts` — given `(capital, monthly_target_pct, prefer/avoid)`, runs a curated grid of 8 strategy templates × 4 timeframe / SL-TP combos through walk-forward. Admin endpoint at `POST /api/admin/combinatorial-search`.
