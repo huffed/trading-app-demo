@@ -18,7 +18,8 @@ This is a progress note on your 16 December message. One question for you is at 
 
 **Running now:**
 - B2's review is back: no Critical or High, two Mediums and six Lows. Its agent is fixing them. One Medium is that a named exchange time not yet read from its exchange is now refused unless a caller asks for it.
-- B3's review, B5 (bars and the look-ahead trap) by an agent, and the second review of the rewritten revision are still running. I push the revision once that review's findings are fixed.
+- B3's review is back with one High: nothing stopped a pin holding hold-out or locked-window bars from being written or committed. Also three Mediums and eight Lows. Its agent is fixing them, starting with one constant for the protected periods: before 2015 and from 12 July 2026 22:00 UTC on. B3 then gets a second review.
+- B5 (bars and the look-ahead trap) by an agent, and the second review of the rewritten revision, are still running. I push the revision once that review's findings are fixed.
 
 READY TO MERGE
 - #365 `49c8b4e`: docs only. It records that the fence is required (D-48, DEV_SETUP §12, 0015, `CLAUDE.md`'s line). It had one review; three Mediums and three Lows were found and fixed. Checks are green, and it touches no file the five execute.
