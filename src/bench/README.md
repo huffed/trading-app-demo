@@ -8,6 +8,7 @@ The offline half of Phase E: the adapter that runs a registered rule over pinned
 - `src/bench/`: the offline adapter: pins, the runner, registration and ledgers, statistics, the one-page result. It imports only Node's built-ins, its own files and `src/engine/`.
 - Nothing outside `src/bench/` imports it, so Next never builds it.
 - `src/bench/boundary.test.ts` checks all three rules on every run.
+- `src/bench/pins/`: pinned data (07 R4.1, R4.4). It covers the format for new pins, loading that fails closed, the older pins (read-only), the registry, and the quality reports committed under `data/quality/`. Its README has the format.
 
 ## Rules for code here
 
@@ -22,5 +23,6 @@ The offline half of Phase E: the adapter that runs a registered rule over pinned
 ```bash
 make bench        # the engine's and the bench's tests only
 make bench-check  # their strict typecheck, the target lint set and their tests
+make bench-quality  # rewrite data/quality/<id>.json for every registered pin
 make check        # everything CI runs; includes all of the above
 ```

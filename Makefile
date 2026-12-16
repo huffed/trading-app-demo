@@ -53,7 +53,7 @@ endif
 .PHONY: help install lint lint-strict lint-shell typecheck format format-check format-all-check \
         test test-watch build check backtest validate parity db-types db-types-check \
         secrets-scan secrets-scan-history env-check backtest-update lint-workflows python-env python-lock regime-report fence-check \
-        deploy deploy-pointer status logs kill-switch resume unpause bench bench-check
+        deploy deploy-pointer status logs kill-switch resume unpause bench bench-check bench-quality
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "  %-18s %s\n", $$1, $$2}'
@@ -127,7 +127,10 @@ bench-check: ## The new engine and the bench alone: their strict typecheck, the 
 	$(PNPM) exec eslint --config eslint.config.strict.mjs --no-ignore --max-warnings 0 src/engine src/bench
 	$(PNPM) exec vitest run src/engine src/bench
 
-build: ## Production build
+bench-quality: ## Rewrite data/quality/<id>.json for every registered pin; commit them with the pin (make bench fails on a stale one)
+	$(PNPM) exec tsx src/bench/pins/write-reports.ts
+
+build:## Production build
 	$(PNPM) run build
 
 env-check: ## Every env var the app reads is documented by name in .env.example (secret-shaped names in scripts too)
