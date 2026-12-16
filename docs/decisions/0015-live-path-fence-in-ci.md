@@ -1,6 +1,6 @@
 # 0015 — The live-path fence also runs on GitHub, from `dev`'s copy
 
-**Date:** 2026-11-18 · **Status:** active, amends [0004](0004-live-path-guard-is-a-hook.md) (the title rule is now the exact marker below); the event policy was added on 2026-11-25 (id 17708) and the same-name behaviour tested that day; the required check is added only as "Making it required" says · **Phase:** C follow-up.
+**Date:** 2026-11-18 · **Status:** active, amends [0004](0004-live-path-guard-is-a-hook.md) (the title rule is now the exact marker below); the event policy was added on 2026-11-25 (id 17708) and the same-name behaviour tested that day; the required check was added on 2026-12-14 at 17:45 UTC as "Making it required" says · **Phase:** C follow-up.
 
 ## Decision
 
