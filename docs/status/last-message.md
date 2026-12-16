@@ -17,8 +17,8 @@
 
 **The bench:**
 - B1 is on #366.
-- B2 and B3 had their reviews. Their agents are fixing them:
-  - B2 had two Mediums;
+- B2 had its review and all eight findings are fixed. One I decided myself: the Osaka close stays unverified, because 07 lists it but records no read of it. `make check` is running, and then B2 joins `feat/bench`.
+- B3 had its review and its agent is fixing it:
   - B3 had one High: pins holding hold-out or locked-window bars could be written. It now gets one constant for the protected periods, before 2015 and from 12 July 2026 22:00 UTC.
 - B5 is being built.
 - B4 waits for your answer on where its values come from.
