@@ -17,7 +17,11 @@
 
 **The bench:**
 - B1 is on #366.
-- B2 had its review and all eight findings are fixed. One I decided myself: the Osaka close stays unverified, because 07 lists it but records no read of it. `make check` failed once: a shell-spawning fence test timed out at 5 s under the full suite's load. It passes alone (27 tests, 2.45 s), and B2 touches no test, script or workflow. `make test` is running again. If it passes, B2 joins `feat/bench`; if the timeout recurs, that test's limit gets its own small fix.
+- B2 had its review and all eight findings are fixed. One I decided myself: the Osaka close stays unverified, because 07 lists it but records no read of it. B2's full test run has failed twice, each time on a different test timing out under load:
+  - first a shell-spawning fence test (it passes alone in 2.45 s);
+  - then my repo-wide import scan, whose fix B2's base did not yet have.
+
+  B2 touches neither test, and its own 753 tests pass. It is now rebased onto that fix and running again. If the fence test times out again, its limit gets its own small fix.
 - B3's first review found one High: pins holding hold-out or locked-window bars could be written. The fixes are in.
   - The protected periods are one constant, enforced on load and on write. A bar is protected if it opens before 2015, or closes after 12 July 2026 22:00 UTC; by its close, so Sunday's first daily or 4-hour bar, which holds Monday's locked prices, is caught.
   - B3 is in its second review.
