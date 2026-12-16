@@ -42,4 +42,4 @@ BLOCKED ON YOU
 2. If you choose the audit's watchlist auto-pause to stop new entries, will you have it run only after Saturday's deploy has verified (step 2b), or after the window?
    Recommended: after step 2b on Saturday. Run before it, the window's deploy and its rollback would both fail their check. Until the pause there could then be no deploy, and you would get dead-man pushes and the external alarm.
 
-Next action: mine. B5 joins `feat/bench` when the full suite passes, then B3 after its third review. B4 follows your answer to 1.
+Next action: mine. B5 joins `feat/bench` when the full suite passes, then B3 after its last commit and the full suite. B4 follows your answer to 1.
