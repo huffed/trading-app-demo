@@ -175,6 +175,13 @@ describe.each(HOST_ZONES)(
     it("refuses a date off the calendar and a fractional day count", () => {
       expect(() => addCivilDays({ year: 2026, month: 2, day: 30 }, 1)).toThrow(/not a wall time/);
       expect(() => addCivilDays({ year: 2026, month: 2, day: 1 }, 0.5)).toThrow(/whole number/);
+      expect(() => addCivilDays({ year: 2199, month: 12, day: 31 }, 1)).toThrow(/year 2200/);
+      expect(() => addCivilDays({ year: 1900, month: 1, day: 1 }, -1)).toThrow(/year 1899/);
+      expect(addCivilDays({ year: 2199, month: 12, day: 30 }, 1)).toEqual({
+        year: 2199,
+        month: 12,
+        day: 31,
+      });
     });
   }
 );

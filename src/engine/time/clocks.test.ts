@@ -3,11 +3,13 @@
  * each split period, the FTMO day of a trade closed at 18:30 New York, platform
  * time against New York's, and gold's daily break. Expected values come from
  * the rules in dst.ts, the code under test reads ICU's zone data, so each case
- * holds two sources against each other; 2026 is also worked by hand.
+ * holds two sources against each other; 2026 is also worked by hand. Also
+ * F16, the FTMO day of the swap rollover, and wall times off the calendar.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   NEW_YORK,
+  PRAGUE,
   fromPlatformWall,
   ftmoDay,
   ftmoDayStart,
@@ -222,6 +224,54 @@ describe.each(HOST_ZONES)(
       expect(() => fromPlatformWall(repeated)).toThrow(/occurs twice/);
       expect(fromPlatformWall(repeated, "earlier")).toBe(iso("2026-11-01T05:30:00Z"));
       expect(fromPlatformWall(repeated, "later")).toBe(iso("2026-11-01T06:30:00Z"));
+    });
+  }
+);
+
+// F16: the swap rollover, 00:00 platform time, is 23:00 Prague the day before, or 22:00 in a split
+// period, so it falls on the previous FTMO day. Worked by hand: platform time is UTC+2 in US winter
+// and UTC+3 in US summer; Prague is UTC+1 in EU winter and UTC+2 in EU summer.
+const ROLLOVER_2026 = [
+  // Platform date; the rollover in UTC; its FTMO day; Prague's hour then.
+  ["2026-03-03", "2026-03-02T22:00:00Z", "2026-03-02", 23],
+  ["2026-03-10", "2026-03-09T21:00:00Z", "2026-03-09", 22],
+  ["2026-07-01", "2026-06-30T21:00:00Z", "2026-06-30", 23],
+  ["2026-10-27", "2026-10-26T21:00:00Z", "2026-10-26", 22],
+] as const;
+
+describe.each(HOST_ZONES)(
+  "F16 and wall times off the calendar, host zone %s",
+  (hostZone, offsetJan2026) => {
+    underHostZone(hostZone, offsetJan2026);
+
+    it.each(ROLLOVER_2026)(
+      "F16: the rollover at 00:00 platform time on %s is %s, FTMO day %s, %i:00 Prague",
+      (day, utc, ftmo, pragueHour) => {
+        const rollover = fromPlatformWall({ ...parseCivilDate(day), hour: 0, minute: 0 });
+        expect(rollover).toBe(iso(utc));
+        expect(ftmoDay(rollover)).toBe(ftmo);
+        expect(toWall(rollover, PRAGUE).hour).toBe(pragueHour);
+      }
+    );
+
+    it.each(YEARS)("%i: F16, every case's rollover is on the previous FTMO day", (year) => {
+      for (const { date, label } of casesOf(year)) {
+        const rollover = fromPlatformWall({ ...date, hour: 0, minute: 0 });
+        expect(ftmoDay(rollover), label).toBe(formatCivilDate(addCivilDays(date, -1)));
+        expect(toWall(rollover, PRAGUE).hour, label).toBe(inSplitPeriod(rollover) ? 22 : 23);
+      }
+    });
+
+    it.each([
+      { year: 2026, month: 2, day: 30, hour: 23, minute: 50 },
+      { year: 2026, month: 7, day: 1, hour: 24, minute: 0 },
+      { year: 2026, month: 0, day: 15, hour: 23, minute: 50 },
+      { year: 2026, month: 7, day: 1, hour: 23, minute: 30.5 },
+      { year: 99, month: 7, day: 1, hour: 23, minute: 50 },
+    ])("refuses the platform wall time %o in every mode, never rolling it over", (wall) => {
+      for (const mode of ["reject", "earlier", "later"] as const) {
+        expect(() => fromPlatformWall(wall, mode)).toThrow(/not a platform wall time/);
+      }
     });
   }
 );

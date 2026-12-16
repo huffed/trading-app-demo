@@ -3,7 +3,8 @@
  * every DST change from 2007 to 2027 in each zone involved and in each split
  * period. Expected values come from the rules in dst.ts; the registry's
  * instants come from ICU's zone data. 2026, the Tokyo close's move in 2024 and
- * the CME settlements read on 16 December 2026 are also worked by hand.
+ * the CME settlements read on 16 December 2026 are also worked by hand. The
+ * registry's refusals and shape are in named-times-registry.test.ts.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { NEW_YORK } from "./clocks";
@@ -15,20 +16,13 @@ import {
   ruleOffsetMinutes,
   splitPeriods,
 } from "./dst";
-import {
-  type NamedTime,
-  NAMED_TIMES,
-  checkNamedTimes,
-  findRange,
-  instantOf,
-  namedTime,
-  namedTimeInstant,
-  rangeOn,
-} from "./named-times";
+import { type NamedTime, NAMED_TIMES, findRange, instantOf, namedTimeInstant } from "./named-times";
 import { type CivilDate, addCivilDays, formatCivilDate, toWall } from "./zoned";
 
 const MINUTE_MS = 60_000;
 const iso = (s: string): number => Date.parse(s);
+// The clock arithmetic is checked on every range, read or not; reading is checked under "refusals".
+const ALLOW = { unverified: "allow" } as const;
 
 const HOST_ZONES = [
   ["UTC", 0],
@@ -124,7 +118,7 @@ function mismatches(time: NamedTime): string[] {
     const range = findRange(time, day);
     if (range === undefined) continue;
     checked += 1;
-    const actual = instantOf(time, day);
+    const actual = instantOf(time, day, ALLOW);
     const expected = ruleInstant(zone, date, range.at);
     const ruleNewYork = newYorkText(
       toWall(expected + ruleOffsetMinutes(NEW_YORK, expected) * MINUTE_MS, "UTC")
@@ -153,7 +147,7 @@ describe.each(HOST_ZONES)("R3.2 on every DST change, host zone %s", (hostZone, o
     const [spring, autumn] = splitPeriods(year);
     const hourIn = (instantMs: number, days: number): number => {
       const day = formatCivilDate(addCivilDays(localCivil(instantMs, "Europe/London"), days));
-      return toWall(namedTimeInstant("lbma-gold-pm", day), NEW_YORK).hour;
+      return toWall(namedTimeInstant("lbma-gold-pm", day, ALLOW), NEW_YORK).hour;
     };
     // A week before the US goes forward, inside each split, and the day after each split ends.
     expect([hourIn(spring.start, -7), hourIn(spring.start, 1), hourIn(spring.end, 1)]).toEqual([
@@ -216,119 +210,12 @@ describe.each(HOST_ZONES)("R3.2 worked by hand, host zone %s", (hostZone, offset
   underHostZone(hostZone, offsetJan2026);
 
   it.each(HAND)("%s on %s is %s, %s New York", (id, day, utc, newYork) => {
-    const instant = namedTimeInstant(id, day);
+    const instant = namedTimeInstant(id, day, ALLOW);
     expect(new Date(instant).toISOString()).toBe(new Date(iso(utc)).toISOString());
     expect(newYorkText(toWall(instant, NEW_YORK))).toBe(newYork);
   });
 
   it("covers every named time", () => {
     expect(new Set(HAND.map(([id]) => id))).toEqual(new Set(NAMED_TIMES.map((t) => t.id)));
-  });
-});
-
-const sample = (at: string, verified = false, windowFrom?: string): NamedTime => ({
-  id: "sample",
-  zone: NEW_YORK,
-  ranges: [
-    {
-      from: "2007-01-01",
-      at,
-      ...(windowFrom === undefined ? {} : { windowFrom }),
-      source: { kind: "memory", reference: "a test" },
-      verified,
-    },
-  ],
-});
-
-describe("refusals", () => {
-  it("refuses a date outside every range and a date the calendar lacks", () => {
-    expect(() => namedTimeInstant("lbma-gold-pm", "2006-12-31")).toThrow(
-      /no range of lbma-gold-pm/
-    );
-    expect(() => namedTimeInstant("nyse-close", "2026-02-30")).toThrow(/not a calendar date/);
-  });
-
-  it("refuses a wall time the zone skips or repeats that day", () => {
-    expect(() => instantOf(sample("02:30"), "2026-03-08")).toThrow(/does not exist/);
-    expect(() => instantOf(sample("01:30"), "2026-11-01")).toThrow(/occurs twice/);
-    expect(instantOf(sample("02:30"), "2026-03-09")).toBe(iso("2026-03-09T06:30:00Z"));
-  });
-
-  it("refuses the days between the Tokyo close's two times, and its random close from 12 October 2027", () => {
-    expect(rangeOn(namedTime("tokyo-close"), "2024-11-01").at).toBe("15:00");
-    expect(rangeOn(namedTime("tokyo-close"), "2024-11-05").at).toBe("15:30");
-    for (const day of ["2024-11-02", "2024-11-03", "2024-11-04", "2027-10-12"]) {
-      expect(() => namedTimeInstant("tokyo-close", day)).toThrow(/no range of tokyo-close/);
-    }
-    expect(() => namedTimeInstant("osaka-nikkei-futures-close", "2024-11-04")).toThrow(
-      /no range of osaka-nikkei-futures-close/
-    );
-  });
-});
-
-describe("the registry's shape", () => {
-  it("verifies only the audit's reads of 16 December 2026, each from its exchange", () => {
-    const verified = NAMED_TIMES.flatMap((t) =>
-      t.ranges
-        .filter((r) => r.verified)
-        .map((r) => `${t.id} ${r.from} ${r.source.kind} ${r.source.readOn ?? "unread"}`)
-    );
-    expect(verified).toEqual([
-      "tokyo-close 2007-01-01 exchange 2026-12-16",
-      "tokyo-close 2024-11-05 exchange 2026-12-16",
-      "osaka-nikkei-futures-close 2024-11-05 exchange 2026-12-16",
-      "comex-gold-settlement 2026-12-16 exchange 2026-12-16",
-      "comex-silver-settlement 2026-12-16 exchange 2026-12-16",
-      "nymex-platinum-settlement 2026-12-16 exchange 2026-12-16",
-    ]);
-    const ranges = NAMED_TIMES.flatMap((t) => t.ranges);
-    expect(ranges.filter((r) => !r.verified && r.source.readOn !== undefined)).toEqual([]);
-    expect(ranges.filter((r) => r.source.reference.length < 20)).toEqual([]);
-  });
-
-  it("holds each CME settlement's window from 16 December 2026; the years before are unverified", () => {
-    const settlements = [
-      "comex-gold-settlement",
-      "comex-silver-settlement",
-      "nymex-platinum-settlement",
-    ] as const;
-    const seen = settlements.map((id) => {
-      const before = rangeOn(namedTime(id), "2026-12-15");
-      const after = rangeOn(namedTime(id), "2026-12-16");
-      return [before.verified, before.windowFrom, after.verified, after.windowFrom, after.at];
-    });
-    expect(seen).toEqual([
-      [false, undefined, true, "13:29", "13:30"],
-      [false, undefined, true, "13:24", "13:25"],
-      [false, undefined, true, "13:03", "13:05"],
-    ]);
-  });
-
-  it("refuses a malformed registry", () => {
-    expect(() => {
-      checkNamedTimes([sample("08:00", true)]);
-    }).toThrow(/exchange read/);
-    expect(() => {
-      checkNamedTimes([sample("8:00")]);
-    }).toThrow(/HH:MM/);
-    expect(() => {
-      checkNamedTimes([sample("13:30", false, "1:29")]);
-    }).toThrow(/HH:MM/);
-    expect(() => {
-      checkNamedTimes([sample("13:30", false, "13:30")]);
-    }).toThrow(/window does not start before it ends/);
-    expect(() => {
-      checkNamedTimes([sample("13:30", false, "13:29")]);
-    }).not.toThrow();
-    expect(() => {
-      checkNamedTimes([{ ...sample("08:00"), zone: "Mars/Olympus" }]);
-    }).toThrow();
-    expect(() => {
-      checkNamedTimes([sample("08:00"), sample("09:00")]);
-    }).toThrow(/id repeats/);
-    const open = sample("08:00").ranges;
-    expect(() => {
-      checkNamedTimes([{ ...sample("08:00"), ranges: [...open, ...open] }]);
-    }).toThrow(/overlap/);
   });
 });

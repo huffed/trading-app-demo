@@ -237,16 +237,21 @@ export function localDate(instantMs: number, zone: string): string {
   return formatCivilDate(toWall(instantMs, zone));
 }
 
-/** The civil date `days` after `year-month-day` (negative for before), with no zone involved. */
+/**
+ * The civil date `days` after `year-month-day` (negative for before), with no
+ * zone involved. A result outside the years `wallProblem` accepts is refused.
+ */
 export function addCivilDays(date: CivilDate, days: number): CivilDate {
   assertWall({ ...date, hour: 0, minute: 0 });
   if (!Number.isInteger(days)) {
     throw new Error(`zoned: not a whole number of days: ${String(days)}`);
   }
   const shifted = new Date(Date.UTC(date.year, date.month - 1, date.day) + days * DAY_MS);
-  return {
+  const result = {
     year: shifted.getUTCFullYear(),
     month: shifted.getUTCMonth() + 1,
     day: shifted.getUTCDate(),
   };
+  assertWall({ ...result, hour: 0, minute: 0 });
+  return result;
 }

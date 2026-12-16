@@ -113,7 +113,9 @@ const HAND: readonly (readonly [string, number, string, string])[] = [
   ["EU", 2027, "2027-03-28T01:00:00Z", "2027-10-31T01:00:00Z"],
 ];
 
-describe("the changes and split periods", () => {
+describe.each(HOST_ZONES)("the changes and split periods, host zone %s", (hostZone, offset) => {
+  underHostZone(hostZone, offset);
+
   it.each(HAND)("%s %i: forward %s, back %s (by hand)", (region, year, forward, back) => {
     const changes = region === "US" ? usChanges(year) : euChanges(year);
     expect(changes).toEqual({ region, year, forward: iso(forward), back: iso(back) });

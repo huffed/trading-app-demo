@@ -20,7 +20,11 @@ export interface DstYear {
   readonly back: number;
 }
 
-/** A stretch, [start, end), when the US has changed and Europe has not. */
+/**
+ * A stretch, [start, end), when the US and Europe disagree: in spring the US
+ * has gone forward and Europe has not; in autumn Europe has gone back and the
+ * US has not.
+ */
 export interface SplitPeriod {
   readonly year: number;
   /** "spring": the US has gone forward; "autumn": Europe has gone back. */
@@ -80,7 +84,10 @@ export function euChanges(year: number): DstYear {
   };
 }
 
-/** Every US and EU change from 2007 to 2027, in time order. */
+/**
+ * Every US and EU change from 2007 to 2027: each year's US pair, then its EU
+ * pair. Not in time order: the EU goes back before the US does.
+ */
 export function allDstChanges(): DstYear[] {
   const years: DstYear[] = [];
   for (let year = FIRST_DST_YEAR; year <= LAST_DST_YEAR; year += 1) {

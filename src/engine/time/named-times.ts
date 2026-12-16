@@ -4,12 +4,12 @@
  * rule names the time, never an offset.
  *
  * The audit read the Tokyo close, the Osaka Exchange's Nikkei 225 futures
- * close and the CME metal settlements on 16 December 2026 (07 R3.2 at
- * f6fd2c0); those ranges are verified. Every other range is unverified, and
- * its source says what must be read before a rule uses it. This file only
- * records that; refusing a rule that names an unverified time is left to
- * registration, a later unit. Early closes and holidays are the session
- * table's, not this registry's.
+ * close and the CME metal settlements on 16 December 2026 (07 R3.2 and the MM
+ * draft at f6fd2c0); the ranges those reads cover are verified. Every other
+ * range is unverified, and its source says what must be read before a rule
+ * uses it. `instantOf` fails closed: it refuses an unverified range unless the
+ * caller passes `{ unverified: "allow" }`. Early closes and holidays are the
+ * session table's, not this registry's.
  */
 import { NEW_YORK } from "./clocks";
 import { fromWall, parseCivilDate, toWall } from "./zoned";
@@ -30,7 +30,11 @@ export interface EffectiveRange {
   readonly until?: string;
   /** The wall time in the named time's zone, HH:MM. */
   readonly at: string;
-  /** When the time ends a window (a settlement's averaging window), the window's start, HH:MM. */
+  /**
+   * When the time ends a window (a settlement's averaging window), the
+   * window's start, HH:MM. On an unverified range, absent means the window was
+   * not read, not that there is none.
+   */
   readonly windowFrom?: string;
   readonly source: TimeSource;
   /** True only once read from the exchange on `source.readOn`. */
@@ -51,47 +55,56 @@ const SINCE = "2007-01-01";
 /** The day the audit read the exchanges' pages (07 R3.2 at f6fd2c0). */
 const READ_ON = "2026-12-16";
 
+/** Where the audit records its reads of 16 December: 07 R3.2, and the MM draft's sources line. */
+const AUDIT_07 = "07 R3.2 at f6fd2c0";
+const MM_DRAFT =
+  "the audit's MM draft at f6fd2c0 (review/registrations/MM-intraday-momentum-draft.md), its sources, read 16 December";
+
 const memory = (reference: string): TimeSource => ({ kind: "memory", reference });
-const read = (reference: string): TimeSource => ({
-  kind: "exchange",
-  reference: `${reference}; read by the audit, 07 R3.2 at f6fd2c0`,
-  readOn: READ_ON,
-});
+const read = (reference: string): TimeSource => ({ kind: "exchange", reference, readOn: READ_ON });
 
 function fixed<const Id extends string>(id: Id, zone: string, at: string, source: TimeSource) {
   return { id, zone, ranges: [{ from: SINCE, at, source, verified: false }] };
 }
 
-const CME_READ = read(
-  "CME Group Client Systems Wiki (cmegroup.com refused automated reads): the settlement is the volume-weighted average of trades in the window; no other time is given for early-close days"
-);
 const CME_EARLIER =
-  "settlement times before 16 December 2026 were not read; this is the time read then";
+  "settlement times and windows before 16 December 2026 were not read; this is the time read then";
 
-/** A CME metal settlement: the window read on 16 December 2026 from then on, the years before unread. */
+/**
+ * A CME metal settlement: the window read on 16 December 2026 from `page` (the
+ * wiki page and its version, as the MM draft records them), held from then on;
+ * the years before are a separate, unverified range.
+ */
 function cmeSettlement<const Id extends string>(
   id: Id,
-  windowFrom: string,
-  at: string,
+  [windowFrom, at]: readonly [string, string],
+  page: string,
   earlier: TimeSource
 ) {
+  const source = read(
+    `CME Group Client Systems Wiki, ${page} (cmegroup.com refused automated reads), per ${MM_DRAFT} and ${AUDIT_07}: the settlement is the volume-weighted average of trades in the window; no other time is given for early-close days`
+  );
   return {
     id,
     zone: NEW_YORK,
     ranges: [
       { from: SINCE, until: "2026-12-15", at, source: earlier, verified: false },
-      { from: READ_ON, at, windowFrom, source: CME_READ, verified: true },
+      { from: READ_ON, at, windowFrom, source, verified: true },
     ],
   };
 }
 
 const UNREAD_07 = "07 R3.2 gives it with no source read; read";
 const RELEASE = `${UNREAD_07} each release's time from its publisher's calendar`;
+const JPX = `JPX's news releases of 20 September 2023 and 5 November 2024 and its trading-hours pages, per ${MM_DRAFT}`;
 const TSE_CLOSE = read(
-  "JPX (arrowhead 4.0): the close is 15:00 until 1 November 2024 and 15:30 from 5 November 2024, orders only from 15:25 and the closing auction at 15:30; JPX plans a random close between 15:29:30 and 15:30:00 from 12 October 2027"
+  `${JPX}, with the times as ${AUDIT_07} records them (arrowhead 4.0): 15:30 from 5 November 2024, orders only from 15:25 and the closing auction at 15:30; a random close between 15:29:30 and 15:30:00 is planned from 12 October 2027`
+);
+const TSE_CLOSE_BEFORE = read(
+  `${JPX}: the read gives when the 15:00 close ended (1 November 2024), not since when it held; read JPX's earlier trading hours before a rule uses it`
 );
 const OSE_CLOSE = read(
-  "JPX: the Osaka Exchange's Nikkei 225 futures day session closes with an auction at 15:45 since 5 November 2024; its close before then was not read"
+  `${JPX}: the Osaka Exchange's Nikkei 225 futures day session closes with an auction at 15:45 since 5 November 2024, as ${AUDIT_07} records it (the MM draft lists the pages, not this close); its close before then was not read`
 );
 
 const REGISTRY = [
@@ -106,7 +119,7 @@ const REGISTRY = [
     // 2 to 4 November 2024 (a weekend and a holiday) lie in neither range, so a rule naming them
     // is refused; so is any day from 12 October 2027, when the close becomes random.
     ranges: [
-      { from: SINCE, until: "2024-11-01", at: "15:00", source: TSE_CLOSE, verified: true },
+      { from: SINCE, until: "2024-11-01", at: "15:00", source: TSE_CLOSE_BEFORE, verified: false },
       { from: "2024-11-05", until: "2027-10-11", at: "15:30", source: TSE_CLOSE, verified: true },
     ],
   },
@@ -115,12 +128,22 @@ const REGISTRY = [
     zone: TOKYO,
     ranges: [{ from: "2024-11-05", at: "15:45", source: OSE_CLOSE, verified: true }],
   },
-  cmeSettlement("comex-gold-settlement", "13:29", "13:30", {
+  cmeSettlement("comex-gold-settlement", ["13:29", "13:30"], "gold, version 10 (2026-04-15)", {
     kind: "paper",
-    reference: `${CME_EARLIER}, also Baltussen et al.'s pit hours (07 R3.2)`,
+    reference: `${CME_EARLIER}; 13:30 is also the end of gold's pit hours in Baltussen et al., cited in ${MM_DRAFT}`,
   }),
-  cmeSettlement("comex-silver-settlement", "13:24", "13:25", memory(`${CME_EARLIER}, assumed`)),
-  cmeSettlement("nymex-platinum-settlement", "13:03", "13:05", memory(`${CME_EARLIER}, assumed`)),
+  cmeSettlement(
+    "comex-silver-settlement",
+    ["13:24", "13:25"],
+    "silver, version 7 (2026-02-10)",
+    memory(`${CME_EARLIER}, assumed for the years before`)
+  ),
+  cmeSettlement(
+    "nymex-platinum-settlement",
+    ["13:03", "13:05"],
+    "platinum, version 3 (2025-10-13)",
+    memory(`${CME_EARLIER}, assumed for the years before`)
+  ),
   fixed("nyse-close", NEW_YORK, "16:00", memory(`${UNREAD_07} NYSE's trading hours`)),
   fixed("release-0830", NEW_YORK, "08:30", memory(RELEASE)),
   fixed("release-1000", NEW_YORK, "10:00", memory(RELEASE)),
@@ -166,6 +189,7 @@ function checkTimeAndSource(time: NamedTime, range: EffectiveRange): void {
       throw new Error(`named-times: ${time.id}'s window does not start before it ends`);
     }
   }
+  if (range.source.readOn !== undefined) parseCivilDate(range.source.readOn);
   if (range.verified && (range.source.kind !== "exchange" || range.source.readOn === undefined)) {
     throw new Error(
       `named-times: ${time.id} is verified only by an exchange read on a stated date`
@@ -173,7 +197,7 @@ function checkTimeAndSource(time: NamedTime, range: EffectiveRange): void {
   }
 }
 
-/** Refuses a registry with an unknown zone, a malformed time or date, overlapping ranges, a window that does not start before its end, or a verified time not read from its exchange. */
+/** Refuses a registry with an unknown zone, a malformed time or date (a read date included), overlapping ranges, a window that does not start before its end, or a verified time not read from its exchange. */
 export function checkNamedTimes(times: readonly NamedTime[]): void {
   for (const time of times) {
     toWall(0, time.zone);
@@ -203,12 +227,25 @@ export function rangeOn(time: NamedTime, date: string): EffectiveRange {
   return range;
 }
 
+/** What `instantOf` does with a range not read from its exchange: "refuse" (the default) or "allow". */
+export interface InstantOptions {
+  readonly unverified?: "refuse" | "allow";
+}
+
 /**
  * The instant `time` falls on local date `date`. Refuses a date outside every
- * range, and a wall time the zone skips or repeats that day.
+ * range, a wall time the zone skips or repeats that day, and, unless
+ * `options.unverified` is "allow", a range that is not verified, so a caller
+ * cannot use an unread time without saying so.
  */
-export function instantOf(time: NamedTime, date: string): number {
-  const wall = { ...parseCivilDate(date), ...hourMinute(rangeOn(time, date).at) };
+export function instantOf(time: NamedTime, date: string, options: InstantOptions = {}): number {
+  const range = rangeOn(time, date);
+  if (!range.verified && options.unverified !== "allow") {
+    throw new Error(
+      `named-times: ${time.id} on ${date} is unverified, not read from its exchange (${range.source.reference}); pass { unverified: "allow" } to use it anyway`
+    );
+  }
+  const wall = { ...parseCivilDate(date), ...hourMinute(range.at) };
   return fromWall(wall, time.zone, "reject");
 }
 
@@ -218,7 +255,11 @@ export function namedTime(id: NamedTimeId): NamedTime {
   return time;
 }
 
-/** The instant of the named time `id` on its zone's local date `date` (YYYY-MM-DD). */
-export function namedTimeInstant(id: NamedTimeId, date: string): number {
-  return instantOf(namedTime(id), date);
+/** The instant of the named time `id` on its zone's local date `date` (YYYY-MM-DD), as `instantOf`. */
+export function namedTimeInstant(
+  id: NamedTimeId,
+  date: string,
+  options: InstantOptions = {}
+): number {
+  return instantOf(namedTime(id), date, options);
 }

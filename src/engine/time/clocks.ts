@@ -17,6 +17,7 @@ import {
   offsetMinutes,
   parseCivilDate,
   toWall,
+  wallProblem,
 } from "./zoned";
 
 export const NEW_YORK = "America/New_York";
@@ -25,7 +26,11 @@ export const PRAGUE = "Europe/Prague";
 const MINUTE_MS = 60_000;
 const NEW_YORK_STANDARD_OFFSET = -300;
 const PLATFORM_STANDARD_OFFSET = 120;
-/** Platform time is always New York's wall time plus this: seven hours. */
+/**
+ * Platform time is assumed always New York's wall time plus this, seven hours:
+ * that takes FTMO's server to change its clock at New York's 02:00, which was
+ * not read from FTMO.
+ */
 const PLATFORM_AHEAD_OF_NEW_YORK = PLATFORM_STANDARD_OFFSET - NEW_YORK_STANDARD_OFFSET;
 
 /**
@@ -65,16 +70,20 @@ function describePlatform(wall: WallTime): string {
 }
 
 /**
- * The instant platform time reads `wall`. Platform time moves with New York,
- * so it skips 09:00-09:59 on the second Sunday of March and repeats
- * 08:00-08:59 on the first Sunday of November (New York's 02:00 and 01:00
- * hours plus seven); both fall inside gold's weekend. Such a wall time is
- * refused unless `disambiguation` picks an end, exactly as `fromWall` does.
+ * The instant platform time reads `wall`. Platform time is assumed to move
+ * with New York, so it skips 09:00-09:59 on the second Sunday of March and
+ * repeats 08:00-08:59 on the first Sunday of November (New York's 02:00 and
+ * 01:00 hours plus seven); both fall inside gold's weekend. Such a wall time is
+ * refused unless `disambiguation` picks an end, exactly as `fromWall` does. A
+ * wall time off the calendar is refused in every mode, before any arithmetic
+ * could roll it over.
  */
 export function fromPlatformWall(
   wall: WallTime,
   disambiguation: Disambiguation = "reject"
 ): number {
+  const problem = wallProblem(wall);
+  if (problem !== undefined) throw new Error(`clocks: not a platform wall time: ${problem}`);
   const newYorkWall = shiftWall(wall, -PLATFORM_AHEAD_OF_NEW_YORK);
   const count = instantsOfWall(newYorkWall, NEW_YORK).length;
   if (count !== 1 && disambiguation === "reject") {
