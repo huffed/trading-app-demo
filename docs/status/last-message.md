@@ -1,26 +1,26 @@
-Twelve Data's `/price` answered with a price, not a refusal. It's recorded in `docs/status/2026-12-16-price-read.md` on `status/2026-11-18` (`01b68df`). I won't repeat it unless you answer question 6.
+I'm part-way through your 16 December message; this is a progress note. One correction first: **`live-path fence` has been a required check on `dev` since 14 December 17:45 UTC.**
+- I made it required that day with decision 0015's call, on your answer 8 of 14 December. The ruleset's history shows the change.
+- Proposal 1 and my 15 December messages said it was not required. That was wrong: I took it from D-48's stale text and didn't re-read the ruleset.
+- So L's first step is already done. What's left is a docs PR saying so (D-48, DEV_SETUP §12, 0015), under review now.
 
-- **It ran after midnight, not in the evening.** I sent it at about 20:08 UTC on Tuesday. It started at 00:41:31 UTC on Wednesday, either when its prompt was approved or when the machine woke.
-- **The reply:** `HTTP/2 200`, `api-credits-left: 7`, `api-credits-request: 1`, `api-credits-used: 1`, and a `{"price":"…"}` body. The full reply is saved under `wt/tools/td/` on the workstation.
-- **The quota was not spent at 00:41 UTC, but that tells us nothing about the evening.** If Twelve Data's day is the UTC day, its count had restarted 41 minutes earlier. I haven't checked when its day turns.
-  - Which status `/price` gives once the day's credits are spent is still unknown, as D-04 and D-47 already say.
-  - The E0 tests already cover both a 429 and a 200 for that case.
-- **The credit headers look like per-minute counts.** Used plus left was 8 in both replies (3 + 5 on 14 December, 1 + 7 tonight). That's inferred; I haven't checked Twelve Data's documentation.
-- **No tests-and-docs PR.** Your message tied that PR to a refusal. The fixtures' source notes, D-04 and D-47 are still accurate.
-- **D-47's escaped pipes are back on the ledger branch** (`6ef62a8`, local only), where your message first placed them. They go out in the ledger PR after step 6 on Sunday.
-- **I did not run the `manage.log` read for D-50.** You allowed it "the same evening", and the evening had passed.
+Done since your message:
+- **#364 is merged** (`4b9a6bd`). The window sheet is filled in again for that head (`0f2a354`); the expected list and the empty third command are unchanged.
+- **The `price=BA` request** ran at 10:40 UTC. It returned M1 bid and ask candles for gold, with a spread of 0.13 to 0.14 at that minute. How far back the history goes is still to be seen; B12's first pull will show it.
+- **B1 is committed** on the new integration branch `feat/bench` (`0cb32e5`, not pushed yet). It contains:
+  - `src/engine/` and `src/bench/`, each with its own tsconfig carrying P17's two flags; a planted-file test fails if either flag is dropped;
+  - an import-boundary test;
+  - wall times in named zones, tested under three host zones;
+  - the bar types;
+  - `make bench` and `make bench-check`.
+- **The plain rule's proof:** `wt/tools/five_check.py <worktree>` lists any file the five execute that a branch changes. B1 touches none.
+- **The short revision** is written: `docs/status/2026-12-16-p3-revision.md`, under its one review and pushed once that's done.
+  - **B17** goes to the audit.
+  - **What the audit needs from me first:** the bar types (in B1), the pin format (B3, today), the specification (B4), and then the intent and trade-record types, first in M2.
+  - **The audit's work lands in** `src/bench/acceptance`, `src/bench/stats`, `src/bench/selftest` and `src/replica`.
+
+Running now: B1's review and `make check`, B2 (clocks) and B3 (pins) by agents, and the two docs reviews.
 
 READY TO MERGE
-- #364 `b673c5b`: the `ftmo-rules` skill, corrected from the audit's 07a (one review, fixed, green). A docs PR; it can merge before Friday 20:00 UK or after the window.
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
 
-BLOCKED ON YOU
-1. Approve proposal 3's order as Phase E's order?
-2. Approve proposal 1's rule as decision 0017, built after Saturday's deploy, then the fence and closure checks made required on `protect-dev` (a settings change you authorise)?
-3. Which accounts does the existing MetaApi connection hold, and does a `scripts/broker-spread-samples.jsonl` from earlier runs exist anywhere?
-4. The 40 bars of 10 July in `dev`'s M30 and H1 pins: will you ask the audit to rule on them?
-5. R7.4: each rule's own replica before its hold-out leg, and before a kill that lands within a quarter of the line, rather than before every run?
-6. Should I repeat the `/price` read on another weekday evening, with the `manage.log` read for D-50?
-   Recommended: no for `/price`, because the E0 tests already cover both statuses, so the answer would change no test. Yes for `manage.log`, once, on an evening before Friday 20:00 UK. It would be one prompted read-only command that checks the clock first and does nothing after 23:59 UTC.
-
-Next action: mine, after step 6 on Sunday 20 December: the ledger PR from the window's rows. Until then I run nothing on the host, unless your answer to 6 allows the `manage.log` read.
+Next action: mine. When B1's review is clean and `make check` passes, I push `feat/bench` and open its draft PR. Then I open the fence docs PR, push the revision after its review, and fold in B2 and B3 once reviewed. B4 and B5 follow.
