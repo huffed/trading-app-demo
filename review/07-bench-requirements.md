@@ -211,9 +211,15 @@ Each is a named clock or a named time, with its own DST rule, and never an offse
   - the London equity close, 16:30.
 - **Tokyo (no DST):**
   - the open, 09:00;
-  - the close, from the exchange's own calendar. The Tokyo Stock Exchange moved its close to 15:30 in November 2024 (from memory, not read; it must be read from the exchange before any rule uses it).
+  - the close, from the exchange's own calendar: **15:00 until 1 November 2024, 15:30 from 5 November 2024** (arrowhead 4.0), with orders only from 15:25 and the closing auction at 15:30. Read from JPX on 16 December. JPX plans a random close between 15:29:30 and 15:30:00 from 12 October 2027;
+  - the Osaka Exchange's Nikkei 225 futures day session, closing auction at 15:45 since 5 November 2024.
 - **New York (US DST):**
-  - the COMEX gold settlement. 13:30 is from Baltussen et al.'s pit hours, not read from CME, and must be checked against CME before registration;
+  - **the CME metal settlements, read 16 December** (the CME Group Client Systems Wiki; cmegroup.com refused automated reads). Each is a volume-weighted average of trades in a window:
+    - **COMEX gold:** 13:29:00–13:30:00;
+    - **COMEX silver:** 13:24:00–13:25:00;
+    - **NYMEX platinum:** 13:03:00–13:05:00.
+
+    The pages give no other time for early-close days.
   - the NYSE close, 16:00;
   - the 8:30, 10:00 and 14:00 release times.
 - **Frankfurt (EU DST):** the Xetra close, 17:30.
@@ -547,6 +553,48 @@ Research needs a live side only when a rule passes. These are the audit's findin
 - **Multi-account copy logic.** Under FTMO's $400K cap and its rule on "identical or substantially similar trading" across accounts, this is a later question (07a §1).
 
 ---
+
+## 13. Findings from B18, the hand-worked trades (added 16 December)
+
+B18 is worked from this file alone (`docs/bench/b18-hand-worked-trades.md` on `feat/b18-hand-worked-trades`, a branch from `dev`). Every step this file did not settle is a finding.
+
+**How to read this section:**
+- The fix given for each finding is part of the requirements from now on. It overrides the section it names where they conflict.
+- Where a fix is a choice that is not mine to make, it says so.
+- **Dev-setup reads this section before B6 to B8.**
+
+| # | What 07 did not settle | The fix | Where B18 uses it |
+|---|---|---|---|
+| F1 | **When and at what price an entry fills.** R2.1 gives the side, not the instant | A decision is taken at a bar's close; **the entry fills at the next bar's open,** on the side that fills, with the spread of that half-hour. That matches R1.2 (a bar is seen once closed) and R2.3 (a gap entry fills at the reopen) | every case |
+| F2 | **Which spread applies to a bar longer than the spread table's half-hour** (H1, H4), whose high or low could have printed in any of its half-hours | Use the finer pinned bars where they exist. Otherwise use **the widest spread among the half-hours the bar spans.** That leans against the rule for stops and for targets alike | stated in the conventions; no H4 case yet |
+| F3 | **Rounding when half the spread is not a whole number of steps** | Round **against the rule:** the ask up, the bid down, to the step | the test spreads avoid it; a case will be added |
+| F4 | **Slippage.** R2.3 covers gaps only. Yet D4 and MM refer to "the bench's slippage" | **Add a requirement (R2.10): slippage on market and stop orders, per instrument and half-hour of the week, from the tick data,** pinned like the spread table. Until it is measured, a registration states its figure, and the doubled-cost run covers it. B18 uses 0 and will add one case with a stated figure | T01–T06 at 0 |
+| F5 | "The first price beyond" a gapped stop | With bars, it is **the open of the first bar beyond the stop, on the closing side.** Wording only | T05 |
+| F6 | **The commission's basis.** 0.0014% "of volume", but per side or per round trip, on which price, rounded how? (07b found the same gap for forex) | **On each fill, on the fill's notional** (lots × contract × fill price) in the profit currency, **rounded half-up to the cent per fill.** Unverified until a platform statement or FTMO's own text is read | every case |
+| F7 | **Swap mechanics:** what a "point" is, when the rollover falls, and the triple-swap night | A point is the instrument's price step: 0.01 on gold, so −85 points is −$85 a lot a night. **The rollover is at 00:00 platform time** (17:00 New York), charged to a position open then. **The triple-swap weekday is not in FTMO's data** (07b). It must be read from the platform or FTMO before B4 is green; until then it is marked unverified, and B18 uses Wednesday as a stated test value. Saturday and Sunday have no rollover | T04, T05 |
+| F8 | **How risk becomes lots.** R2.9 gives the rounding, not the inputs | Risk = the registered percentage of **the balance at the decision.** The distance is from **a reference price: the decision bar's close on the fill side, using the fill half-hour's spread,** to the stop. Then round down to the step (R2.9). The fill can differ from the reference; T06 shows $1,109 risked against $1,000 planned, after the break. **Whether the balance or FTMO's initial balance is the base is the operator's choice;** B18 uses the balance | every case; T06 |
+| F9 | **What R is.** The old code has three formulas (`docs/DEBT.md` D-02, D-11), and 07 chose none | Report both: **R_fill** = net ÷ (\|fill − stop\| × lots × contract), and **R_nom** = net ÷ the risk planned. **The statistics use R_fill,** which is what the trade risked. They differ by 0.13R in T06. A choice for the operator; my recommendation is R_fill | every case |
+| F10 | **Counting bars for a time exit** | The fill bar is bar 1. "Exit after N bars" means flat at bar N's close, filled at bar N+1's open on the closing side | T09, T10 (planned) |
+| F11 | **A wall-clock exit off the bar grid.** D11's "flat at 16:45 New York" falls inside the 16:30 bar on 30-minute data | **A wall-clock time must be on the grid of the rule's bars,** or the registration names finer bars. The runner refuses otherwise (R5.2). **D11's draft must change to 16:30, or name 5-minute bars, before it is registered** | T04 (on the grid) |
+| F12 | An exit due inside the break | Settled: R2.5's "an order due inside it" covers exits as well as entries | — |
+| F13 | **A price exit and a time or rule exit in the same bar** (R2.2 covers stop against target only) | **The price exit inside the bar comes first;** the time or rule exit acts at the bar's close | T24 (planned) |
+| F14 | Whether the fill bar's own range can trigger the stop or target | Settled: yes, the position exists from the bar's open. Stated in B18 | T01–T06 |
+| F15 | **Whether R2.6's refusal looks at the decision or the fill** | **The fill instant.** The refused interval is [closure − 2 h, closure) | T07 (planned) |
+| F16 | Which FTMO day a cost counts on | The day it is charged: swap at the rollover, commission at each fill. One line added to R3.1 | T04, T05 |
+| F17 | **The margin check's price and base** | Margin = lots × contract × the fill-side reference price ÷ leverage, in the account currency. Free margin = equity − margin in use, at the decision | T21 (planned) |
+| F18 | A margin refusal's record | Settled with one word: logged, as a skip below the minimum is | T19, T21 (planned) |
+| F19 | R3.2's Tokyo close and the settlement times were unread | Read on 16 December; R3.2 now gives them | — |
+| F20 | A target gapped through | Settled by R2.3 (at the target, never better) | T15 (planned) |
+| F21 | **"The reopening price plus the spread"** (R2.3) | **Plus half the spread:** the reopen's ask for a long, its bid for a short | T18 (planned) |
+| F22 | **The spread table's clock** | Half-hours of the venue's week **in New York time** (the bar grid), from the Sunday reopen. The weeks when London or Europe shift against New York are not separated. That is a known blur of an hour around the London open, stated in the table's manifest | — |
+| F23 | **The venue's reopen (18:05) is not on the data's grid** (OANDA reopens at 18:00), so "the reopening price" has no bar | **The bench pins 5-minute bars, or finer, for the half-hours around the break** (16:30–17:00 and 18:00–18:30 New York) where the provider has them. Without them, a fill due at the reopen takes the open of the first bar starting at or after 18:05, which is the 18:30 bar on 30-minute data. The registration states which | T05, T06 |
+| F24 | **Data bars that include minutes when FTMO is closed** (16:50–17:00 and 18:00–18:05 New York) could print a stop or target FTMO never traded | With finer bars, those minutes are ignored. Without them, a stop touched in such a bar is taken and a target is not, by the same rule as R2.2 | T04 (no touch); T23 (planned) |
+
+**For dev-setup** (through the operator):
+- F1, F4, F6–F9, F11, F23 and F24 change what B6 to B8 must do.
+- F7 and F6 add two fields that B4 marks unverified: the triple-swap weekday, and the commission's basis.
+- F11 changes D11's draft.
+- F9 needs the operator's choice before any statistic is in R.
 
 ## For the planner
 

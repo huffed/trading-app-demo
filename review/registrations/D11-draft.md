@@ -28,6 +28,12 @@
 
 **Time exit.** Flat at 16:45 New York, at the bid, if neither the stop nor the target has been hit. No position is held through FTMO's 16:50 to 18:05 break, a weekend or a swap rollover.
 
+**To settle before registration (07 §13, F11 and F23, found by B18 on 16 December).** 16:45 and 18:05 are not on the 30-minute grid. The 16:45 exit falls inside the 16:30 bar, and the 18:05 reopen inside the 18:00 bar. So either:
+- the exit becomes 16:30 and the drift hours start with the 18:30 bar, on 30-minute bars; or
+- the registration names 5-minute bars for those half-hours.
+
+The choice is made before any data is read.
+
 **A bar that holds both the stop and the target:** the stop, unless finer pinned bars settle it (07 R2.2).
 
 ## Parameters and where each value comes from
