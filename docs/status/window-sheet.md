@@ -4,7 +4,7 @@
 
 **For whom:** you, and the session you start in `../qt-window`.
 
-**The plan:** `docs/PHASE_D_PLAN.md`, section "The next window", on `dev` (`5bd8470`). This sheet only points at it.
+**The plan:** `docs/PHASE_D_PLAN.md`, section "The next window", on `dev` (`4b9a6bd`; #364 did not change it). This sheet only points at it.
 - What is in and what is out comes from your message of 14 December.
 - The plan says it in its own words: #360 put the cut-down window in, as the bullet "A cut-down window (operator, 2026-12-14)" (merged 14 December 22:13 UTC). Where the plan and this sheet differ, the plan decides.
 
@@ -34,14 +34,14 @@
 - D-38's fix;
 - any other merge into `dev` until the hold ends, and a PR that changes `ops/` or `scripts/ops/` until the window is over.
 
-**Values, filled in after the last merge so far** (15 December 09:38 UTC, #363; before it #362 at 09:33, and #361, #359 and #360 on 14 December, all five docs or tests only). If `dev` moves before Friday 20:00 UK, the session fills them in again and says so:
-- `<dev head>` = `5bd8470fa5c8`.
-- `<expected list>`, what step 2's second command prints for `5bd8470fa5c8` (read 15 December on the workstation; unchanged since `4187fe2`). None of these three files is run by the host:
+**Values, filled in again after the last merge so far** (16 December 10:39 UTC, #364, the `ftmo-rules` skill and one line of `docs/PROJECT_CONTEXT.md`; before it #363 and #362 on 15 December, and #361, #359 and #360 on 14 December, all six docs or tests only). If `dev` moves before Friday 20:00 UK, the session fills them in again and says so:
+- `<dev head>` = `4b9a6bd58aa4`.
+- `<expected list>`, what step 2's second command prints for `4b9a6bd58aa4` (read 16 December on the workstation; unchanged since `4187fe2`). None of these three files is run by the host:
   - `.lintstagedrc.mjs`: the commit-time hooks (#345, #353);
   - `eslint.config.mjs`: lint (#350), which `next build` no longer runs;
   - `scripts/ci/live-path-fence.sh`: a GitHub job (#353).
-- Step 2's third command prints nothing (read 15 December, for `5bd8470fa5c8`).
-- `<#342 head>` = `b29265f`: rebased on `4187fe2` and green on 14 December, so now five docs-and-tests merges behind `dev`. It is not merged in this window, so it is not rebased again for it.
+- Step 2's third command prints nothing (read 16 December, for `4b9a6bd58aa4`).
+- `<#342 head>` = `b29265f`: rebased on `4187fe2` and green on 14 December, so now six docs-and-tests merges behind `dev`. It is not merged in this window, so it is not rebased again for it.
 
 | # | Step | Where it is written | Who, and where | You approve or type | Passed when | About |
 |---|---|---|---|---|---|---|
