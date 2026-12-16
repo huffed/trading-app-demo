@@ -30,13 +30,87 @@ There are no government-bond CFDs in the list.
 
 ## The logger question: does it carry bid and ask?
 
-**No.** No symbol row has a bid, ask, spread or price field. The fields are the 35 listed below, and all are specifications.
+**Corrected 16 December.** The first version of this section said the Symbols page shows no quotes. That was wrong. I had read one of the page's two scripts, the table's (`symbols-table-*.js`), and not the ticker's. The operator found the second on 16 December. I checked it the same morning by reading the page and the ticker's files as text, without running them or connecting to anything (09:47 UTC).
 
-**The page shows no quotes today either.** The Symbols page's own script (`symbols-table-*.js`, read as text, not run) calls only `/wp-json/ftmo/symbols` and its translation twin `/wp-json/ftmo/symbols-i18n`. So the page as served today shows no quotes. Where the bid, ask and spread the operator read on 18 November came from is not settled here. It may be another FTMO view, or the platform's own symbol window. I did not look further.
+**The symbol file:** no quotes. No row of `/wp-json/ftmo/symbols` has a bid, ask, spread or price field. Its 35 fields, listed below, are all specifications. That part stands.
 
-**So a logger cannot run on this file.** A quote logger needs a quote source: the platform through an account (read-only), or another broker's feed. 06a D10 already named the read-only demo connection as the operator's decision.
+**The page: yes, live quotes.**
+- **What shows them.** A second script on the page is a ticker (`cdn.ftmo.com/static/react/prod/script/static/ca0e/BLLu9Bsb/ticker.js`, which loads `DQAIEP3I/TickerContent.js`).
+- **Where its quotes come from.** The page sets `window.environment.urlTicker` to `wss://gw2.ftmo.com/market/v1/ticks/ws/`, FTMO's own tick stream. `TickerContent.js` names the events `wsTickStreamAddSymbols`, `wsTickStreamRemoveSymbols` and `symbolTick`. No login is involved.
+- **That is where the operator's reading of 18 November came from.**
+- **What it shows** (the operator, 16 December, 00:52 UTC):
+  - live bid, ask and spread for about forty symbols, in four tabs;
+  - the values changed between two reads eight seconds apart.
 
-**How fresh the file is.** The specifications are as of the moment of the request, because nothing is cached. Swaps change "regularly", by FTMO's own words (07a §1). So the pin is dated, and a later pin is a new file.
+**The operator's single reading, 19:52 New York on 15 December** (off-hours for Europe). Bid / ask, spread, and the spread in basis points of the mid:
+
+| Symbol | Bid / ask | Spread | bp |
+|---|---|---|---|
+| Gold | 3,696.55 / 3,697.07 | 0.52 (0.39 on 18 November) | 1.4 |
+| Silver | 42.673 / 42.722 | 0.049 | 11.5 |
+| Platinum | 1,307.06 / 1,315.92 | 8.86 | 67.6 |
+| US500 | 6,876.65 / 6,877.25 | 0.60 | 0.9 |
+| GER40 | 24,864.24 / 24,867.97 | 3.73 | 1.5 |
+| UK100 | 10,533.70 / 10,539.55 | 5.85 | 5.6 |
+| JP225 | 57,155.50 / 57,165.50 | 10.00 | 1.7 |
+
+**What these readings are.** One reading, out of each market's own hours for most of them. They prove nothing about a spread table, and no rule is chosen from them. They show only that silver's and platinum's spreads can be far above any published intraday effect. That is why MM gets a cost screen, set from the spread table before any return is read (`review/registrations/MM-intraday-momentum-draft.md`).
+
+**What it means for a logger.**
+- **The stream is a candidate quote source for R4.6,** and it is FTMO's own prices, which no other feed is.
+- **Nobody builds on it until FTMO's website terms allow automated reading.** Nothing ever works around a refusal or a bot check (the operator, 16 December). The terms' answer is below.
+- **The other sources stay:**
+  - a read-only platform connection, through an account;
+  - another broker's feed.
+
+  06a D10 already named the read-only demo connection as the operator's decision.
+
+**FTMO's website terms on automated reading: forbidden** ("The website terms", below).
+
+**How fresh the file is.** The specifications are as of the moment of the request, because nothing is cached. FTMO's own words say swaps change "regularly" (07a §1). So the pin is dated, and a later pin is a new file.
+
+---
+
+## The website terms: automated reading is forbidden
+
+**Read 16 December** by a research agent on my instruction; I checked the decisive clause in the downloaded text myself.
+
+**There are no separate website terms of use.**
+- FTMO's terms hub (`ftmo.com/en/terms-and-policies/`) lists, for CFDs: Terms and Conditions, Trading Objectives, Forbidden Trading Practices and the Referral Program. It also lists Privacy, Cookies and the Imprint.
+- The site's page sitemap has no terms-of-use page.
+- **The website is governed by the FTMO Challenge Terms and Conditions** ("last updated on 1 November 2026"; the PDF read had sha-256 `70a83c86…2b9d`). They define the Website as ftmo.com, and they bind whoever accepts them when placing an order.
+
+**Clause 9.4, "When accessing the Services and the Content you agree that you will not":**
+- **9.4.6 (decisive):** "use automated means to view, display or collect information available through" the Website, the Services or the Content.
+  - The tick stream is served from `gw2.ftmo.com`. But its quotes are information available through the Website's Symbols page, so the clause reaches them.
+- **9.4.3:** no copies or back-ups of the Website, the Services or the Content.
+- **9.4.5:** no distributing, reproducing or streaming them, beyond what the terms permit.
+- **9.4.2:** no circumventing technical restrictions. The cookie policy lists Cloudflare's bot-management cookie as essential.
+
+**What follows from the clause:**
+- **9.1:** the Content, defined in 21 to include data and information, is FTMO's or its licensors'. Use is under a limited, revocable licence, for personal use of the Services. The site footer credits the data feed to FTMO's liquidity providers.
+- **11.1:** a breach of 9 ends every agreement.
+- **13.3:** clause 9 survives termination.
+- **20.9:** FTMO may seek an injunction.
+
+The Futures terms (8.4) carry the same wording. Nothing else read (privacy, cookies, imprint) addresses automated access. `ftmo.com/robots.txt` disallows nothing, but robots.txt is not a permission under the terms.
+
+**The answer for R4.6: no.**
+- **A logger on FTMO's tick stream is ruled out.**
+  - The operator has held FTMO demo accounts (seven connection rows, from April 2026). Whether opening them accepted these terms is not confirmed (clause 5.7 lists the Free Trial among the Services).
+  - Any challenge bought later accepts the terms, and clause 9 survives termination.
+  - So a logger built now would be in breach from the first order, if not before.
+- **This is not worked around.** No other client and no other route to the same stream.
+- **What remains:**
+  - a read-only platform connection under an account, whose own terms then govern;
+  - another broker's or vendor's feed, under its own licence.
+
+**The same clause reaches the audit's own reads. Stated plainly:**
+- **The pin of 15 December** (`review/inputs/ftmo-symbols-2026-12-15.json`) was fetched by `curl`.
+- **This morning's check of the ticker's files** (above) was fetched by `curl`, as was the agent's download of the terms.
+- **The pin is a byte-for-byte copy of FTMO's data in a public repository,** which 9.4.3 and 9.4.5 also reach.
+
+From now on the audit reads nothing on ftmo.com by script. What to do with the published pin is the operator's decision (BLOCKED ON YOU, 16 December). This file's tables are a summary of specifications, not the data itself.
 
 ---
 

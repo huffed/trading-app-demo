@@ -25,3 +25,30 @@ These are deliberately coarse: a 110-day window holds ~10–50 trades, so no pre
 2. The window is evaluated **once**, at the end of Phase 6, for the single final candidate, and the result is reported whatever it says.
 3. If the final candidate equals the deployed configuration, its window result is the 10-trade backtest already recorded above plus the live trades — reported, not re-fitted.
 4. Any further OANDA refresh extends the window forward with a new hashed file under `review/data/`; the canonical pins are never modified.
+
+## Ruling, 16 December 2026: the window starts after the pins' last bar
+
+**The finding** (dev-setup's second pass, `docs/status/2026-12-15-p1-fence-and-landing.md` on `origin/status/2026-11-18`, checked here against `origin/dev` on 16 December):
+- **The canonical pins end on different days.**
+  - The D pin's last bar is `2026-07-07T21:00Z` (New York's trading day of 8 July).
+  - The H4 pin's last bar is `2026-07-09T13:00Z`; both were fetched on 9 July.
+  - The H1 pin's last bar is `2026-07-10T20:00Z`, and the M30 pin's is `2026-07-10T20:30Z`; both were fetched on 11 July.
+- **So the M30 pin holds 42 bars dated 10 July UTC,** 40 of them at or after the window's old start (01:00 to 20:30). The H1 pin holds 21, 20 of them from 01:00.
+- **The line above, "every pinned gold bar ends 2026-07-09", was wrong** for the H1 and M30 pins.
+
+**The ruling** (the operator's leaning, adopted):
+- **The window starts at the first bar after the canonical pins' last bar.**
+  - The M30 pin's last bar closes at 21:00 UTC on Friday 10 July, the end of New York's trading day.
+  - The next gold bar is the Sunday reopen, **12 July 2026 22:00 UTC**. The window runs from there to 28 October, and extends forward as before.
+- **10 July 2026 is in-sample.** Those bars have been loadable from `dev` all along, so they cannot be called unseen.
+- **No pin is rewritten.**
+- **For an H4 or D rule,** the in-sample bars between the H4 or D pin's end and 21:00 UTC on 10 July come from the review pins of 28 October (`REVIEW_PINS`). Those were verified identical to the canonical pins on their overlap.
+- **The second locked window** (pinned 11 December) is not affected.
+
+**Published numbers: none changes.**
+- **Round 1 and Phases 2 and 3** read the H4 and D pins, which end before 10 July. Each script states its cut at 2026-07-09 (for example `review/scripts/r1-d1.ts:255`, `r1-d2.ts:3`, `window-stats.ts:3-4`).
+- **The window's recorded backtest result** (10 trades, gross mean R +0.147) is unchanged.
+  - `review/results/paper-replay.json` counts 10 trades since 10 July (`backtest_since_lock`) and 10 since the clock start of 20 July (`backtest_window`).
+  - The earliest of those entered on 10 August 2026. No window trade entered on 10 July.
+- **The intrabar H1 resolution** merges both H1 pins. They are identical on their overlap, so no result depends on which pin a 10 July bar came from.
+- **The consistency criteria** were derived from 110-day windows. The window to 28 October is now 108 days, and it grows as time passes, so the criteria stand as written.

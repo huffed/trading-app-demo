@@ -270,7 +270,7 @@ Each is a named clock or a named time, with its own DST rule, and never an offse
   - (c) A second evaluation of the same direction on the hold-out is refused (R5.2).
 - **What it applies to:**
   - the pre-2015 hold-out;
-  - the locked window of 10 July to 28 October 2026;
+  - the locked window from 12 July 2026 22:00 UTC to 28 October 2026 (the start moved on 16 December: `review/locked-window.md`, ruling);
   - the second locked window pinned on 11 December (`review/data/*-locked2-2026-12-11.json`).
 
 **R4.4 — A data-quality report, and a rule for each oddity, decided before a run.**
@@ -290,7 +290,9 @@ Each is a named clock or a named time, with its own DST rule, and never an offse
 - **What it logs:** bid and ask for each instrument a registration may use, at a fixed interval and at each bar close. For gold it also logs at 17:00 and 18:05 New York, around FTMO's break.
 - **Reason:**
   - R2.1 needs spreads by time of week from data. The repo has gold ticks for March to September 2026 only (06a D4), and nothing for the other markets.
-  - FTMO's public symbol data carries no quotes (`review/07b-ftmo-symbol-data.md`), so the logger needs a quote source: a read-only platform connection, or another feed. Choosing it is the operator's decision.
+  - **Corrected 16 December.** FTMO's symbol file carries no quotes, but the public Symbols page does show live quotes. Its ticker reads FTMO's own tick stream over a websocket with no login (`review/07b-ftmo-symbol-data.md`, corrected).
+  - **FTMO's terms forbid it.** Clause 9.4.6 of the Challenge Terms and Conditions bars automated means to view or collect information available through the website, and clause 9 survives termination (07b, "The website terms"). So the stream is **not** a source for this logger, and nothing works around that (the operator, 16 December).
+  - The other sources stay: a read-only platform connection, or another broker's feed. Choosing among them is the operator's decision.
 - **Proof:** a pinned weekly export of the log, with its hash, and the R2.1 spread table built from it.
 
 ---
@@ -414,6 +416,11 @@ Each is a named clock or a named time, with its own DST rule, and never an offse
 - On every registered run, the two produce the same trades: same bars, same prices to 1e-6, same exit reasons.
 - **Reason:** round 1's checks caught nothing wrong in the runner's path: 0 mismatches over 638 hold-out trades, plus the force-close and exit-bar checks (06b). But its replica reused the engine's functions for the stop, the exits, the gates and the conditions (`review/scripts/lib/replica.ts:3-5`). A defect in one of those would have been in both, and could not show (VERDICT §5, §10 H2). So "independent" here means sharing no code with the engine.
 - **Proof:** the runner reports the replica's match count with every result, and refuses to report a result with a mismatch.
+- **Ruled 16 December (the operator): every rule has its own replica, from its first registered run.**
+  - Dev-setup proposed a replica only before a rule's hold-out leg. The operator ruled against that: a wrongly killed rule costs more than a second implementation.
+  - **To keep it cheap,** a rule's replica is written from the registration's text alone, by a fresh context that never sees the rule's code.
+  - **Where the replica disagrees with the engine,** the registration's text decides. If the text does not settle the point, that is a finding against the registration, fixed before the run.
+  - **The replica's author** is the audit side (B19), not the engine's author.
 
 **R7.5 (added) — Decisions match between the bench and the live adapter.**
 - Run on recorded live bars, the live adapter and the bench reach the same decisions on the same bars.

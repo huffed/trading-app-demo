@@ -115,7 +115,7 @@ Each idea gives: the mechanism and the other side; trades a month; the published
 
 **Each registration states:**
 - at most 8 cells, and a primary cell;
-- the in-sample period 2015 to 9 July 2026, on the M30 pins;
+- the in-sample period 2015 to the pins' last bar (10 July 2026, 21:00 UTC; `review/locked-window.md`, ruling of 16 December), on the M30 pins;
 - a hold-out leg on the pre-2015 M30 pin, which exists;
 - the pass line from 07a §3 for its expected bets a month;
 - **a cheapest kill:** if the primary cell's in-sample μ/σ after costs is below the 18-month line, stop before the hold-out.

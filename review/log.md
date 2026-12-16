@@ -255,3 +255,19 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
 - **The operator's message of 16 December:** the five stop taking new trades now (answer 2 of 15 December replaced); one decision-0012 statement authorised for exactly that; the pass lines of 07a §3 withdrawn as the forward test's burden; FTMO's Symbols page shows live quotes from a websocket 07b did not read; rulings asked on dev's 10 July bars and the broker connection; B18, B19 and B13 to B15 are the audit's.
 - **Section 1: no statement run.** Read-only at about 09:45 UTC: five active, one XAU/USD watchlist row each, none auto-paused, two open (the ARB pair). No single statement stops entries and changes nothing else (VERDICT §6, addition): pausing orphans the two positions; auto-pausing the watchlist rows also stops the scan's daily-loss halt, the scan heartbeat (the dead-man's scan check would push to the phone each run) and the scan's quotes. Options to the operator.
 - **Parity events at the same read: none** (parity list).
+- **Section 3, FTMO's quotes.**
+  - 07b said the Symbols page shows no quotes. That was wrong: I had read the table's script and not the ticker's.
+  - Checked by reading the page and the ticker's files as text at 09:47 UTC (curl; nothing run, no connection made). `urlTicker` is `wss://gw2.ftmo.com/market/v1/ticks/ws/`; `TickerContent.js` names `wsTickStreamAddSymbols`, `wsTickStreamRemoveSymbols` and `symbolTick`.
+  - **FTMO's website terms:** there are none separate. The Challenge Terms and Conditions (last updated 1 November 2026) govern the website. **Clause 9.4.6 forbids automated means to view or collect information available through it**, and clause 9 survives termination.
+  - So no logger on the stream. My own `curl` reads of ftmo.com, the pin of 15 December among them, fall under the same clause; the published pin goes to the operator (BLOCKED ON YOU). From now on the audit reads nothing on ftmo.com by script.
+- **Section 4.**
+  - **10 July:** ruled in `locked-window.md`. The window starts at the Sunday reopen, 12 July 22:00 UTC; 10 July is in-sample; no pin is rewritten; no published number changes. All ten window backtest trades entered on or after 10 August, per `paper-replay.json`'s two counts.
+  - **The broker connection, read-only, no token columns:**
+    - seven MetaApi rows, all on the FTMO-Demo server;
+    - every row's last error is a MetaApi 404 ("account not found");
+    - the row the five link to has an undated good snapshot, and its last probe failed on 25 October at 06:00 UTC;
+    - the newest dated success is 29 June 2026;
+    - no row has been probed since 25 October at 12:00 UTC, because the script skips rows with a 404.
+  - **`scripts/broker-spread-samples.jsonl`** does not exist in the main checkout. It is gitignored, and the sampler is in neither crontab.
+  - **R7.4:** the operator's ruling recorded.
+  - **The four reads** were done by a research agent; CME's site refused automated reads, so its client wiki was used. They are folded into CAL and MM.
