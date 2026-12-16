@@ -30,6 +30,7 @@ One short section per thing that was set up: **what it is, why it exists, the on
 | know when the host is unwell | ntfy pushes from the host: unit failure, deploy result, daily 07:05 UTC summary; `make logs LOG=ops-health N=2` (§19) | D4 |
 | back up, or test a restore | nightly at 02:22 UTC from the `ops` crontab; `make logs LOG=backup N=20`, runbook `docs/runbooks/d6-backups.md` (§20) | D6 |
 | catch drift nobody touched | the nightly workflow runs `make check` + `make backtest` on `dev` (scheduled 03:17 UTC, started around 10:45 UTC so far) and pushes on failure (§19) | D5 |
+| work on the bench (Phase E) | `make bench` (its tests) · `make bench-check` (its strict typecheck, the target lint set and its tests); rules in `src/bench/README.md` (§21) | E-B1 |
 
 Stubs that exit 2 with a message until the audit's scripts reach `dev`: `make validate` / `make parity`.
 
@@ -441,3 +442,11 @@ pnpm exec vitest run tests/ops/backup-script.test.ts   # the script against stan
 ```
 
 **Rules:** a change to `backup.sh` or `ops-health.sh` repeats the runbook's `install` line, because the host runs the installed copies. The restore drill in `docs/runbooks/d6-backups.md` runs twice a year and before any schema change. A decrypted dump holds broker tokens and password hashes and never enters a session.
+
+## 21. The bench and the new engine (Phase E)
+
+- **Where:** `src/engine/` holds what the bench and the later live adapter share; `src/bench/` holds the offline adapter. `src/bench/README.md` has the rules; 07 (`review/07-bench-requirements.md` on the audit's branch) has the requirements and their proofs.
+- **Strict from the first commit:** each folder has its own `tsconfig.json` with `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` (VERDICT P17). `make typecheck` runs `tsc -p` on both after the root, and `make lint` holds both folders to `eslint.config.strict.mjs` always, not only on added files. `src/bench/strict-flags.test.ts` fails if a flag is dropped.
+- **The boundary:** the engine imports only Node and itself; the bench imports Node, itself and the engine; nothing else imports the bench (`src/bench/boundary.test.ts`).
+- **Time:** no code there reads the host's zone; `src/engine/time/zoned.ts` converts between instants and wall times in named zones, and its tests run under three host zones.
+- **How it is built:** on the integration branch `feat/bench`, with a draft PR to `dev` so CI runs on every push. Each unit is reviewed as a PR would be; it reaches `dev` in a few milestone PRs the operator approves.

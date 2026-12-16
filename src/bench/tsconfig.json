@@ -1,0 +1,5 @@
+{
+  "//": "The bench's own settings: the engine's (src/engine/tsconfig.json). make typecheck runs tsc -p on this file too; the engine files the bench imports are checked with the same flags.",
+  "extends": "../engine/tsconfig.json",
+  "include": ["./**/*.ts"]
+}

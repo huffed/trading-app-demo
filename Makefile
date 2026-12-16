@@ -53,7 +53,7 @@ endif
 .PHONY: help install lint lint-strict lint-shell typecheck format format-check format-all-check \
         test test-watch build check backtest validate parity db-types db-types-check \
         secrets-scan secrets-scan-history env-check backtest-update lint-workflows python-env python-lock regime-report fence-check \
-        deploy deploy-pointer status logs kill-switch resume unpause
+        deploy deploy-pointer status logs kill-switch resume unpause bench bench-check
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "  %-18s %s\n", $$1, $$2}'
@@ -61,8 +61,9 @@ help: ## List targets
 install: ## Install dependencies exactly as locked
 	$(PNPM) install --frozen-lockfile
 
-lint: ## ESLint, baseline rules; fails on any error or on more warnings than .eslint-warning-budget
+lint: ## ESLint, baseline rules; fails on any error or on more warnings than .eslint-warning-budget; the new engine and the bench always meet the target set
 	$(PNPM) exec eslint . --max-warnings "$$(cat .eslint-warning-budget)"
+	$(PNPM) exec eslint --config eslint.config.strict.mjs --no-ignore src/engine src/bench
 
 # lint-strict splits FILES on spaces and passes it NUL-separated: make expands the variable inline,
 # and a path with a Next.js route group such as src/app/(dashboard)/… is a bash syntax error unquoted.
@@ -86,8 +87,10 @@ lint-workflows: ## actionlint on .github/workflows (a workflow GitHub cannot par
 	@command -v actionlint >/dev/null || { echo "actionlint is not installed (brew install actionlint)"; exit 2; }
 	actionlint -no-color
 
-typecheck: ## tsc over src, tests, scripts and review (test files included)
+typecheck: ## tsc over src, tests, scripts and review (test files included); then the new engine and the bench under their own strict flags (VERDICT P17)
 	$(PNPM) exec tsc --noEmit -p tsconfig.json
+	$(PNPM) exec tsc --noEmit -p src/engine/tsconfig.json
+	$(PNPM) exec tsc --noEmit -p src/bench/tsconfig.json
 
 # Files this branch adds or changes vs $(BASE): committed, staged, unstaged and untracked. The audit's review/ is
 # left as committed: its scripts are evidence, and their lines are cited.
@@ -114,6 +117,15 @@ test: ## Vitest, once
 
 test-watch: ## Vitest, watch mode
 	$(PNPM) exec vitest
+
+bench: ## The new engine's and the bench's tests only (src/engine, src/bench); make test runs them too
+	$(PNPM) exec vitest run src/engine src/bench
+
+bench-check: ## The new engine and the bench alone: their strict typecheck, the target lint set and their tests
+	$(PNPM) exec tsc --noEmit -p src/engine/tsconfig.json
+	$(PNPM) exec tsc --noEmit -p src/bench/tsconfig.json
+	$(PNPM) exec eslint --config eslint.config.strict.mjs --no-ignore src/engine src/bench
+	$(PNPM) exec vitest run src/engine src/bench
 
 build: ## Production build
 	$(PNPM) run build
