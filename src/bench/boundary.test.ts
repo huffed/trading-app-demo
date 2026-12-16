@@ -145,6 +145,8 @@ describe("the bench's import boundary", () => {
     expect(refusalsIn(BENCH, [BENCH, ENGINE])).toEqual([]);
   });
 
+  // It reads every code file in the repo, so it gets its own time limit: under the full suite's load the
+  // default 5 s was exceeded once (16 December). A file that never says "bench" cannot import it.
   it("is imported by nothing outside the bench, the root's files included", () => {
     const rootFiles = readdirSync(REPO, { withFileTypes: true })
       .filter((entry) => entry.isFile() && CODE.test(entry.name))
@@ -153,13 +155,15 @@ describe("the bench's import boundary", () => {
       ...rootFiles,
       ...["src", "tests", "scripts"].flatMap((top) => filesUnder(join(REPO, top), OUTSIDE_SKIP)),
     ].filter((file) => !inside(file, BENCH));
-    const importers = outside.filter((file) =>
-      importsOf(readFileSync(file, "utf8")).some(
+    const importers = outside.filter((file) => {
+      const source = readFileSync(file, "utf8");
+      if (!source.includes("bench")) return false;
+      return importsOf(source).some(
         (s) =>
           s.startsWith("@/bench") || (s.startsWith(".") && inside(resolve(dirname(file), s), BENCH))
-      )
-    );
+      );
+    });
     expect(rootFiles.map((f) => relative(REPO, f))).toContain("next.config.ts");
     expect(importers.map((f) => relative(REPO, f))).toEqual([]);
-  });
+  }, 60_000);
 });
