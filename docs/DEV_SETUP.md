@@ -257,6 +257,8 @@ pnpm exec vitest run tests/golden
 
 **What:** every PR targets `dev` directly. Work that depends on an open PR waits for that PR to merge, then rebases onto `dev` and opens its own PR. Never stack PRs more than one deep (a PR whose base is another PR's branch). Merges are squash merges; the `protect-dev` ruleset requires linear history.
 
+**The one exception:** the bench's integration branch `feat/bench` reaches `dev` in a few milestone PRs the operator approves. Units are reviewed on their own branches first, `dev` is merged in rather than rebased, and after each squash the branch records it with `git merge -s ours` once `git diff` shows the trees equal (decision 0018).
+
 **Why:** squash-merging the bottom of a stack creates a commit the next branch does not descend from. Git then sees the same files added on both sides and reports add/add conflicts in every following PR. That is exactly what happened at #293 on 2026-10-29 after #292 merged: the remaining twelve branches had to be rebuilt one by one as single commits on `dev` with `--force-with-lease` and merged in turn. One PR at a time costs nothing and cannot produce that state. Independent PRs in parallel are fine.
 
 **Commands:**
