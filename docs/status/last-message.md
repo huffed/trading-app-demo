@@ -18,9 +18,12 @@
 **The bench:**
 - B1 is on #366.
 - B2 had its review and all eight findings are fixed. One I decided myself: the Osaka close stays unverified, because 07 lists it but records no read of it. `make check` failed once: a shell-spawning fence test timed out at 5 s under the full suite's load. It passes alone (27 tests, 2.45 s), and B2 touches no test, script or workflow. `make test` is running again. If it passes, B2 joins `feat/bench`; if the timeout recurs, that test's limit gets its own small fix.
-- B3 had its review and its agent is fixing it:
-  - B3 had one High: pins holding hold-out or locked-window bars could be written. It now gets one constant for the protected periods, before 2015 and from 12 July 2026 22:00 UTC.
-- B5 is being built.
+- B3's first review found one High: pins holding hold-out or locked-window bars could be written. The fixes are in.
+  - The protected periods are one constant, enforced on load and on write. A bar is protected if it opens before 2015, or closes after 12 July 2026 22:00 UTC; by its close, so Sunday's first daily or 4-hour bar, which holds Monday's locked prices, is caught.
+  - B3 is in its second review.
+- B5 (bars and the look-ahead trap) is built and in review.
+  - 11.5 years of gold data never show a bar near a US clock change, so the grid refuses the repeated 01:00 4-hour bar of a fall-back night rather than guess.
+  - Its run timed out my repo-wide import scan once under load, so that scan now has its own 60 s limit and a quick filter (B1, `5690d62`).
 - B4 waits for your answer on where its values come from.
 
 **Corrections from earlier today still stand:** the fence has been required since 14 December (#365), and I had first read a stale audit.
