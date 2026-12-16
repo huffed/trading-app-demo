@@ -17,11 +17,7 @@
 
 **The bench:**
 - B1 is on #366.
-- B2 had its review and all eight findings are fixed. One I decided myself: the Osaka close stays unverified, because 07 lists it but records no read of it. B2's full test run has failed twice, each time on a different test timing out under load:
-  - first a shell-spawning fence test (it passes alone in 2.45 s);
-  - then my repo-wide import scan, whose fix B2's base did not yet have.
-
-  B2 touches neither test, and its own 753 tests pass. It is now rebased onto that fix and running again. If the fence test times out again, its limit gets its own small fix.
+- B2 had its review and all eight findings are fixed. One I decided myself: the Osaka close stays unverified, because 07 lists it but records no read of it. After two load timeouts in other tests, the full suite passed on B2 rebased onto the scan fix: 170 files, 3,886 tests. **B2 is now on `feat/bench` (`c4caddd`) and pushed to #366.**
 - B3's first review found one High: pins holding hold-out or locked-window bars could be written. The fixes are in.
   - The protected periods are one constant, enforced on load and on write. A bar is protected if it opens before 2015, or closes after 12 July 2026 22:00 UTC; by its close, so Sunday's first daily or 4-hour bar, which holds Monday's locked prices, is caught.
   - B3's second review found one more High: raw pins went through no date check. Its fix closes them outright until B11's store exists, plus a test that fails on any stray file under `data/pins/`. Then B3 gets its third and last allowed review; if that still finds a High, I stop and ask you.
