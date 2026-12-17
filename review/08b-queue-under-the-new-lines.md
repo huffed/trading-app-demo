@@ -10,6 +10,15 @@
 
 **The new question** (the operator): which registered rule, or registered portfolio of rules, reaches SR 1 net of FTMO's costs, with a hold-out long enough to prove it?
 
+> **17 December, after the second review of 07a §3 (its H3):** gold's hold-out (2007–2014) is clean proof only for an effect whose published sample ended before 2007. Inside a published sample, the authors searched those years.
+> - Of the members below, only **the turn of the month** (McConnell and Xu's sample ends in 2005) has a clean hold-out.
+> - **These do not:**
+>   - D4 and D11 (Donati and Jung, 2001–2018);
+>   - MM and CAL (Baltussen et al., to 2020; Gao et al., 1993–2013; Li et al., 2005–2017);
+>   - trend (Moskowitz et al., 1985–2009; Hurst et al., to 2016);
+>   - reversal (1999–2016).
+> - Their proof must come from the years after their samples. 07a §3's legs are being redesigned for that (BLOCKED ON YOU, 17 December).
+
 ---
 
 ## 1. The answer in brief

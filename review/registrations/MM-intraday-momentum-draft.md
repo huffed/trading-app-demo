@@ -136,7 +136,7 @@ If a market's reference close cannot be traded on FTMO's hours, it leaves the li
   - **K = max(W 1.0, H).** H = 2.487/√(the hold-out leg's years). The hold-out's daily series runs from the earliest S_m in the leg to 2014-12-31. If gold is in it (S = 2007), H = 0.88 and K = 1.0.
   - **In μ/σ of the daily result:** K = 0.063.
   - **The in-sample stop:** an estimate below 0.039, which is a 90% upper bound below K.
-  - **The forward check:** a recent 90% upper bound below SR 1.0.
+  - **The forward check:** a recent 90% upper bound below W (SR 1.0 until the operator sets W; 07a §3, 17 December).
 - **What it would take (est.).** Suppose the markets' daily results correlate at ρ̄ ≈ 0.3. Then the effective number of markets is about 2.5 with seven, or about 2.1 with five after the screen.
   - The daily μ/σ is about the per-market net times √(effective markets). So reaching K needs a per-market net of about 0.04 a day.
   - Gross, the published sizes are 0.04 to 0.15 (the screen's table). Costs that pass the screen take up to 0.10.
@@ -179,12 +179,12 @@ From 07a §3 as revised on 16 December.
 |---|---|---|
 | Before any return | The cost screen | Markets above 0.10 leave. The list is final, and the lines are computed on it |
 | In-sample | The daily result's one-sided 90% upper bound, in SR after costs, **below K** | **Stop.** Recorded; no hold-out read for any market |
-| Recency leg (if the operator keeps it; 07a §3, 17 December) | The daily result's one-sided 90% upper bound, in SR after costs, below SR 1.0 from 1 May 2020 to the in-sample's end. That date is the latest end among its sources' samples (Baltussen et al.), so every source's post-sample years are in the leg | **Stop.** Recorded; no hold-out read for any market |
+| Recency leg (if the operator keeps it; 07a §3, 17 December) | The daily result's one-sided 90% upper bound, in SR after costs, below W (SR 1.0 until the operator sets W; 07a §3, 17 December) from 1 May 2020 to the in-sample's end. That date is the latest end among its sources' samples (Baltussen et al.), so every source's post-sample years are in the leg | **Stop.** Recorded; no hold-out read for any market |
 | In-sample | Otherwise (and the recency leg, if kept, does not stop it) | The hold-out leg runs once, on the markets that have one |
 | Hold-out | Fails, or not shown out of sample | **Stop.** Recorded in both ledgers. No market is dropped after its result is seen. Choosing a subset afterwards would be a new direction, with its own registration and no hold-out left |
 | Hold-out | Passes | The forward test on the new engine's paper, on all the markets: at least 50 days with a trade (07a §3, 17 December). The locked windows (gold's only) join it if MM is the final candidate |
 | Forward | Parity mismatch (07 R7.5) | An engine defect: fixed, and the forward test restarts |
-| Forward | Recent one-sided 90% upper bound below SR 1.0, or the pooled out-of-sample lower bound at or below 0 | Stop and record |
+| Forward | Recent one-sided 90% upper bound below W (SR 1.0 until the operator sets W; 07a §3, 17 December), or the pooled out-of-sample lower bound at or below 0 | Stop and record |
 | Forward | Neither | The operator decides on a challenge, with 07a's tables at the pooled out-of-sample estimate, and the count of directions that spent a hold-out |
 
 ## What it needs from the bench, and before it

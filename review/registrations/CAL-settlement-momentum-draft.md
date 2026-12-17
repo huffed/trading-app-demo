@@ -87,7 +87,7 @@ The rule follows Baltussen, Da, Lammers and Martens (2021, *J. Financial Economi
 | Question 1 | Question 2 | What happens next |
 |---|---|---|
 | Reproduced | Stopped by K (expected) | **The bench passes its calibration.** The net figure is reported as what FTMO's costs leave of a published gold effect. Stop |
-| Reproduced | Not stopped by K | It becomes a candidate. The hold-out leg runs once, then the forward test, as in D11's table (07a §3 as revised on 16 December). If the operator keeps the recency leg (07a §3, 17 December), it runs first, over 1 May 2020 to the in-sample's end: the years after Baltussen et al.'s sample |
+| Reproduced | Not stopped by K | It becomes a candidate. The hold-out leg runs once, then the forward test, as in D11's table (07a §3 as revised on 16 December). If the operator keeps the recency leg (07a §3, 17 December), it runs first, over 1 May 2020 to the in-sample's end: the years after Baltussen et al.'s sample. It stops if its one-sided 90% upper bound is below W |
 | Not reproduced | — | **The bench is checked first,** with its own tests: clocks, the settlement time, bar alignment and the hand-worked trades (07 R3, R7.3). A bug found is fixed and the run repeated under the operator's rule of 14 December (07 R5.4). With no bug, the report says the published effect does not show in 2015–2026 on FTMO's gold CFD data, which is information, not a failure of the bench. Stop |
 
 ## What it needs from the bench

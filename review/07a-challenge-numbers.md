@@ -265,6 +265,7 @@ Simulated: `pnpm exec tsx review/scripts/07a-evidence-design.ts`, seed 20261216,
   - *17 December, after the skeptical review:* "a little" was not measured.
   - Where bets cluster, the variance of the mean is VIF times the independent one. The detectable edge is then **H = 2.487 × √VIF ÷ √(hold-out years).** At a VIF of 1.5, gold's H is 1.08, not 0.88.
   - **So a registration states its VIF,** measured from its in-sample by the day-block bootstrap (bootstrap variance ÷ independent variance), and K uses that H.
+  - *17 December, second review:* **the in-sample, leg and forward bounds use the same bootstrap standard error,** so the kill does not tighten on one side only. At a VIF of 1.29 or more, gold's H is at least 1.0, and K is H whatever W is.
   - The simulations below assume a VIF of 1.
 - **The cell shown:** σ 1.0, 15 bets a month, an 8-year hold-out, a 6-month forward test, the locked windows (0.43 years) included.
 - **Across 6 to 40 bets a month, and σ 1.0 or 1.75,** every figure stays within about two points of this cell, because SR units absorb the trade rate. *17 December, after the skeptical review:* not quite. The forward check's stop rate on a no-edge rule ranges 34–44%, and SR 1.0's reach 70.6–74.0%. At 6 bets a month, the 50-bet minimum makes the forward test 9 months.
@@ -311,10 +312,10 @@ Simulated: `pnpm exec tsx review/scripts/07a-evidence-design.ts`, seed 20261216,
 ### Where it is weaker than the withdrawn lines, and whether that is acceptable
 
 **Where it is weaker:**
-1. **A no-edge rule now gets through.** It does so up to 3% of the time per direction, and about 9% across three directions or 26% across ten. Under the withdrawn lines almost nothing got through, including real edges.
+1. **A no-edge rule now gets through.** It does so up to 3% of the time per direction, and about 9% across three directions or 26% across ten. *17 December, second review:* at the 50-bet floor, for directions that are not the final candidate: 3.5%, 10% and 30%. For a published effect whose sample covers the hold-out, it is far more (the box below, H3). Under the withdrawn lines almost nothing got through, including real edges.
 2. **A small edge (SR 0.5), below worth trading, reaches the decision 11% of the time.**
 3. **The proof rests on 2007–2014.**
-   - An edge that existed then and has gone since is caught only by the forward check, which stops about 40% of no-edge rules in 6 months. *17 December, corrected after the skeptical review: the recency leg catches about 45% of edges that die inside its years on a published effect's clean post-sample years, and about a third on searched years (addition below, §3).*
+   - An edge that existed then and has gone since is caught only by the forward check, which stops about 40% of no-edge rules in 6 months. *17 December, after the reviews: at the 50-bet floor the forward check stops 29%. For a clean registration the in-sample kill also catches an edge gone since 2015. The recency leg's figures are withdrawn for now (the box below).*
    - Gold's market then differed from now: other participants, other volatility, other spreads.
    - This is the main risk. The forward check cannot remove it, only lower it.
 4. **One hold-out period, shared.** Every gold direction spends its own evaluation, but on the same years. Directions that resemble each other get correlated luck. *17 December, after the skeptical review:* the sentence said this makes the across-directions figures low. **That is the wrong way round.** Correlated passes leave the expected number of false passes unchanged, and make "at least one" no more likely than the independent figure. What correlation does is make the false passes come together.
@@ -330,6 +331,30 @@ Simulated: `pnpm exec tsx review/scripts/07a-evidence-design.ts`, seed 20261216,
     - **It is now a spending boundary** (the addition below).
 
 ### Addition, 17 December: the operator's two questions, and the skeptical review
+
+> **Read this first: a second review (17 December, at `1e05bf5`) found three more High problems. They are not fixed, so this addition's recommendations on W and on the recency leg are withdrawn until they are.**
+> - **H1: W per registration does not lower W for the drafts.**
+>   - The fine grid covers 15 to 40 bets a month only.
+>   - At 5 a month, §2's coarse grid puts the definition's W above 1.55 at σ 1.0, and above 0.88 at σ 1.75.
+>   - D4's cell A (6–12 bets a month) and D11's (10–20) sit there, so the definition would raise their W above 1.0.
+>   - The W table below compares W = 0.6 at a cell (15 a month, σ 1.0) where the definition's own W is 0.92.
+> - **H2: the recency leg's "clean" column overstates the leg.**
+>   - It counts runs the in-sample kill already stops.
+>   - Read after the in-sample kill, the leg on the same years adds a stop only when the years before it are strong: for D11 and D4, a 2015–2018 estimate above about 0.79.
+>   - With W = 0.6 the leg is almost inert: it stops 4.3% of no-edge rules given the in-sample passed.
+>   - The case that matters, selected pre-leg years and a clean leg, is not simulated.
+> - **H3 (it predates today): for every current draft, the hold-out is inside the published sample.**
+>   - The samples: D11 and D4 come from Donati and Jung, 2001–2018; CAL and MM from Baltussen et al., to 2020; MM's other sources run 1993–2013 and 2005–2017.
+>   - Those years were searched by the authors. A no-edge effect chosen at t ≥ 2 over 18 years passes an 8-year hold-out test about 45–50% of the time (the reviewer's normal approximation, not simulated), not 5%.
+>   - **So for published effects the hold-out is not the proof this section says it is, and the no-edge rates below do not apply to them.**
+> - **Two Mediums, also open:**
+>   - **The challenge model's phase target is checked in floating point.** `balance >= 1.1 * B0` fails at exactly $110,000. A σ 1.0, μ 0 rule therefore needs one extra win to pass phase 1, which biases the no-edge base, and so the σ 1.0 thresholds, low. This also touches §2's σ 1.0 μ 0 rows, the +$4,206 among them.
+>   - **At σ 1.75 the win size crosses 3.0R inside the fine grid,** which puts a step in the thresholds.
+> - **What stands:**
+>   - the forward test's figures (§2 below);
+>   - the funded check's spending boundary (§4);
+>   - the VIF rule, with one line added below.
+> - **What comes next:** a redesign of the legs for published effects, in which the years after the published sample carry the proof. It waits for the operator's word (BLOCKED ON YOU, 17 December).
 
 **Where the numbers come from:**
 - The operator accepted the design with two questions.
@@ -347,7 +372,7 @@ Simulated: `pnpm exec tsx review/scripts/07a-evidence-design.ts`, seed 20261216,
   - they can carry their own SR.
 - Unless a row says otherwise, the cells use σ 1.0, 15 bets a month, gold's 8-year hold-out, W = 1.0, and the locked windows included.
 
-#### 1. W, worth trading: the definition gives about 0.6, not 1.0
+#### 1. W, worth trading: the definition gives 0.55 to 0.92 at 15 to 40 bets a month, and more than 1.5 at 5 (σ 1.0)
 
 **The definition** (§3, "Worth trading"):
 - (a) beat the no-edge rule's 24-month payouts less fees by at least $10,000 per $100K account; and
@@ -377,13 +402,13 @@ Simulated: `pnpm exec tsx review/scripts/07a-evidence-design.ts`, seed 20261216,
 
 **With a 5-year hold-out,** K is 1.11 either way, so W matters only through the forward check: 52.7% against 55.1% at SR 1.0.
 
-**My recommendation: W from the definition, per registration.**
+**My recommendation, withdrawn after the second review (H1, above): W from the definition, per registration.**
 - Read the table above at the registration's bets a month and σ, interpolating as needed. For gold at 15 bets a month and σ 1.0, that is 0.92; most cells are near 0.6.
 - **K = max(W, H)** with H as corrected above for clustered bets.
 - **Why:**
   - W = 1.0 kills rules that are worth trading by the definition: at SR 0.7, 41% reach the decision with W = 0.6, against 32%;
   - the operator weighs a false kill above a false pass;
-  - the no-edge row barely moves (3.1% → 3.3% per direction given the hold-out).
+  - the no-edge row barely moves (3.1% → 3.3% per direction given the hold-out). *17 December, second review:* that is true given the hold-out only. A no-edge rule's in-sample pass rises from 1.8% to 4.3%, and its reach on a clean registration from 0.06% to 0.13%.
 - It is the operator's choice (BLOCKED ON YOU). Until it is made, the drafts keep K = 1.0.
 
 #### 2. Why six months? The floor becomes 50 bets with parity, and what that costs
@@ -419,7 +444,7 @@ Simulated: `pnpm exec tsx review/scripts/07a-evidence-design.ts`, seed 20261216,
 | 15 a month, final candidate | 16% | 23% | 33% |
 | 15 a month, not the final candidate | 24% | 30% | 41% |
 | 40 a month, final candidate | 13% | 22% | 32% |
-| 40 a month, not the final candidate | 16% | 28% | 37% |
+| 40 a month, not the final candidate | 15% | 28% | 37% |
 
 - **So six paper months catch about 6 to 12 points more of an edge that has just gone.** None of the lengths catches most of them.
 - The rest is left to the check on the funded account (§4 below).
@@ -459,9 +484,9 @@ Simulated: `pnpm exec tsx review/scripts/07a-evidence-design.ts`, seed 20261216,
 - **Its place:** the leg is part of the in-sample. The pooled out-of-sample bound does not use it.
 
 **Two cases differ, and the first version of this addition mixed them:**
-- **Clean years.** For a published effect, the years after its sample were not searched by its authors, and not by us if it is registered before reading. **The leg is then independent of the selection.** The column "clean" below is the rate that applies.
+- **Clean years.** For a published effect, the years after its sample were not searched by its authors, and not by us if it is registered before reading. **The leg is then independent of the selection.** *17 December, second review:* the column "clean" below counts every run, including those the in-sample kill already stops, so it is not the leg's added effect (the box above, H2).
 - **Searched years.** For an in-house direction, its last five years are part of the in-sample it was chosen on. **The column "given the in-sample passed" models only the mildest search,** just clearing the kill line. A real search leaves the estimate well above it, and the leg then stops less:
-  - a no-edge rule at an estimate of 1.0: about 5%;
+  - a no-edge rule at an estimate of 1.0: about 4.4% (normal approximation);
   - at 1.2: about 1%.
 
 **R = 5 years, 50-bet floor, W = 1.0:**
@@ -473,7 +498,7 @@ Simulated: `pnpm exec tsx review/scripts/07a-evidence-design.ts`, seed 20261216,
 | 0.7 | 27% | 11% | 31.8% → 28.3% | 53.5% → 47.5% |
 | 1.0 | **10.5%** | 6.7% | **71.7% → 67.0%** | 79.4% → 74.2% |
 | 1.5 | 0.8% | 0.7% | 95.1% → 94.5% | 95.3% → 94.6% |
-| 1.0, gone at the leg's start (mid-2021) | 84% | 67% | 25.4% → 8.3% | 61.0% → 20.0% |
+| 1.0, gone at the leg's start (mid-2021) | 83% | 67% | 25.4% → 8.3% | 61.0% → 20.0% |
 | 1.0, gone half-way through the leg (early 2024) | 43% | 29% | 42.7% → 30.3% | 60.8% → 43.1% |
 | 1.0, gone after the in-sample | 11% | 7% | 55.2% → 51.4% | 61.3% → 57.1% |
 | 1.0, gone since 2015 | 83% | 19% | 1.1% → 0.9% | 61.3% → 49.5% |
@@ -483,7 +508,7 @@ In the last column, the no-edge row is the more precise 3.2% given the hold-out 
 **What the leg does:**
 - **For an edge that dies at a random time inside the leg's years,** it catches:
   - about **45%** on clean years;
-  - about **32%** given a mildly searched in-sample.
+  - about **32%** given a mildly searched in-sample. Both weight the middle row four times; the plain mean of the three rows is 34%.
 
   That averages over the start, middle and end rows. Two-thirds holds only for an edge gone right at the leg's start.
 - **For a constant edge, on searched years, the leg adds nothing a higher in-sample line would not.**
@@ -493,11 +518,11 @@ In the last column, the no-edge row is the more precise 3.2% given the hold-out 
 - **On clean years, the leg is a real test.**
   - At R = 5 it stops 83% of no-edge effects, 45% of effects at SR 0.5, and 10.5% at SR 1.0 = W.
   - With W = 0.6, it stops 51% of no-edge effects and 1.3% at SR 1.0.
-  - For a no-edge effect that reached the hold-out, it is the strongest stop before money is spent.
+  - ~~For a no-edge effect that reached the hold-out, it is the strongest stop before money is spent.~~ *17 December, second review:* withdrawn. Given the in-sample passed, the leg stops 21% of no-edge rules, and the paper forward check stops 29%.
 - **"No other leg sees it" was wrong.** For a direction registered before its data is read, the in-sample kill already stops 58% of edges gone at the leg's start. The paper forward check stops about a third.
 - **For an edge gone since 2015,** the in-sample kill catches it if the direction is registered clean (reach 1.1%); the leg adds little there.
 
-**My recommendation:**
+**My recommendation, withdrawn after the second review (H2 and H3, above):**
 - **Keep the leg for published effects,** on their post-sample years that fall in the in-sample, with at least three such years. All four drafts, and 08b's portfolio, are published effects:
   - D11 and D4 from 1 January 2019;
   - CAL and MM from 1 May 2020.
@@ -523,6 +548,10 @@ In the last column, the no-edge row is the more precise 3.2% given the hold-out 
 - **The level:** at look k, one-sided at 1 − 10%/2^k.
 - **The result:** a rule exactly at W is stopped at most 10% of the time over all looks; 6.4% in the simulation.
 - **The price is speed.** It stops 20% of no-edge rules by 100 live bets, against 38% for the naive check.
+- *17 December, second review:* **two open points:**
+  - **The schedule spends half its α at the first, weakest look.** An even 2% a look keeps the 10% bound and would stop more dead rules: about 52% by 800 bets, by the reviewer's arithmetic, not simulated.
+  - **Past 800 bets,** the looks would go on doubling, with α still halving, so the total stays below 10%.
+  - An edge gone after the data on disk passes the paper test 77–87% of the time. At W = 0.6, this check then stops it only 22% of the time within 53 months.
 - **With W = 0.6:**
   - a no-edge rule is stopped 22% of the time by 800 live bets;
   - a rule at SR 1.0, 4.7%;

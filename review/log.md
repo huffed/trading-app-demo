@@ -333,3 +333,9 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
   - M2: the cost of an edge gone after the data on disk is stated;
   - M3: H takes a VIF;
   - the Lows: corrected.
+- **The second review** (fresh context, at 1e05bf5) found three more Highs, two Mediums and several Lows.
+  - **H1:** W per registration raises W above 1.0 for slow rules such as D4's and D11's cells A.
+  - **H2:** the leg's clean column overstates its added effect.
+  - **H3 (predates today):** gold's hold-out lies inside the published samples of all four drafts.
+  - The recommendations on W and the leg are withdrawn in 07a. The Lows are fixed.
+  - Under decision 0013 there is no third review. The redesign of the legs for published effects goes to the operator first.
