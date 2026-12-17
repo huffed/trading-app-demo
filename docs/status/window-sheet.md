@@ -4,7 +4,7 @@
 
 **For whom:** you, and the session you start in `../qt-window`.
 
-**The plan:** `docs/PHASE_D_PLAN.md`, section "The next window", on `dev` (`4b9a6bd`; #364 did not change it). This sheet only points at it.
+**The plan:** `docs/PHASE_D_PLAN.md`, section "The next window", on `dev` (`d3b0f36`; neither #364 nor #365 changed it). This sheet only points at it.
 - What is in and what is out comes from your message of 14 December.
 - The plan says it in its own words: #360 put the cut-down window in, as the bullet "A cut-down window (operator, 2026-12-14)" (merged 14 December 22:13 UTC). Where the plan and this sheet differ, the plan decides.
 
@@ -34,14 +34,14 @@
 - D-38's fix;
 - any other merge into `dev` until the hold ends, and a PR that changes `ops/` or `scripts/ops/` until the window is over.
 
-**Values, filled in again after the last merge so far** (16 December 10:39 UTC, #364, the `ftmo-rules` skill and one line of `docs/PROJECT_CONTEXT.md`; before it #363 and #362 on 15 December, and #361, #359 and #360 on 14 December, all six docs or tests only). If `dev` moves before Friday 20:00 UK, the session fills them in again and says so:
-- `<dev head>` = `4b9a6bd58aa4`.
-- `<expected list>`, what step 2's second command prints for `4b9a6bd58aa4` (read 16 December on the workstation; unchanged since `4187fe2`). None of these three files is run by the host:
+**Values, filled in again after the last merge so far** (17 December 13:48 UTC, #365, docs only: the record that the fence is a required check, in `CLAUDE.md`, `docs/DEBT.md`, `docs/DEV_SETUP.md` and decision 0015; before it #364 on 16 December, #363 and #362 on 15 December, and #361, #359 and #360 on 14 December, all seven docs or tests only). If `dev` moves before Friday 20:00 UK, the session fills them in again and says so:
+- `<dev head>` = `d3b0f36dff9d`.
+- `<expected list>`, what step 2's second command prints for `d3b0f36dff9d` (read 17 December on the workstation; unchanged since `4187fe2`). None of these three files is run by the host:
   - `.lintstagedrc.mjs`: the commit-time hooks (#345, #353);
   - `eslint.config.mjs`: lint (#350), which `next build` no longer runs;
   - `scripts/ci/live-path-fence.sh`: a GitHub job (#353).
-- Step 2's third command prints nothing (read 16 December, for `4b9a6bd58aa4`).
-- `<#342 head>` = `b29265f`: rebased on `4187fe2` and green on 14 December, so now six docs-and-tests merges behind `dev`. It is not merged in this window, so it is not rebased again for it.
+- Step 2's third command prints nothing (read 17 December, for `d3b0f36dff9d`).
+- `<#342 head>` = `b29265f`: rebased on `4187fe2` and green on 14 December, so now seven docs-and-tests merges behind `dev`. It is not merged in this window, so it is not rebased again for it.
 
 | # | Step | Where it is written | Who, and where | You approve or type | Passed when | About |
 |---|---|---|---|---|---|---|
@@ -60,6 +60,7 @@
 - After the reboot, the M1 band check's false "first run" push, which is urgent while its band is OUTSIDE (D-38: the reboot empties `/tmp`).
 - No healthchecks.io alert. It calls the host down only about 20 minutes after the last ping (period 5 + grace 15, `docs/runbooks/d4-alerts-and-rotation.md`), which is longer than the reboot should take. A "down" means the host has been off that long: look at it, do not dismiss it.
 - An extra daily summary from 2e.
+- Three of the five algorithms may be paused by then (the audit's statement, operator, 17 December), with the two ARB algorithms active. Nothing this sheet reads changes: the heartbeat counts active algorithms only, `held-by-kill-switch` counts the kill switch's own pauses, and `paused-pairs=` may show a smaller number (`2026-12-17-pause-checks.md`, next to this file). If the heartbeat's `stale_count` is not 0, step 1 stops as above.
 
 **At hand before step 1 (names only):**
 - the workstation, with `ssh qt` answering and `gh` logged in;
