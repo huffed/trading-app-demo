@@ -1,7 +1,8 @@
 /**
  * The venue's grid (src/engine/bars/grid.ts) against the pinned gold data: OANDA's mid H4 and
- * daily bars from 1 January 2015 to 9 July 2026 (07 R1.2, R3.1). Reads the pinned files, re-hashes
- * them (07 R4.1) and never writes them. What the data shows:
+ * daily bars from 1 January 2015 to 9 July 2026 (07 R1.2, R3.1). Reads the pins through B3's
+ * registry, which checks each file's bytes and its bars' hash (07 R4.1), and never writes them.
+ * What the data shows:
  * - every bar opens on the grid, in summer, in winter and in the split periods;
  * - a bar's close is the next bar's open, except across the weekend (Friday 17:00 to Sunday 17:00
  *   New York) and the gaps listed below, which hold hours of the trading week;
@@ -10,17 +11,16 @@
  *   both), nor show the spring night's 3-hour 01:00 bar (grid.ts gives the model's answer);
  * - 19 bars open inside the weekend, at Friday 17:00, each one or two ticks.
  */
-import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { type Bar } from "../engine/bars/bar";
+import { type Bar, type BarSeries } from "../engine/bars/bar";
 import { closeTime } from "../engine/bars/grid";
 import { NEW_YORK } from "../engine/time/clocks";
 import { usChanges } from "../engine/time/dst";
 import { formatCivilDate, toWall } from "../engine/time/zoned";
+import { barsOf, registeredPin } from "./pins/registry";
 
-const DATA = resolve(__dirname, "../../scripts/canonical/data");
+const ROOT = resolve(__dirname, "../..");
 const HOUR_MS = 3_600_000;
 
 function iso(text: string): number {
@@ -50,59 +50,14 @@ function underHostZone(zone: string, offsetJan2026: number): void {
   });
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function toBar(row: unknown): Bar {
-  if (!isRecord(row) || typeof row.date !== "string") throw new Error("not a pinned bar");
-  const number = (key: string): number => {
-    const value = row[key];
-    if (typeof value !== "number") throw new Error(`pinned bar ${String(row.date)}: no ${key}`);
-    return value;
-  };
-  return {
-    openTime: iso(row.date),
-    open: number("open"),
-    high: number("high"),
-    low: number("low"),
-    close: number("close"),
-    volume: number("volume"),
-  };
-}
-
-const sha256 = (rows: unknown): string =>
-  createHash("sha256").update(JSON.stringify(rows)).digest("hex");
-
-/**
- * A pin's bars, after the legacy loader's checks (scripts/canonical/lib/pinned-eval.ts): the bars
- * re-hash to the manifest's sha256 (07 R4.1), and the manifest names the ticker, the timeframe and
- * the bar count. Once B3's loader is on this branch, src/bench/pins replaces this.
- */
-function verified(file: string, timeframe: "H4" | "D", parsed: unknown): Bar[] {
-  if (!isRecord(parsed) || !isRecord(parsed.manifest) || !Array.isArray(parsed.bars)) {
-    throw new Error(`${file}: not a pinned file`);
-  }
-  const rows: unknown[] = parsed.bars;
-  const { ticker, granularity, bar_count: count, sha256: pinned } = parsed.manifest;
-  const hash = sha256(rows);
-  if (hash !== pinned) {
-    throw new Error(`${file}: its bars hash to ${hash}, not to the manifest's sha256; refused`);
-  }
-  if (ticker !== "XAU/USD" || granularity !== timeframe || count !== rows.length) {
-    throw new Error(`${file}: its manifest does not match`);
-  }
-  return rows.map(toBar);
-}
-
-function load(timeframe: "H4" | "D"): Bar[] {
-  const file = `xau-usd-${timeframe.toLowerCase()}-pinned.json`;
-  return verified(file, timeframe, JSON.parse(readFileSync(join(DATA, file), "utf8")));
-}
-
-// Read and re-hashed once, as the file loads. An ISO stamp with a Z parses the same under any
-// host zone; the grid's work on the bars is redone under each zone below.
-const PINS: Readonly<Record<"H4" | "D", readonly Bar[]>> = { H4: load("H4"), D: load("D") };
+// Read and checked once, as the file loads: the registry refuses a changed byte, a bar hash that
+// is not the manifest's, a count or last bar the manifest does not name, and a step back (B3).
+// The bars' instants do not depend on the host zone; the grid's work is redone under each below.
+const SERIES: Readonly<Record<"H4" | "D", BarSeries>> = {
+  H4: barsOf(registeredPin("xau-usd-h4-oanda-2026-07-09"), ROOT),
+  D: barsOf(registeredPin("xau-usd-d-oanda-2026-07-09"), ROOT),
+};
+const PINS: Readonly<Record<"H4" | "D", readonly Bar[]>> = { H4: SERIES.H4.bars, D: SERIES.D.bars };
 
 /** The venue's regular week in New York: Sunday 17:00 to Friday 17:00. */
 function inTradingWeek(instant: number): boolean {
@@ -190,21 +145,15 @@ const H4_ONLY = list(`
 `);
 
 describe("the pins", () => {
-  it("are the files named, and refuse bars that do not re-hash to the manifest (07 R4.1)", () => {
+  it("are OANDA's mid gold H4 and daily pins, loaded through the registry (07 R4.1)", () => {
+    // The refusals themselves are tested in pins/legacy.test.ts and pins/registry.test.ts.
     expect([PINS.H4.length, PINS.D.length]).toEqual([17_810, 2_993]);
-    const bar = {
-      date: "2026-01-12T22:00:00.000Z",
-      open: 1,
-      high: 2,
-      low: 0.5,
-      close: 1.5,
-      volume: 3,
-    };
-    const manifest = { ticker: "XAU/USD", granularity: "D", bar_count: 1, sha256: sha256([bar]) };
-    expect(verified("a pin", "D", { manifest, bars: [bar] })).toHaveLength(1);
-    expect(() => verified("a pin", "D", { manifest, bars: [{ ...bar, close: 1.6 }] })).toThrow(
-      /a pin: its bars hash to [0-9a-f]{64}, not to the manifest's sha256; refused/
-    );
+    expect([SERIES.H4.ticker, SERIES.H4.timeframe, SERIES.H4.price]).toEqual([
+      "XAU/USD",
+      "H4",
+      "mid",
+    ]);
+    expect([SERIES.D.ticker, SERIES.D.timeframe, SERIES.D.price]).toEqual(["XAU/USD", "D", "mid"]);
   });
 });
 
