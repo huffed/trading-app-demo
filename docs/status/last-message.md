@@ -21,7 +21,7 @@ The Lows are fixed too: a fetch before reading the squash, ` (#n)` kept in the s
   - The CI check found the two lines anywhere in `ci.yml`, not in the required job, and could not see a `continue-on-error`.
   - It now reads the required job's text, needs both steps in it, and refuses `continue-on-error`, `if:`, `MAKEFLAGS` and a `PNPM` override.
   - I ran those checks on the real file and on six broken copies; only the real file passed.
-  - Its review and `make check` are running on `155f5bd`.
+  - `make check` passed on `155f5bd` (180 files, 4,268 tests). Its review is running.
 
 `dev` is unchanged at `4b9a6bd`, so the window sheet stands. The audit has not moved since `f6fd2c0`.
 
@@ -34,5 +34,5 @@ BLOCKED ON YOU
 2. If you choose the audit's watchlist auto-pause to stop new entries, will you have it run only after Saturday's deploy has verified (step 2b), or after the window?
 
 Next action: mine, then yours.
-- **Mine:** when D-54 (5)'s review and `make check` are back, I fix what they find, put the unit on `feat/bench`, and update #366.
+- **Mine:** when D-54 (5)'s review is back, I fix what it finds, put the unit on `feat/bench`, and update #366.
 - **Yours:** B4, the last unit of milestone 1, starts from your answer to question 1. M2's first unit, the intent and trade-record types, waits for your choices on F8 and F9 (the audit's question 3).
