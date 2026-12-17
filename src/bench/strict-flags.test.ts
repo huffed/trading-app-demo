@@ -3,13 +3,18 @@
  * `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` from their first
  * commit. Two planted files, each legal only without one of the flags, must
  * fail under the engine's and the bench's own tsconfig files, and pass under
- * the root's, so this test fails if either flag is dropped.
+ * the root's, so this test fails if either flag is dropped. It also fails if
+ * either tsconfig leaves out a code file under its folder, or if `make` or CI
+ * stops running the strict steps (D-54).
  */
-import { join, resolve } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 const REPO = resolve(__dirname, "../..");
+
+const CODE_FILE = /\.[cm]?[jt]sx?$/;
 
 const PLANTED = {
   // Unchecked index: legal only without noUncheckedIndexedAccess.
@@ -19,7 +24,7 @@ const PLANTED = {
     "interface Opt {\n  b?: number;\n}\nexport const o: Opt = { b: undefined };\n",
 } as const;
 
-function diagnosticsUnder(configPath: string): Map<string, number[]> {
+function parseConfig(configPath: string): ts.ParsedCommandLine {
   const parsed = ts.getParsedCommandLineOfConfigFile(
     configPath,
     {},
@@ -34,6 +39,32 @@ function diagnosticsUnder(configPath: string): Map<string, number[]> {
   if (parsed.errors.length > 0) {
     throw new Error(`${configPath} has errors: ${String(parsed.errors.length)}`);
   }
+  return parsed;
+}
+
+/** Every code file on disk under `dir` (relative to the repo), sorted. */
+function codeFilesUnder(dir: string): string[] {
+  return readdirSync(join(REPO, dir), { recursive: true, encoding: "utf8" })
+    .filter((name) => CODE_FILE.test(name))
+    .map((name) => join(dir, name))
+    .sort();
+}
+
+/** A Makefile target's recipe lines, each without its leading tab. */
+function recipeOf(makefile: string, target: string): string[] {
+  const lines = makefile.split("\n");
+  const start = lines.findIndex((line) => line.startsWith(`${target}:`));
+  if (start === -1) throw new Error(`the Makefile has no target ${target}`);
+  const recipe: string[] = [];
+  for (const line of lines.slice(start + 1)) {
+    if (!line.startsWith("\t")) break;
+    recipe.push(line.slice(1));
+  }
+  return recipe;
+}
+
+function diagnosticsUnder(configPath: string): Map<string, number[]> {
+  const parsed = parseConfig(configPath);
   const dir = join(REPO, "src", "bench");
   const files = new Map(Object.entries(PLANTED).map(([name, text]) => [join(dir, name), text]));
   const host = ts.createCompilerHost(parsed.options);
@@ -79,4 +110,28 @@ describe("the strict flags of VERDICT P17", () => {
     expect(codes.get("planted-index.ts")).toEqual([]);
     expect(codes.get("planted-optional.ts")).toEqual([]);
   }, 60_000);
+});
+
+describe("the strict steps reach every file and keep running (D-54)", () => {
+  it.each([
+    ["src/engine/tsconfig.json", "src/engine"],
+    ["src/bench/tsconfig.json", "src/bench"],
+  ])("%s takes in every code file under %s", (config, dir) => {
+    const taken = parseConfig(join(REPO, config)).fileNames.map((file) => relative(REPO, file));
+    expect(taken.sort()).toEqual(codeFilesUnder(dir));
+  });
+
+  it("make typecheck and make lint run the strict steps, make check runs both, and so does CI", () => {
+    const makefile = readFileSync(join(REPO, "Makefile"), "utf8");
+    const typecheck = recipeOf(makefile, "typecheck");
+    expect(typecheck).toContain("$(PNPM) exec tsc --noEmit -p src/engine/tsconfig.json");
+    expect(typecheck).toContain("$(PNPM) exec tsc --noEmit -p src/bench/tsconfig.json");
+    expect(recipeOf(makefile, "lint")).toContain(
+      "$(PNPM) exec eslint --config eslint.config.strict.mjs --no-ignore --max-warnings 0 src/engine src/bench"
+    );
+    expect(makefile).toMatch(/^check: .*\blint\b.*\btypecheck\b/m);
+    const ci = readFileSync(join(REPO, ".github/workflows/ci.yml"), "utf8");
+    expect(ci).toMatch(/^ +- run: make lint$/m);
+    expect(ci).toMatch(/^ +- run: make typecheck$/m);
+  });
 });
