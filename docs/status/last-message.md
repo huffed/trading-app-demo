@@ -1,6 +1,12 @@
-**CI is green on `feat/bench` at `e0ae22a`** (ci and fence).
+**B4's first-review fixes are committed** on `feat/bench-b4`: `b5249a6` (code, README, DEV_SETUP §21, DEBT) and `24558bf` (0018's text). The fix agent's `make check` on its final state passed: 187 test files, 4,579 tests passed and 32 failed as expected.
 
-Still running: the agent fixing B4's code after its first review. It is on its last lint and typecheck pass. Meanwhile I added DEBT row D-56 for the two Lows that wait: the accessors do not check the spec they are given, and the one-value fields are checked only by their types. The row is in B4's worktree, uncommitted. When the agent is back, B4 gets review 2 and is rebased onto `e0ae22a`.
+- **The gate:** it is now `requireVerified(spec, run)`. It checks every field and refuses a spec that is not registered. A verified value holds only on the dates its cover gives, and the accessors refuse a date outside their covers.
+- **The test values:** they now equal no figure 07 gives for FTMO. Five fields allow only the model's one value; three of those equal 07's description of the platform, and they are listed as such. I kept the lot step of 0.01 because 07 gives no lot step for FTMO.
+- **What waits:** L2 and L3 are in D-56, for the loader of the real values; L5 is in D-57.
+- **The grep:** B4's added lines and 0018's contain no B18 reference and none of FTMO's figures.
+- **The rebase:** a test merge onto `e0ae22a` shows no conflicts.
+
+Running now: `make check` on `24558bf`, and B4's second review in a fresh context. The review covers the fixes and the rewritten closure check.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -12,5 +18,5 @@ BLOCKED ON YOU
 4. Where do the real instrument values live, since none may enter this repository?
 
 Next action: mine.
-- B4's code fixes come back, get review 2, and go onto `feat/bench`.
-- Then milestone 1's whole-diff review.
+- B4's second review comes back and its findings are fixed.
+- Then B4 is rebased onto `e0ae22a` and pushed to `feat/bench`, and milestone 1's whole-diff review starts.
