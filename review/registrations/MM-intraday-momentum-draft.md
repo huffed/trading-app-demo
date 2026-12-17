@@ -179,9 +179,10 @@ From 07a §3 as revised on 16 December.
 |---|---|---|
 | Before any return | The cost screen | Markets above 0.10 leave. The list is final, and the lines are computed on it |
 | In-sample | The daily result's one-sided 90% upper bound, in SR after costs, **below K** | **Stop.** Recorded; no hold-out read for any market |
-| In-sample | Otherwise | The hold-out leg runs once, on the markets that have one |
+| Recency leg (if the operator keeps it; 07a §3, 17 December) | The daily result's one-sided 90% upper bound, in SR after costs, below SR 1.0 from 1 May 2020 to the in-sample's end. That date is the latest end among its sources' samples (Baltussen et al.), so every source's post-sample years are in the leg | **Stop.** Recorded; no hold-out read for any market |
+| In-sample | Otherwise (and the recency leg, if kept, does not stop it) | The hold-out leg runs once, on the markets that have one |
 | Hold-out | Fails, or not shown out of sample | **Stop.** Recorded in both ledgers. No market is dropped after its result is seen. Choosing a subset afterwards would be a new direction, with its own registration and no hold-out left |
-| Hold-out | Passes | The forward test on the new engine's paper, on all the markets: at least 6 months and 50 days with a trade. The locked windows (gold's only) join it if MM is the final candidate |
+| Hold-out | Passes | The forward test on the new engine's paper, on all the markets: at least 50 days with a trade (07a §3, 17 December). The locked windows (gold's only) join it if MM is the final candidate |
 | Forward | Parity mismatch (07 R7.5) | An engine defect: fixed, and the forward test restarts |
 | Forward | Recent one-sided 90% upper bound below SR 1.0, or the pooled out-of-sample lower bound at or below 0 | Stop and record |
 | Forward | Neither | The operator decides on a challenge, with 07a's tables at the pooled out-of-sample estimate, and the count of directions that spent a hold-out |

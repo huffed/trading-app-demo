@@ -109,9 +109,10 @@ From 07a §3 as revised on 16 December.
 | Stage | Outcome | What happens next |
 |---|---|---|
 | In-sample | Primary cell's one-sided 90% upper bound, in SR after costs, **below K = 1.0** | **Stop.** Recorded; the hold-out is not read, so it stays unspent for D11 |
-| In-sample | Otherwise | The hold-out leg runs, once (the operator's rule: one evaluation per direction) |
+| Recency leg (if the operator keeps it; 07a §3, 17 December) | One-sided 90% upper bound, in SR after costs, below SR 1.0 over the in-sample's last five years (from 10 July 2021). If Donati and Jung's sample end is read before registration and leaves at least three years, it is those years instead | **Stop.** Recorded; the hold-out is not read |
+| In-sample | Otherwise (and the recency leg, if kept, does not stop it) | The hold-out leg runs, once (the operator's rule: one evaluation per direction) |
 | Hold-out | **Fails** or **not shown out of sample** | **Stop.** Recorded in the hold-out and trial ledgers; no tuning, no second look |
-| Hold-out | **Passes** (one-sided 95% lower bound above 0) | The forward test on the new engine's paper: at least 6 months and 50 bets. If D11 is the final candidate, the locked windows join it, read once at the end |
+| Hold-out | **Passes** (one-sided 95% lower bound above 0) | The forward test on the new engine's paper: at least 50 bets (07a §3, 17 December). If D11 is the final candidate, the locked windows join it, read once at the end |
 | Forward | Parity mismatch with the bench's replay (07 R7.5) | An engine defect: fixed, and the forward test restarts. It does not count against D11 |
 | Forward | Recent one-sided 90% upper bound below SR 1.0, or the pooled out-of-sample lower bound at or below 0 | Stop and record; the paper record stays as parity evidence |
 | Forward | Neither | The operator decides on a challenge, with 07a's tables read at the pooled out-of-sample estimate, the no-edge rows included |

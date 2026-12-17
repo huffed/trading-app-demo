@@ -242,7 +242,7 @@ A rule is four numbers:
 2. **Hold-out** (pre-registered, run once; 07 R5.2).
    - **Passes if the one-sided 95% lower bound of the mean per bet is above 0,** by the circular block bootstrap by day (07 R6).
    - Fails or "not shown out of sample": **stop.** This leg is the proof of an edge.
-3. **Forward test,** on the new engine's paper, for **at least 6 months and at least 50 bets.**
+3. **Forward test,** on the new engine's paper, for **at least 50 bets** (17 December: the 6-month floor is removed; see the addition below).
    - **The locked windows join it for the final candidate only** (the standing rule), read once at the end. Their bets and the forward test's are the "recent" evidence.
    - **Parity (07 R7.5).** The engine's trades must match the bench's replay of the same weeks, trade for trade. A mismatch is an engine defect, not the rule's: it is fixed and the forward test restarts.
    - **The edge has not gone.** Fails if the recent evidence's one-sided 90% upper bound of the SR is below W. Put plainly: stop when the recent evidence says, at 90%, that the rule is below worth trading.
@@ -298,7 +298,7 @@ Simulated: `pnpm exec tsx review/scripts/07a-evidence-design.ts`, seed 20261216,
 1. **A no-edge rule now gets through.** It does so up to 3% of the time per direction, and about 9% across three directions or 26% across ten. Under the withdrawn lines almost nothing got through, including real edges.
 2. **A small edge (SR 0.5), below worth trading, reaches the decision 11% of the time.**
 3. **The proof rests on 2007–2014.**
-   - An edge that existed then and has gone since is caught only by the forward check, which stops about 40% of no-edge rules in 6 months.
+   - An edge that existed then and has gone since is caught only by the forward check, which stops about 40% of no-edge rules in 6 months. *17 December: the recency leg, if kept, catches two-thirds of edges gone in its years (addition below).*
    - Gold's market then differed from now: other participants, other volatility, other spreads.
    - This is the main risk. The forward check cannot remove it, only lower it.
 4. **One hold-out period, shared.** Every gold direction spends its own evaluation, but on the same years. Directions that resemble each other get correlated luck, so the across-directions figures are, if anything, low for similar directions.
@@ -310,6 +310,124 @@ Simulated: `pnpm exec tsx review/scripts/07a-evidence-design.ts`, seed 20261216,
 - **Two guards keep it that way:**
   - **The trial and hold-out ledgers count every direction that spent a hold-out.** The across-directions figure above is reported with every decision, for the count at that time.
   - **The edge check keeps running after a challenge starts.** A funded account's trades are recent evidence too. When their one-sided 90% upper bound falls below W, the rule stops.
+
+### Addition, 17 December: the operator's two questions
+
+The operator accepted the design with two questions. Simulated in `pnpm exec tsx review/scripts/07a-evidence-design-2.ts`:
+- seed 20261217;
+- 20,000 runs a cell, and 200,000 for the no-edge cells;
+- about 2 s, writing `review/results/07a-evidence-design-2.json`.
+
+The first script is unchanged, so the figures above still reproduce. The model is the same.
+
+#### 1. Why six months? It is not needed: the floor is 50 bets with parity
+
+**The forward test at the 50-bet floor alone, and at 6 and 12 months.** σ 1.0, an 8-year hold-out, the locked windows included. "Given the hold-out" means the in-sample is ignored, as in the table above.
+
+| Bets a month | Forward test | Months | No edge: the edge check stops it, given the hold-out passed | No edge reaches the decision, given the hold-out | SR 1.0 reaches | SR 1.5 reaches |
+|---|---|---|---|---|---|---|
+| 6 | 50 bets | 8.3 | 41% | 2.9% | 71% | 97% |
+| 15 | 50 bets | 3.3 | 37% | 2.9% | 72% | 95% |
+| 15 | 6 months | 6 | 36% | 2.9% | 71% | 96% |
+| 15 | 12 months | 12 | 46% | 2.5% | 71% | 96% |
+| 25 | 50 bets | 2 | 32% | 3.1% | 72% | 95% |
+| 25 | 6 months | 6 | 36% | 2.9% | 72% | 95% |
+| 40 | 50 bets | 1.25 | 29% | 3.3% | 71% | 94% |
+| 40 | 6 months | 6 | 37% | 3.0% | 71% | 95% |
+
+2 and 3 months fall between the 50-bet and 6-month rows (the JSON has every cell).
+
+**The operator's arithmetic is borne out.**
+- With the locked windows, the edge check stops a no-edge rule about a third of the time at 2 to 3 months, against 36% at 6.
+- The pooled bound is carried by the eight hold-out years either way.
+- **An edge gone after the in-sample** (SR 1.0, 15 bets a month): the forward check stops 36% at the 50-bet floor, against 38% at 6 months. The rule reaches the decision 51% and 49% of the time.
+- **Without the locked windows** (a direction that is not the final candidate):
+  - the check stops 24% of no-edge rules at 50 bets, against 31% at 6 months;
+  - a no-edge rule reaches the decision 3.5% of the time given the hold-out, against 3.1%.
+
+**So the floor is 50 bets with parity, and no month floor** (the operator's condition, met).
+- The edge check goes on running on the smallest challenge, as the second guard below already says.
+- **From registration to the decision:**
+  - 1.25 to 3.3 months at 15 to 40 bets a month;
+  - 8.3 months at 6 bets a month;
+  - plus the locked windows' read at the end.
+
+**What the paper months buy that a small account's months do not:**
+- **Parity before FTMO sees a trade.**
+  - A parity defect on paper costs nothing.
+  - On an FTMO account, the same defect can break FTMO's rules. An entry in the two hours before the Friday close is a forbidden practice (07 R2.6), and FTMO can end the account for it.
+  - So the cost is the standing with FTMO, not the fee.
+- **Every candidate at once, at no cost, each run in full.** A challenge's loss limits end it at −10%, or −5% in a day. A rule with a bad start loses its evidence there.
+
+**What paper cannot give: FTMO's own fills.**
+- FTMO's quotes cannot be read by script (07b). So the paper engine fills on another feed's prices, and its cost parity is against the bench's model, not against FTMO.
+- The small account's months are the only FTMO fills.
+
+So the two are complementary:
+1. 50 paper bets for parity;
+2. then the edge check, and a check of FTMO's fills against the cost model, continue on the smallest challenge.
+
+#### 2. A recency leg fixed in the registration
+
+**As the operator proposed it:**
+- **The leg's years:**
+  - for a published effect, the years after its sample ends that fall in the in-sample;
+  - otherwise, the in-sample's last five years.
+- **Its test is the forward check's:** stop if the one-sided 90% upper bound of the SR over those years is below W.
+- **The leg is part of the in-sample.** The in-sample kill still reads the whole period, and the pooled out-of-sample bound does not use the leg.
+
+**The cells:** σ 1.0, 15 bets a month, R = 5 years, the forward test at the 50-bet floor, the locked windows included.
+
+There are two ways to read each row:
+- **registered before the data is read:** every leg counts;
+- **a searched direction:** given that the in-sample kill passed, because the direction was chosen for looking good there. The first script's "given the hold-out" figure is this case without the leg.
+
+| True SR, and when the edge went | Reaches the decision, registered before the data is read: without the leg → with it | Searched direction, given the in-sample passed: without → with | The leg stops it, given the in-sample passed |
+|---|---|---|---|
+| No edge | 0.1% → 0.1% | **3.2% → 2.6%** | 20% |
+| 0.5, constant | 11.8% → 10.0% | 34% → 29% | 16% |
+| **1.0, constant** | **71.6% → 66.7%** | 79% → 74% | 7% |
+| 1.5, constant | 95.1% → 94.4% | 95.2% → 94.5% | 1% |
+| 1.0, gone at the leg's start (mid-2021) | 23.5% → 7.8% | **57% → 19%** | 67% |
+| 1.0, gone half-way through the leg (early 2024) | 39% → 28% | 55% → 40% | 29% |
+| 1.0, gone since 2015 (only the hold-out had it) | 0.9% → 0.7% | 53% → 42% | 21% |
+| 1.0, gone after the in-sample (July 2026) | 50% → 47% | 56% → 52% | 7% |
+| 1.5, gone at the leg's start | 50% → 11% | 64% → 14% | 79% |
+
+**What the leg does:**
+- **To the no-edge row:**
+  - for a searched direction, it cuts the rate from 3.2% to 2.6% per direction, a fifth fewer;
+  - across ten directions, from 28% to 23%.
+
+  That holds only if the leg's years were not used to choose the rule. If the rule was tuned on them, as the five were on 2024–2026, the leg tests nothing.
+- **To an edge gone since 2014:**
+  - **gone in the leg's years:** it is caught two times in three at SR 1.0, four in five at SR 1.5. No other leg sees this case before money is spent; the forward check stops about a third;
+  - **gone half-way through the leg:** about 30%;
+  - **gone before the leg:** the in-sample kill catches it if the direction was not searched; otherwise the leg catches about 20%;
+  - **gone after the in-sample:** only the forward check and the locked windows can see it, about a third.
+- **False stops:**
+  - it stops 7% of SR 1.0 rules that passed the in-sample kill;
+  - the share of SR 1.0 rules reaching the decision falls from 71.6% to 66.7%, about 5 points;
+  - at SR 1.5, about 1 point.
+- **The leg's length matters little:**
+  - **R = 3 years:** about the same cost (71.7% → 66.8% at SR 1.0); it catches 58% of edges gone at its start;
+  - **R = 8 years:** costs about 3 points (71.8% → 68.5%), and reaches back to 2018.
+
+**My recommendation: keep it, with the operator's definition, and a floor of three years.** If a paper's sample ends less than three years before the in-sample's end, the leg is the last five years.
+- **Why:**
+  - the main named risk is an edge gone since 2014;
+  - this is the only leg that tests it before a fee is spent;
+  - it uses data already on disk.
+- **The cost is about 5 points of true-SR-1.0 rules.** That is a false kill, which the operator weighs more heavily than a false pass. So keeping it is the operator's choice (BLOCKED ON YOU, 17 December).
+
+**If kept, the legs are, in order:**
+1. in-sample;
+2. the recency leg;
+3. hold-out;
+4. forward test (at least 50 bets, parity, the edge check);
+5. pooled.
+
+The four drafts' kill tables carry the leg as a row marked "if kept".
 
 ### The provable lines (information only; withdrawn on 16 December as the forward test's burden)
 
@@ -399,7 +517,7 @@ From the tables, the smallest μ in the simulated grid (0, 0.05, 0.10, …) that
 - **The lines (revised 16 December, §3).**
   - **The proof is the hold-out's.** Its one-sided 95% lower bound must be above 0.
   - **The in-sample stops a rule** whose 90% upper bound is below K = max(1.0, what the hold-out detects). In Sharpe-ratio units, K is 1.0 for gold's 8 years.
-  - **The forward test** (6 months, at least 50 bets) checks parity, and stops a rule whose recent 90% upper bound is below SR 1.0. All the out-of-sample evidence pooled must keep its lower bound above 0.
+  - **The forward test** (at least 50 bets; the 6-month floor removed on 17 December) checks parity, and stops a rule whose recent 90% upper bound is below SR 1.0. All the out-of-sample evidence pooled must keep its lower bound above 0.
   - **What that gives:** a rule at SR 1.0 reaches the challenge decision 71% of the time, and one at 1.5 96%. A no-edge rule that reached the hold-out gets through 2% to 3% of the time per direction.
   - The provable lines (0.09 to 0.26 μ/σ) stay in §3 as information.
 - **For research.** Trade rate no longer decides whether a rule can be proven within a year, because the proof comes from eight years of hold-out. What matters is SR: about 1.0 after costs. For a rule of the old five's kind (4 bets a month), that means μ/σ ≥ 0.144 per bet.

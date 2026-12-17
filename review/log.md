@@ -313,3 +313,15 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
   - The operator's choices for F8 and F9 are recorded.
   - D11's exit moves to 16:30, and its drift hours start with the 18:30 bar.
   - Read as the blinding allows: dev-setup's pin format and the bench README at `dccb311`. No bench code was read.
+- **Section 4, the two questions** (07a §3, addition of 17 December; `review/scripts/07a-evidence-design-2.ts`, seed 20261217, exit 0, about 2 s):
+  - **The six-month floor goes.** The 50-bet floor with parity gives the same outcomes:
+    - true SR 1.0 reaches the decision 71–72% of the time;
+    - no edge, given the hold-out, 2.9–3.3% against 2.8–3.0%;
+    - the edge check stops a no-edge rule 29–37% against 36–37%.
+  - **The recency leg (R = 5):**
+    - no edge, for a searched direction: 3.2% → 2.6%;
+    - an edge gone at the leg's start: 57% → 19%;
+    - true SR 1.0: 71.6% → 66.7%.
+
+    Recommended, with a three-year floor. The choice is the operator's.
+  - The drafts' forward rows now read "at least 50 bets", and the leg is an "if kept" row.
