@@ -271,3 +271,20 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
   - **`scripts/broker-spread-samples.jsonl`** does not exist in the main checkout. It is gitignored, and the sampler is in neither crontab.
   - **R7.4:** the operator's ruling recorded.
   - **The four reads** were done by a research agent; CME's site refused automated reads, so its client wiki was used. They are folded into CAL and MM.
+
+## 2026-12-17 — the three flat ones paused, the pin deleted, B18 to T24, the pass-line questions
+
+- **The operator's message of 17 December:**
+  - not the watchlist auto-pause (it would have stopped deploys);
+  - the three flat algorithms are paused now, and the ARB pair on the operator's word after its close;
+  - the FTMO pin is deleted, and the planner's browser readings count as automated;
+  - R_fill and the balance at the decision;
+  - two questions on the pass lines, then a review;
+  - the queue re-ranked under the new lines;
+  - B18 to T24;
+  - the instrument capture list.
+- **Section 1.**
+  - Read at 12:27:20 UTC: all five active, none open. The ARB pair closed at its stops on 16 December at 16:00 UTC, by the engine.
+  - What reads `status` was checked at `origin/dev` `4b9a6bd`: the heartbeat, the dead-man's ticks, `deploy.sh` and the daily summary. None gets worse with three paused.
+  - One decision-0012 statement was run at 12:27:33 UTC on the three named ids, guarded against an open position. 3 rows were expected and 3 returned (VERDICT §6; the ledger row).
+  - The ARB pair stays active until the operator's word.

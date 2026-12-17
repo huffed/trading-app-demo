@@ -102,6 +102,15 @@ The operator answered all five on 15 December (second message). The answers are 
 - **If the positions are still open** when dev-setup's first merge that needs a shared file is ready, the operator decides then whether to close them by command.
 - **The statement** that stops new entries: no single statement does exactly that, so none has been run, and the options went to the operator (§6, addition).
 
+**Addition, 17 December (the operator's message of 17 December). "All five now" is withdrawn.**
+- **Not the watchlist auto-pause.** With every watchlist row auto-paused, the scan returns at `src/lib/scan/engine.ts:86`, before it writes `last_scanned_at` (`:148`). About 90 minutes later the heartbeat reports the five as stale and withholds the healthchecks.io ping. `make deploy` and its rollback then cannot verify, because `scripts/ops/deploy.sh:147` needs `"stale_count":0`.
+  - Dev-setup traced this (`docs/status/2026-12-16-p3-revision.md` on the status branch), and I confirmed the two lines at `origin/dev` `4b9a6bd`.
+  - My table of 16 December (§6) named the `scan_overdue` rows but not what they do to deploys. The option it recommended would have stopped every deploy until the pause.
+- **Instead:**
+  - **The three flat algorithms are paused now.** One decision-0012 statement was run on 17 December at 12:27:33 UTC (§6, addition of 17 December).
+  - **The two ARB algorithms stay active until their positions close** by the engine's own rules. Each is then paused on the operator's word. If one opens again first, the wait starts again.
+- **This file lands on `dev` after the pause.** The operator confirmed the reading of §7.
+
 ---
 
 ## 2. Critical and High findings of 01, 04 and 05, and their state today
@@ -364,6 +373,48 @@ The old engine's record does not carry over to the new engine as the same series
 
 **At the last close:** the pause statement (five rows to `paused`), then the record pinned and the forward test reported once more, as above.
 
+**Addition, 17 December: the three flat ones paused, the ARB pair waiting** (§1, addition of 17 December). The operator authorised one decision-0012 statement: `status = 'paused'` on those of the five that hold no open position, written so that it cannot touch one that does, expecting 3 rows. The condition: before running it, check what reads an algorithm's status, and do not run it if any of those readers gets worse.
+
+**State read on 17 December at 12:27:20 UTC:**
+- all five `active`, `live_trading_enabled` false;
+- no position open on any of them.
+
+**The ARB pair closed on 16 December at 16:00 UTC, both at their stops** (`exit_reason` `stop_loss`), by the engine:
+- `6a274578` (algorithm `1ebdce3d`) at 3,617.81, for −$440.72;
+- `d6673b0f` (`f4b56c3a`) at 3,619.78, for −$435.79;
+- the stop was 3,626.07, and each close logged a `stop_loss_hit` event, at 16:00:03Z and 16:00:05Z;
+- both filled below the stop, by $8.26 and $6.29. Which route closed them, and at which price source, was not read.
+
+**Since the read of 16 December at 09:45 UTC:** 108 scans for each algorithm, with only `signal_no_action` rows apart from the two stop events. There was no open, no halt and no auto-pause.
+
+**What reads `status`, checked before the statement** (code at `origin/dev` `4b9a6bd`):
+- **The heartbeat** counts active algorithms, and looks for stale ones, only among `status = 'active'` (`src/app/api/cron/heartbeat/route.ts:54-70`). Three fewer active algorithms means nothing goes stale.
+- **The dead-man's checks** read `last_manage_tick()`, `last_scan_tick()` and `last_alpha_decay_tick()`. These take any `manage_tick`, `scan_completed` or `alpha_decay_tick` row, plus a `cron_idle` row when no algorithm is active (migration 00046; the scan route at `route.ts:148-157`; the manage route at `:45-65`). The two ARB algorithms keep both crons writing.
+- **`deploy.sh`** waits for a manage tick, a heartbeat tick with `"stale_count":0`, and a scan tick, each logging http=200 (`scripts/ops/deploy.sh:144-158`). Unchanged.
+- **The daily summary:**
+  - its `held-by-kill-switch` count reads the kill switch's file, not `status` (`scripts/ops/ops-health.sh:44`);
+  - its paused-pairs count takes active algorithms only (`:67`).
+
+  Both are unchanged.
+- **Everything else that selects `status = 'active'` only:** alpha-decay, the WFO cron, M1 evidence, engine activity, live-mirror eligibility, broker reconciliation and the dashboard's paper-trading actions.
+- **Nothing in the code sets an algorithm back to `active`** except the dashboard and `make unpause`. The table has one trigger, which sets `updated_at`.
+
+None gets worse, so the statement was run.
+
+**The statement and its rows.**
+- The statement: `update algorithms a set status = 'paused' where a.id in ('824b6e40-042a-49fa-8d80-61e1e92f6d79','52e911a6-b4ed-4507-b0a3-5414e40ec16c','6cea13b6-86fb-41f6-9f2c-6bef47541a6a') and a.status = 'active' and not exists (select 1 from paper_positions p where p.algorithm_id = a.id and p.status = 'open') returning a.id, a.status, a.live_trading_enabled, a.updated_at;`
+- It names the three that were flat when the operator wrote. Over all five ids, the same guard would have returned 5 rows, against the 3 expected. The operator kept the ARB pair's pause for their own word.
+- Expected 3; **returned 3**. Each row is `paused`, `live_trading_enabled` false, `updated_at` 2026-12-17 12:27:33.227697Z:
+  - `6cea13b6-86fb-41f6-9f2c-6bef47541a6a` (OutsideBar+DailyBias);
+  - `52e911a6-b4ed-4507-b0a3-5414e40ec16c` (Engulfing25+DailyBias);
+  - `824b6e40-042a-49fa-8d80-61e1e92f6d79` (Engulfing+DailyBias).
+- The ledger row is in `docs/decisions/deploys.md`.
+
+**At the full pause** (the ARB pair, on the operator's word):
+- With no active algorithm, the scan and manage routes write `cron_idle`, so the dead-man stays green.
+- The heartbeat's `stale_count` is 0 (status `idle`), so the healthchecks.io ping and `deploy.sh`'s check pass.
+- Then the record is pinned and the forward test reported once more.
+
 ---
 
 ## 7. The fence after the verdict
@@ -425,6 +476,10 @@ They may change after the verdict, with the fence's marker in the PR title. Chan
   - **My reading:** this file lands on `dev` after the pause. Nothing dev-setup needs before then is fenced: new paths and unfenced deletions are open (above).
   - **If** it is wanted earlier, the plain rule carries the closed list alone.
   - The operator can override this reading.
+
+**Addition, 17 December:**
+- The operator confirmed the reading above: this file lands on `dev` after the pause.
+- Three of the five were paused on 17 December. Until the ARB pair is paused, "a file the five execute" still means the whole closed list: the two active algorithms run the same engine (§6, addition of 17 December).
 
 ---
 
