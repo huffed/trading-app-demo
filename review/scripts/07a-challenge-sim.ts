@@ -21,11 +21,18 @@
  * day; no scaling plan; one account at a time.
  *
  * Run: pnpm exec tsx review/scripts/07a-challenge-sim.ts  →  review/results/07a-challenge.json
+ *
+ * Added 2026-12-17 (the skeptical review of 07a §3, H1): with --fine, it runs only a finer grid of mu
+ * (0 to 0.10 in steps of 0.01) at 15, 25 and 40 trades a month, 0.5% and 1% risk, both sigmas, 10,000 runs
+ * a row, with its own seeds, and writes review/results/07a-challenge-fine.json with the "worth trading"
+ * threshold per cell. The default run, its seeds and its output are unchanged.
+ *   pnpm exec tsx review/scripts/07a-challenge-sim.ts --fine
  */
 import { writeFileSync } from "node:fs";
 
 const SEED = 20261215;
-const RUNS = 2000;
+const FINE = process.argv.includes("--fine");
+const RUNS = FINE ? 10000 : 2000;
 const B0 = 100_000;
 const FEE_EUR = 540; // $100K 2-Step, list price (07a §1); the €439 promotion is not used
 const USD_PER_EUR = 1.15; // assumption, not read
@@ -248,6 +255,70 @@ function simulateRow(row: Row, seed: number): RowResult {
 /** Smallest mean R a one-sided test finds with 80% power at alpha, after n independent bets. */
 function provableMu(sigma: number, n: number, zAlpha: number): number {
   return ((zAlpha + 0.8416) * sigma) / Math.sqrt(n);
+}
+
+/** "Worth trading" (07a §3): at 0.5% or 1% risk, whichever is better, (a) 24-month payouts less fees beat
+ *  the no-edge rule's at the same risk and pace by at least $10,000, and (b) funded within 12 months at
+ *  least half the time. Returns the smallest grid mu meeting both, and the mu where (a) and (b) are met by
+ *  linear interpolation between grid points (the larger of the two, per risk; the smaller over risks). */
+function runFine(): void {
+  const mus = [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1];
+  const fineRows: RowResult[] = [];
+  let j = 0;
+  const thresholds = [] as Array<Record<string, number | null>>;
+  for (const sigma of [1.0, 1.75]) {
+    for (const tradesPerMonth of [15, 25, 40]) {
+      const perRisk: Array<{ grid: number | null; interp: number | null }> = [];
+      for (const riskPct of [0.5, 1.0]) {
+        const rs = mus.map((mu) => {
+          const r = simulateRow({ mu, sigma, tradesPerMonth, riskPct }, SEED + 500_000 + j);
+          j += 1;
+          fineRows.push(r);
+          return r;
+        });
+        const base = rs[0].with_rebuys.net_usd_24m.mean;
+        const a = rs.map((r) => r.with_rebuys.net_usd_24m.mean - base - 10_000);
+        const b = rs.map((r) => r.with_rebuys.p_funded_by_12m - 0.5);
+        const cross = (v: number[]): number | null => {
+          for (let k = 1; k < v.length; k += 1) {
+            if (v[k] >= 0 && v.slice(k).every((x) => x >= 0)) {
+              if (v[k - 1] >= 0) return mus[k - 1];
+              return mus[k - 1] + ((mus[k] - mus[k - 1]) * -v[k - 1]) / (v[k] - v[k - 1]);
+            }
+          }
+          return null;
+        };
+        const gridIdx = mus.findIndex((_, k) => k > 0 && a[k] >= 0 && b[k] >= 0);
+        const ia = cross(a);
+        const ib = cross(b);
+        perRisk.push({ grid: gridIdx > 0 ? mus[gridIdx] : null, interp: ia === null || ib === null ? null : Math.max(ia, ib) });
+      }
+      const grids = perRisk.map((x) => x.grid).filter((x): x is number => x !== null);
+      const interps = perRisk.map((x) => x.interp).filter((x): x is number => x !== null);
+      const bpy = 12 * tradesPerMonth;
+      const toSr = (mu: number) => Math.round((mu / sigma) * Math.sqrt(bpy) * 100) / 100;
+      const g = grids.length ? Math.min(...grids) : null;
+      const it = interps.length ? Math.min(...interps) : null;
+      thresholds.push({
+        sigma,
+        tradesPerMonth,
+        mu_grid: g,
+        sr_grid: g === null ? null : toSr(g),
+        mu_interpolated: it === null ? null : Math.round(it * 10000) / 10000,
+        sr_interpolated: it === null ? null : toSr(it),
+      });
+    }
+  }
+  writeFileSync(
+    "review/results/07a-challenge-fine.json",
+    JSON.stringify({ generated_by: "review/scripts/07a-challenge-sim.ts --fine", seed_base: SEED + 500_000, runs_per_row: RUNS, thresholds, rows: fineRows }, null, 1) + "\n",
+  );
+  console.log(`fine rows ${fineRows.length} → review/results/07a-challenge-fine.json`);
+}
+
+if (FINE) {
+  runFine();
+  process.exit(0);
 }
 
 const MUS = [0, 0.05, 0.1, 0.15, 0.2, 0.3];

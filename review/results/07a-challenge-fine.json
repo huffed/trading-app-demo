@@ -1,0 +1,4149 @@
+{
+ "generated_by": "review/scripts/07a-challenge-sim.ts --fine",
+ "seed_base": 20761215,
+ "runs_per_row": 10000,
+ "thresholds": [
+  {
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "mu_grid": 0.07,
+   "sr_grid": 0.94,
+   "mu_interpolated": 0.0688,
+   "sr_interpolated": 0.92
+  },
+  {
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "mu_grid": 0.05,
+   "sr_grid": 0.87,
+   "mu_interpolated": 0.0403,
+   "sr_interpolated": 0.7
+  },
+  {
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "mu_grid": 0.03,
+   "sr_grid": 0.66,
+   "mu_interpolated": 0.0249,
+   "sr_interpolated": 0.55
+  },
+  {
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "mu_grid": 0.09,
+   "sr_grid": 0.69,
+   "mu_interpolated": 0.0846,
+   "sr_interpolated": 0.65
+  },
+  {
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "mu_grid": 0.06,
+   "sr_grid": 0.59,
+   "mu_interpolated": 0.0574,
+   "sr_interpolated": 0.57
+  },
+  {
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "mu_grid": 0.05,
+   "sr_grid": 0.63,
+   "mu_interpolated": 0.0451,
+   "sr_interpolated": 0.56
+  }
+ ],
+ "rows": [
+  {
+   "mu": 0,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.5,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.267,
+    "p_pass_p2_given_p1": 0.373,
+    "p_funded": 0.1,
+    "median_months_to_funded": 17.1
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.016,
+    "p_funded_by_24m": 0.103,
+    "median_months_to_first_funded": 17.8,
+    "mean_challenges_bought_24m": 1.37,
+    "net_usd_12m": {
+     "mean": -691,
+     "median": -621,
+     "p_positive": 0.009
+    },
+    "net_usd_24m": {
+     "mean": -562,
+     "median": -621,
+     "p_positive": 0.078
+    },
+    "mean_payouts_usd_24m": 241
+   }
+  },
+  {
+   "mu": 0.01,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.505,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.346,
+    "p_pass_p2_given_p1": 0.417,
+    "p_funded": 0.144,
+    "median_months_to_funded": 16.5
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.031,
+    "p_funded_by_24m": 0.148,
+    "median_months_to_first_funded": 17.1,
+    "mean_challenges_bought_24m": 1.27,
+    "net_usd_12m": {
+     "mean": -624,
+     "median": -621,
+     "p_positive": 0.02
+    },
+    "net_usd_24m": {
+     "mean": -304,
+     "median": -621,
+     "p_positive": 0.118
+    },
+    "mean_payouts_usd_24m": 409
+   }
+  },
+  {
+   "mu": 0.02,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.51,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.417,
+    "p_pass_p2_given_p1": 0.457,
+    "p_funded": 0.19,
+    "median_months_to_funded": 16.4
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.038,
+    "p_funded_by_24m": 0.192,
+    "median_months_to_first_funded": 17.1,
+    "mean_challenges_bought_24m": 1.23,
+    "net_usd_12m": {
+     "mean": -598,
+     "median": -621,
+     "p_positive": 0.026
+    },
+    "net_usd_24m": {
+     "mean": -56,
+     "median": -621,
+     "p_positive": 0.158
+    },
+    "mean_payouts_usd_24m": 606
+   }
+  },
+  {
+   "mu": 0.03,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.515,
+   "win_r": 1.001,
+   "first_attempt": {
+    "p_pass_p1": 0.481,
+    "p_pass_p2_given_p1": 0.498,
+    "p_funded": 0.24,
+    "median_months_to_funded": 16.5
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.047,
+    "p_funded_by_24m": 0.242,
+    "median_months_to_first_funded": 17.1,
+    "mean_challenges_bought_24m": 1.17,
+    "net_usd_12m": {
+     "mean": -577,
+     "median": -621,
+     "p_positive": 0.032
+    },
+    "net_usd_24m": {
+     "mean": 212,
+     "median": -621,
+     "p_positive": 0.205
+    },
+    "mean_payouts_usd_24m": 813
+   }
+  },
+  {
+   "mu": 0.04,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.52,
+   "win_r": 1.002,
+   "first_attempt": {
+    "p_pass_p1": 0.549,
+    "p_pass_p2_given_p1": 0.554,
+    "p_funded": 0.304,
+    "median_months_to_funded": 16.1
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.063,
+    "p_funded_by_24m": 0.303,
+    "median_months_to_first_funded": 16.6,
+    "mean_challenges_bought_24m": 1.14,
+    "net_usd_12m": {
+     "mean": -520,
+     "median": -621,
+     "p_positive": 0.046
+    },
+    "net_usd_24m": {
+     "mean": 581,
+     "median": -621,
+     "p_positive": 0.261
+    },
+    "mean_payouts_usd_24m": 1124
+   }
+  },
+  {
+   "mu": 0.05,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.524,
+   "win_r": 1.002,
+   "first_attempt": {
+    "p_pass_p1": 0.615,
+    "p_pass_p2_given_p1": 0.585,
+    "p_funded": 0.36,
+    "median_months_to_funded": 16
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.077,
+    "p_funded_by_24m": 0.358,
+    "median_months_to_first_funded": 16.6,
+    "mean_challenges_bought_24m": 1.11,
+    "net_usd_12m": {
+     "mean": -485,
+     "median": -621,
+     "p_positive": 0.054
+    },
+    "net_usd_24m": {
+     "mean": 977,
+     "median": -621,
+     "p_positive": 0.315
+    },
+    "mean_payouts_usd_24m": 1471
+   }
+  },
+  {
+   "mu": 0.06,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.529,
+   "win_r": 1.003,
+   "first_attempt": {
+    "p_pass_p1": 0.665,
+    "p_pass_p2_given_p1": 0.645,
+    "p_funded": 0.429,
+    "median_months_to_funded": 15.9
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.099,
+    "p_funded_by_24m": 0.427,
+    "median_months_to_first_funded": 16.4,
+    "mean_challenges_bought_24m": 1.09,
+    "net_usd_12m": {
+     "mean": -423,
+     "median": -621,
+     "p_positive": 0.075
+    },
+    "net_usd_24m": {
+     "mean": 1457,
+     "median": -621,
+     "p_positive": 0.384
+    },
+    "mean_payouts_usd_24m": 1893
+   }
+  },
+  {
+   "mu": 0.07,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.534,
+   "win_r": 1.005,
+   "first_attempt": {
+    "p_pass_p1": 0.736,
+    "p_pass_p2_given_p1": 0.677,
+    "p_funded": 0.499,
+    "median_months_to_funded": 15.5
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.122,
+    "p_funded_by_24m": 0.494,
+    "median_months_to_first_funded": 16,
+    "mean_challenges_bought_24m": 1.07,
+    "net_usd_12m": {
+     "mean": -367,
+     "median": -621,
+     "p_positive": 0.089
+    },
+    "net_usd_24m": {
+     "mean": 2004,
+     "median": -621,
+     "p_positive": 0.449
+    },
+    "mean_payouts_usd_24m": 2388
+   }
+  },
+  {
+   "mu": 0.08,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.538,
+   "win_r": 1.006,
+   "first_attempt": {
+    "p_pass_p1": 0.787,
+    "p_pass_p2_given_p1": 0.719,
+    "p_funded": 0.565,
+    "median_months_to_funded": 15.3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.146,
+    "p_funded_by_24m": 0.562,
+    "median_months_to_first_funded": 15.8,
+    "mean_challenges_bought_24m": 1.06,
+    "net_usd_12m": {
+     "mean": -280,
+     "median": -621,
+     "p_positive": 0.112
+    },
+    "net_usd_24m": {
+     "mean": 2617,
+     "median": 412,
+     "p_positive": 0.519
+    },
+    "mean_payouts_usd_24m": 2950
+   }
+  },
+  {
+   "mu": 0.09,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.543,
+   "win_r": 1.007,
+   "first_attempt": {
+    "p_pass_p1": 0.841,
+    "p_pass_p2_given_p1": 0.755,
+    "p_funded": 0.635,
+    "median_months_to_funded": 15
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.176,
+    "p_funded_by_24m": 0.629,
+    "median_months_to_first_funded": 15.4,
+    "mean_challenges_bought_24m": 1.04,
+    "net_usd_12m": {
+     "mean": -184,
+     "median": -621,
+     "p_positive": 0.138
+    },
+    "net_usd_24m": {
+     "mean": 3359,
+     "median": 1408,
+     "p_positive": 0.583
+    },
+    "mean_payouts_usd_24m": 3644
+   }
+  },
+  {
+   "mu": 0.1,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.548,
+   "win_r": 1.009,
+   "first_attempt": {
+    "p_pass_p1": 0.876,
+    "p_pass_p2_given_p1": 0.797,
+    "p_funded": 0.699,
+    "median_months_to_funded": 14.6
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.202,
+    "p_funded_by_24m": 0.696,
+    "median_months_to_first_funded": 15.1,
+    "mean_challenges_bought_24m": 1.03,
+    "net_usd_12m": {
+     "mean": -90,
+     "median": -621,
+     "p_positive": 0.163
+    },
+    "net_usd_24m": {
+     "mean": 4174,
+     "median": 2833,
+     "p_positive": 0.659
+    },
+    "mean_payouts_usd_24m": 4404
+   }
+  },
+  {
+   "mu": 0,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.5,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.463,
+    "p_pass_p2_given_p1": 0.64,
+    "p_funded": 0.296,
+    "median_months_to_funded": 8.5
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.257,
+    "p_funded_by_24m": 0.54,
+    "median_months_to_first_funded": 12.6,
+    "mean_challenges_bought_24m": 2.83,
+    "net_usd_12m": {
+     "mean": -71,
+     "median": -1242,
+     "p_positive": 0.184
+    },
+    "net_usd_24m": {
+     "mean": 1953,
+     "median": -1242,
+     "p_positive": 0.413
+    },
+    "mean_payouts_usd_24m": 3428
+   }
+  },
+  {
+   "mu": 0.01,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.505,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.561,
+    "p_pass_p2_given_p1": 0.685,
+    "p_funded": 0.384,
+    "median_months_to_funded": 8.3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.329,
+    "p_funded_by_24m": 0.632,
+    "median_months_to_first_funded": 11.6,
+    "mean_challenges_bought_24m": 2.49,
+    "net_usd_12m": {
+     "mean": 485,
+     "median": -621,
+     "p_positive": 0.249
+    },
+    "net_usd_24m": {
+     "mean": 3466,
+     "median": 180,
+     "p_positive": 0.51
+    },
+    "mean_payouts_usd_24m": 4674
+   }
+  },
+  {
+   "mu": 0.02,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.51,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.606,
+    "p_pass_p2_given_p1": 0.729,
+    "p_funded": 0.442,
+    "median_months_to_funded": 8.4
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.365,
+    "p_funded_by_24m": 0.686,
+    "median_months_to_first_funded": 11.4,
+    "mean_challenges_bought_24m": 2.35,
+    "net_usd_12m": {
+     "mean": 811,
+     "median": -621,
+     "p_positive": 0.283
+    },
+    "net_usd_24m": {
+     "mean": 4509,
+     "median": 1360,
+     "p_positive": 0.572
+    },
+    "mean_payouts_usd_24m": 5598
+   }
+  },
+  {
+   "mu": 0.03,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.515,
+   "win_r": 1.001,
+   "first_attempt": {
+    "p_pass_p1": 0.655,
+    "p_pass_p2_given_p1": 0.758,
+    "p_funded": 0.497,
+    "median_months_to_funded": 8.1
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.406,
+    "p_funded_by_24m": 0.736,
+    "median_months_to_first_funded": 11.1,
+    "mean_challenges_bought_24m": 2.26,
+    "net_usd_12m": {
+     "mean": 1181,
+     "median": -621,
+     "p_positive": 0.325
+    },
+    "net_usd_24m": {
+     "mean": 5764,
+     "median": 2953,
+     "p_positive": 0.632
+    },
+    "mean_payouts_usd_24m": 6755
+   }
+  },
+  {
+   "mu": 0.04,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.52,
+   "win_r": 1.002,
+   "first_attempt": {
+    "p_pass_p1": 0.706,
+    "p_pass_p2_given_p1": 0.785,
+    "p_funded": 0.554,
+    "median_months_to_funded": 8
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.466,
+    "p_funded_by_24m": 0.789,
+    "median_months_to_first_funded": 10.4,
+    "mean_challenges_bought_24m": 2.14,
+    "net_usd_12m": {
+     "mean": 1705,
+     "median": -621,
+     "p_positive": 0.38
+    },
+    "net_usd_24m": {
+     "mean": 7242,
+     "median": 4862,
+     "p_positive": 0.695
+    },
+    "mean_payouts_usd_24m": 8121
+   }
+  },
+  {
+   "mu": 0.05,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.524,
+   "win_r": 1.002,
+   "first_attempt": {
+    "p_pass_p1": 0.741,
+    "p_pass_p2_given_p1": 0.814,
+    "p_funded": 0.604,
+    "median_months_to_funded": 7.7
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.507,
+    "p_funded_by_24m": 0.83,
+    "median_months_to_first_funded": 10,
+    "mean_challenges_bought_24m": 2.02,
+    "net_usd_12m": {
+     "mean": 2162,
+     "median": -621,
+     "p_positive": 0.423
+    },
+    "net_usd_24m": {
+     "mean": 8708,
+     "median": 6535,
+     "p_positive": 0.743
+    },
+    "mean_payouts_usd_24m": 9483
+   }
+  },
+  {
+   "mu": 0.06,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.529,
+   "win_r": 1.003,
+   "first_attempt": {
+    "p_pass_p1": 0.776,
+    "p_pass_p2_given_p1": 0.841,
+    "p_funded": 0.652,
+    "median_months_to_funded": 7.6
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.548,
+    "p_funded_by_24m": 0.866,
+    "median_months_to_first_funded": 9.7,
+    "mean_challenges_bought_24m": 1.93,
+    "net_usd_12m": {
+     "mean": 2683,
+     "median": -621,
+     "p_positive": 0.464
+    },
+    "net_usd_24m": {
+     "mean": 10394,
+     "median": 8309,
+     "p_positive": 0.79
+    },
+    "mean_payouts_usd_24m": 11080
+   }
+  },
+  {
+   "mu": 0.07,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.534,
+   "win_r": 1.005,
+   "first_attempt": {
+    "p_pass_p1": 0.812,
+    "p_pass_p2_given_p1": 0.863,
+    "p_funded": 0.701,
+    "median_months_to_funded": 7.6
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.587,
+    "p_funded_by_24m": 0.892,
+    "median_months_to_first_funded": 9.3,
+    "mean_challenges_bought_24m": 1.84,
+    "net_usd_12m": {
+     "mean": 3212,
+     "median": 37,
+     "p_positive": 0.508
+    },
+    "net_usd_24m": {
+     "mean": 12174,
+     "median": 10671,
+     "p_positive": 0.831
+    },
+    "mean_payouts_usd_24m": 12781
+   }
+  },
+  {
+   "mu": 0.08,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.538,
+   "win_r": 1.006,
+   "first_attempt": {
+    "p_pass_p1": 0.84,
+    "p_pass_p2_given_p1": 0.876,
+    "p_funded": 0.737,
+    "median_months_to_funded": 7.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.626,
+    "p_funded_by_24m": 0.916,
+    "median_months_to_first_funded": 8.8,
+    "mean_challenges_bought_24m": 1.76,
+    "net_usd_12m": {
+     "mean": 3845,
+     "median": 871,
+     "p_positive": 0.548
+    },
+    "net_usd_24m": {
+     "mean": 13873,
+     "median": 12435,
+     "p_positive": 0.861
+    },
+    "mean_payouts_usd_24m": 14416
+   }
+  },
+  {
+   "mu": 0.09,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.543,
+   "win_r": 1.007,
+   "first_attempt": {
+    "p_pass_p1": 0.874,
+    "p_pass_p2_given_p1": 0.897,
+    "p_funded": 0.784,
+    "median_months_to_funded": 7
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.676,
+    "p_funded_by_24m": 0.94,
+    "median_months_to_first_funded": 8.4,
+    "mean_challenges_bought_24m": 1.68,
+    "net_usd_12m": {
+     "mean": 4502,
+     "median": 1838,
+     "p_positive": 0.605
+    },
+    "net_usd_24m": {
+     "mean": 16068,
+     "median": 14947,
+     "p_positive": 0.898
+    },
+    "mean_payouts_usd_24m": 16541
+   }
+  },
+  {
+   "mu": 0.1,
+   "sigma": 1,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.548,
+   "win_r": 1.009,
+   "first_attempt": {
+    "p_pass_p1": 0.886,
+    "p_pass_p2_given_p1": 0.916,
+    "p_funded": 0.812,
+    "median_months_to_funded": 6.7
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.711,
+    "p_funded_by_24m": 0.958,
+    "median_months_to_first_funded": 8,
+    "mean_challenges_bought_24m": 1.62,
+    "net_usd_12m": {
+     "mean": 5253,
+     "median": 3273,
+     "p_positive": 0.636
+    },
+    "net_usd_24m": {
+     "mean": 18158,
+     "median": 16889,
+     "p_positive": 0.921
+    },
+    "mean_payouts_usd_24m": 18583
+   }
+  },
+  {
+   "mu": 0,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.5,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.379,
+    "p_pass_p2_given_p1": 0.493,
+    "p_funded": 0.187,
+    "median_months_to_funded": 13.9
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.067,
+    "p_funded_by_24m": 0.223,
+    "median_months_to_first_funded": 15.7,
+    "mean_challenges_bought_24m": 1.7,
+    "net_usd_12m": {
+     "mean": -651,
+     "median": -621,
+     "p_positive": 0.046
+    },
+    "net_usd_24m": {
+     "mean": -114,
+     "median": -621,
+     "p_positive": 0.174
+    },
+    "mean_payouts_usd_24m": 826
+   }
+  },
+  {
+   "mu": 0.01,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.505,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.486,
+    "p_pass_p2_given_p1": 0.583,
+    "p_funded": 0.283,
+    "median_months_to_funded": 14.1
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.104,
+    "p_funded_by_24m": 0.321,
+    "median_months_to_first_funded": 15.2,
+    "mean_challenges_bought_24m": 1.53,
+    "net_usd_12m": {
+     "mean": -487,
+     "median": -621,
+     "p_positive": 0.074
+    },
+    "net_usd_24m": {
+     "mean": 585,
+     "median": -621,
+     "p_positive": 0.262
+    },
+    "mean_payouts_usd_24m": 1366
+   }
+  },
+  {
+   "mu": 0.02,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.51,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.566,
+    "p_pass_p2_given_p1": 0.616,
+    "p_funded": 0.349,
+    "median_months_to_funded": 13.7
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.13,
+    "p_funded_by_24m": 0.388,
+    "median_months_to_first_funded": 15,
+    "mean_challenges_bought_24m": 1.43,
+    "net_usd_12m": {
+     "mean": -367,
+     "median": -621,
+     "p_positive": 0.099
+    },
+    "net_usd_24m": {
+     "mean": 1179,
+     "median": -621,
+     "p_positive": 0.328
+    },
+    "mean_payouts_usd_24m": 1858
+   }
+  },
+  {
+   "mu": 0.03,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.515,
+   "win_r": 1.001,
+   "first_attempt": {
+    "p_pass_p1": 0.638,
+    "p_pass_p2_given_p1": 0.691,
+    "p_funded": 0.441,
+    "median_months_to_funded": 13.6
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.171,
+    "p_funded_by_24m": 0.477,
+    "median_months_to_first_funded": 14.6,
+    "mean_challenges_bought_24m": 1.36,
+    "net_usd_12m": {
+     "mean": -204,
+     "median": -621,
+     "p_positive": 0.132
+    },
+    "net_usd_24m": {
+     "mean": 2025,
+     "median": -621,
+     "p_positive": 0.419
+    },
+    "mean_payouts_usd_24m": 2604
+   }
+  },
+  {
+   "mu": 0.04,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.52,
+   "win_r": 1.002,
+   "first_attempt": {
+    "p_pass_p1": 0.721,
+    "p_pass_p2_given_p1": 0.743,
+    "p_funded": 0.536,
+    "median_months_to_funded": 13.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.215,
+    "p_funded_by_24m": 0.572,
+    "median_months_to_first_funded": 14.3,
+    "mean_challenges_bought_24m": 1.29,
+    "net_usd_12m": {
+     "mean": -7,
+     "median": -621,
+     "p_positive": 0.171
+    },
+    "net_usd_24m": {
+     "mean": 3077,
+     "median": 404,
+     "p_positive": 0.512
+    },
+    "mean_payouts_usd_24m": 3553
+   }
+  },
+  {
+   "mu": 0.05,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.524,
+   "win_r": 1.002,
+   "first_attempt": {
+    "p_pass_p1": 0.777,
+    "p_pass_p2_given_p1": 0.781,
+    "p_funded": 0.606,
+    "median_months_to_funded": 13.1
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.247,
+    "p_funded_by_24m": 0.64,
+    "median_months_to_first_funded": 13.9,
+    "mean_challenges_bought_24m": 1.24,
+    "net_usd_12m": {
+     "mean": 172,
+     "median": -621,
+     "p_positive": 0.197
+    },
+    "net_usd_24m": {
+     "mean": 4150,
+     "median": 1743,
+     "p_positive": 0.586
+    },
+    "mean_payouts_usd_24m": 4552
+   }
+  },
+  {
+   "mu": 0.06,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.529,
+   "win_r": 1.003,
+   "first_attempt": {
+    "p_pass_p1": 0.844,
+    "p_pass_p2_given_p1": 0.819,
+    "p_funded": 0.691,
+    "median_months_to_funded": 12.5
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.309,
+    "p_funded_by_24m": 0.72,
+    "median_months_to_first_funded": 13.2,
+    "mean_challenges_bought_24m": 1.19,
+    "net_usd_12m": {
+     "mean": 462,
+     "median": -621,
+     "p_positive": 0.254
+    },
+    "net_usd_24m": {
+     "mean": 5480,
+     "median": 3698,
+     "p_positive": 0.671
+    },
+    "mean_payouts_usd_24m": 5800
+   }
+  },
+  {
+   "mu": 0.07,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.534,
+   "win_r": 1.005,
+   "first_attempt": {
+    "p_pass_p1": 0.895,
+    "p_pass_p2_given_p1": 0.861,
+    "p_funded": 0.77,
+    "median_months_to_funded": 12
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.367,
+    "p_funded_by_24m": 0.788,
+    "median_months_to_first_funded": 12.6,
+    "mean_challenges_bought_24m": 1.15,
+    "net_usd_12m": {
+     "mean": 787,
+     "median": -621,
+     "p_positive": 0.309
+    },
+    "net_usd_24m": {
+     "mean": 6995,
+     "median": 5736,
+     "p_positive": 0.748
+    },
+    "mean_payouts_usd_24m": 7240
+   }
+  },
+  {
+   "mu": 0.08,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.538,
+   "win_r": 1.006,
+   "first_attempt": {
+    "p_pass_p1": 0.925,
+    "p_pass_p2_given_p1": 0.899,
+    "p_funded": 0.832,
+    "median_months_to_funded": 11.4
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.428,
+    "p_funded_by_24m": 0.849,
+    "median_months_to_first_funded": 12,
+    "mean_challenges_bought_24m": 1.12,
+    "net_usd_12m": {
+     "mean": 1161,
+     "median": -621,
+     "p_positive": 0.369
+    },
+    "net_usd_24m": {
+     "mean": 8688,
+     "median": 7764,
+     "p_positive": 0.818
+    },
+    "mean_payouts_usd_24m": 8873
+   }
+  },
+  {
+   "mu": 0.09,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.543,
+   "win_r": 1.007,
+   "first_attempt": {
+    "p_pass_p1": 0.947,
+    "p_pass_p2_given_p1": 0.926,
+    "p_funded": 0.877,
+    "median_months_to_funded": 10.9
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.476,
+    "p_funded_by_24m": 0.895,
+    "median_months_to_first_funded": 11.6,
+    "mean_challenges_bought_24m": 1.1,
+    "net_usd_12m": {
+     "mean": 1564,
+     "median": -621,
+     "p_positive": 0.419
+    },
+    "net_usd_24m": {
+     "mean": 10291,
+     "median": 9542,
+     "p_positive": 0.868
+    },
+    "mean_payouts_usd_24m": 10429
+   }
+  },
+  {
+   "mu": 0.1,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.548,
+   "win_r": 1.009,
+   "first_attempt": {
+    "p_pass_p1": 0.969,
+    "p_pass_p2_given_p1": 0.945,
+    "p_funded": 0.915,
+    "median_months_to_funded": 10.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.553,
+    "p_funded_by_24m": 0.927,
+    "median_months_to_first_funded": 10.7,
+    "mean_challenges_bought_24m": 1.08,
+    "net_usd_12m": {
+     "mean": 2178,
+     "median": -621,
+     "p_positive": 0.492
+    },
+    "net_usd_24m": {
+     "mean": 12487,
+     "median": 12033,
+     "p_positive": 0.91
+    },
+    "mean_payouts_usd_24m": 12588
+   }
+  },
+  {
+   "mu": 0,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.5,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.458,
+    "p_pass_p2_given_p1": 0.647,
+    "p_funded": 0.296,
+    "median_months_to_funded": 5.4
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.439,
+    "p_funded_by_24m": 0.74,
+    "median_months_to_first_funded": 10.3,
+    "mean_challenges_bought_24m": 4.15,
+    "net_usd_12m": {
+     "mean": 950,
+     "median": -1242,
+     "p_positive": 0.318
+    },
+    "net_usd_24m": {
+     "mean": 4108,
+     "median": 979,
+     "p_positive": 0.541
+    },
+    "mean_payouts_usd_24m": 6294
+   }
+  },
+  {
+   "mu": 0.01,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.505,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.561,
+    "p_pass_p2_given_p1": 0.71,
+    "p_funded": 0.398,
+    "median_months_to_funded": 5.3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.543,
+    "p_funded_by_24m": 0.833,
+    "median_months_to_first_funded": 9.2,
+    "mean_challenges_bought_24m": 3.6,
+    "net_usd_12m": {
+     "mean": 2122,
+     "median": -621,
+     "p_positive": 0.416
+    },
+    "net_usd_24m": {
+     "mean": 7021,
+     "median": 4184,
+     "p_positive": 0.674
+    },
+    "mean_payouts_usd_24m": 8794
+   }
+  },
+  {
+   "mu": 0.02,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.51,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.614,
+    "p_pass_p2_given_p1": 0.731,
+    "p_funded": 0.449,
+    "median_months_to_funded": 5.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.585,
+    "p_funded_by_24m": 0.87,
+    "median_months_to_first_funded": 8.8,
+    "mean_challenges_bought_24m": 3.37,
+    "net_usd_12m": {
+     "mean": 2848,
+     "median": -621,
+     "p_positive": 0.467
+    },
+    "net_usd_24m": {
+     "mean": 8846,
+     "median": 6156,
+     "p_positive": 0.729
+    },
+    "mean_payouts_usd_24m": 10447
+   }
+  },
+  {
+   "mu": 0.03,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.515,
+   "win_r": 1.001,
+   "first_attempt": {
+    "p_pass_p1": 0.653,
+    "p_pass_p2_given_p1": 0.771,
+    "p_funded": 0.503,
+    "median_months_to_funded": 5.1
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.632,
+    "p_funded_by_24m": 0.9,
+    "median_months_to_first_funded": 8.3,
+    "mean_challenges_bought_24m": 3.15,
+    "net_usd_12m": {
+     "mean": 3659,
+     "median": 188,
+     "p_positive": 0.515
+    },
+    "net_usd_24m": {
+     "mean": 11296,
+     "median": 8750,
+     "p_positive": 0.79
+    },
+    "mean_payouts_usd_24m": 12730
+   }
+  },
+  {
+   "mu": 0.04,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.52,
+   "win_r": 1.002,
+   "first_attempt": {
+    "p_pass_p1": 0.713,
+    "p_pass_p2_given_p1": 0.804,
+    "p_funded": 0.573,
+    "median_months_to_funded": 4.9
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.695,
+    "p_funded_by_24m": 0.933,
+    "median_months_to_first_funded": 7.5,
+    "mean_challenges_bought_24m": 2.95,
+    "net_usd_12m": {
+     "mean": 4834,
+     "median": 1791,
+     "p_positive": 0.583
+    },
+    "net_usd_24m": {
+     "mean": 14012,
+     "median": 11675,
+     "p_positive": 0.839
+    },
+    "mean_payouts_usd_24m": 15292
+   }
+  },
+  {
+   "mu": 0.05,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.524,
+   "win_r": 1.002,
+   "first_attempt": {
+    "p_pass_p1": 0.739,
+    "p_pass_p2_given_p1": 0.825,
+    "p_funded": 0.61,
+    "median_months_to_funded": 4.9
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.728,
+    "p_funded_by_24m": 0.95,
+    "median_months_to_first_funded": 7.1,
+    "mean_challenges_bought_24m": 2.78,
+    "net_usd_12m": {
+     "mean": 5789,
+     "median": 2788,
+     "p_positive": 0.62
+    },
+    "net_usd_24m": {
+     "mean": 16785,
+     "median": 14667,
+     "p_positive": 0.877
+    },
+    "mean_payouts_usd_24m": 17941
+   }
+  },
+  {
+   "mu": 0.06,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.529,
+   "win_r": 1.003,
+   "first_attempt": {
+    "p_pass_p1": 0.781,
+    "p_pass_p2_given_p1": 0.846,
+    "p_funded": 0.66,
+    "median_months_to_funded": 4.7
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.78,
+    "p_funded_by_24m": 0.967,
+    "median_months_to_first_funded": 6.7,
+    "mean_challenges_bought_24m": 2.63,
+    "net_usd_12m": {
+     "mean": 6859,
+     "median": 4293,
+     "p_positive": 0.676
+    },
+    "net_usd_24m": {
+     "mean": 19682,
+     "median": 17910,
+     "p_positive": 0.91
+    },
+    "mean_payouts_usd_24m": 20726
+   }
+  },
+  {
+   "mu": 0.07,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.534,
+   "win_r": 1.005,
+   "first_attempt": {
+    "p_pass_p1": 0.81,
+    "p_pass_p2_given_p1": 0.866,
+    "p_funded": 0.701,
+    "median_months_to_funded": 4.6
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.818,
+    "p_funded_by_24m": 0.979,
+    "median_months_to_first_funded": 6.3,
+    "mean_challenges_bought_24m": 2.46,
+    "net_usd_12m": {
+     "mean": 8130,
+     "median": 5937,
+     "p_positive": 0.723
+    },
+    "net_usd_24m": {
+     "mean": 22871,
+     "median": 21160,
+     "p_positive": 0.939
+    },
+    "mean_payouts_usd_24m": 23802
+   }
+  },
+  {
+   "mu": 0.08,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.538,
+   "win_r": 1.006,
+   "first_attempt": {
+    "p_pass_p1": 0.839,
+    "p_pass_p2_given_p1": 0.89,
+    "p_funded": 0.747,
+    "median_months_to_funded": 4.4
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.857,
+    "p_funded_by_24m": 0.989,
+    "median_months_to_first_funded": 5.8,
+    "mean_challenges_bought_24m": 2.33,
+    "net_usd_12m": {
+     "mean": 9825,
+     "median": 8104,
+     "p_positive": 0.776
+    },
+    "net_usd_24m": {
+     "mean": 27044,
+     "median": 25497,
+     "p_positive": 0.964
+    },
+    "mean_payouts_usd_24m": 27881
+   }
+  },
+  {
+   "mu": 0.09,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.543,
+   "win_r": 1.007,
+   "first_attempt": {
+    "p_pass_p1": 0.867,
+    "p_pass_p2_given_p1": 0.896,
+    "p_funded": 0.777,
+    "median_months_to_funded": 4.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.878,
+    "p_funded_by_24m": 0.992,
+    "median_months_to_first_funded": 5.5,
+    "mean_challenges_bought_24m": 2.2,
+    "net_usd_12m": {
+     "mean": 11186,
+     "median": 9802,
+     "p_positive": 0.807
+    },
+    "net_usd_24m": {
+     "mean": 30395,
+     "median": 29374,
+     "p_positive": 0.973
+    },
+    "mean_payouts_usd_24m": 31151
+   }
+  },
+  {
+   "mu": 0.1,
+   "sigma": 1,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.548,
+   "win_r": 1.009,
+   "first_attempt": {
+    "p_pass_p1": 0.887,
+    "p_pass_p2_given_p1": 0.918,
+    "p_funded": 0.814,
+    "median_months_to_funded": 4.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.908,
+    "p_funded_by_24m": 0.996,
+    "median_months_to_first_funded": 5.2,
+    "mean_challenges_bought_24m": 2.07,
+    "net_usd_12m": {
+     "mean": 12720,
+     "median": 11143,
+     "p_positive": 0.843
+    },
+    "net_usd_24m": {
+     "mean": 34300,
+     "median": 33396,
+     "p_positive": 0.982
+    },
+    "mean_payouts_usd_24m": 34972
+   }
+  },
+  {
+   "mu": 0,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.5,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.451,
+    "p_pass_p2_given_p1": 0.612,
+    "p_funded": 0.276,
+    "median_months_to_funded": 11.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.162,
+    "p_funded_by_24m": 0.397,
+    "median_months_to_first_funded": 13.8,
+    "mean_challenges_bought_24m": 2.18,
+    "net_usd_12m": {
+     "mean": -398,
+     "median": -621,
+     "p_positive": 0.117
+    },
+    "net_usd_24m": {
+     "mean": 865,
+     "median": -1242,
+     "p_positive": 0.308
+    },
+    "mean_payouts_usd_24m": 2009
+   }
+  },
+  {
+   "mu": 0.01,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.505,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.567,
+    "p_pass_p2_given_p1": 0.671,
+    "p_funded": 0.381,
+    "median_months_to_funded": 10.9
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.224,
+    "p_funded_by_24m": 0.507,
+    "median_months_to_first_funded": 13.2,
+    "mean_challenges_bought_24m": 1.92,
+    "net_usd_12m": {
+     "mean": -47,
+     "median": -621,
+     "p_positive": 0.169
+    },
+    "net_usd_24m": {
+     "mean": 2180,
+     "median": -621,
+     "p_positive": 0.415
+    },
+    "mean_payouts_usd_24m": 3098
+   }
+  },
+  {
+   "mu": 0.02,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.51,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.66,
+    "p_pass_p2_given_p1": 0.737,
+    "p_funded": 0.486,
+    "median_months_to_funded": 10.8
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.286,
+    "p_funded_by_24m": 0.613,
+    "median_months_to_first_funded": 12.7,
+    "mean_challenges_bought_24m": 1.78,
+    "net_usd_12m": {
+     "mean": 343,
+     "median": -621,
+     "p_positive": 0.227
+    },
+    "net_usd_24m": {
+     "mean": 3654,
+     "median": 583,
+     "p_positive": 0.527
+    },
+    "mean_payouts_usd_24m": 4416
+   }
+  },
+  {
+   "mu": 0.03,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.515,
+   "win_r": 1.001,
+   "first_attempt": {
+    "p_pass_p1": 0.738,
+    "p_pass_p2_given_p1": 0.787,
+    "p_funded": 0.581,
+    "median_months_to_funded": 10.4
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.35,
+    "p_funded_by_24m": 0.712,
+    "median_months_to_first_funded": 12.2,
+    "mean_challenges_bought_24m": 1.66,
+    "net_usd_12m": {
+     "mean": 821,
+     "median": -621,
+     "p_positive": 0.287
+    },
+    "net_usd_24m": {
+     "mean": 5430,
+     "median": 2886,
+     "p_positive": 0.634
+    },
+    "mean_payouts_usd_24m": 6050
+   }
+  },
+  {
+   "mu": 0.04,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.52,
+   "win_r": 1.002,
+   "first_attempt": {
+    "p_pass_p1": 0.8,
+    "p_pass_p2_given_p1": 0.834,
+    "p_funded": 0.668,
+    "median_months_to_funded": 10.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.407,
+    "p_funded_by_24m": 0.784,
+    "median_months_to_first_funded": 11.7,
+    "mean_challenges_bought_24m": 1.53,
+    "net_usd_12m": {
+     "mean": 1316,
+     "median": -621,
+     "p_positive": 0.343
+    },
+    "net_usd_24m": {
+     "mean": 7528,
+     "median": 5522,
+     "p_positive": 0.72
+    },
+    "mean_payouts_usd_24m": 8018
+   }
+  },
+  {
+   "mu": 0.05,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.524,
+   "win_r": 1.002,
+   "first_attempt": {
+    "p_pass_p1": 0.868,
+    "p_pass_p2_given_p1": 0.872,
+    "p_funded": 0.757,
+    "median_months_to_funded": 9.5
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.493,
+    "p_funded_by_24m": 0.854,
+    "median_months_to_first_funded": 10.7,
+    "mean_challenges_bought_24m": 1.43,
+    "net_usd_12m": {
+     "mean": 2024,
+     "median": -621,
+     "p_positive": 0.43
+    },
+    "net_usd_24m": {
+     "mean": 9837,
+     "median": 8331,
+     "p_positive": 0.805
+    },
+    "mean_payouts_usd_24m": 10217
+   }
+  },
+  {
+   "mu": 0.06,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.529,
+   "win_r": 1.003,
+   "first_attempt": {
+    "p_pass_p1": 0.907,
+    "p_pass_p2_given_p1": 0.912,
+    "p_funded": 0.827,
+    "median_months_to_funded": 8.9
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.567,
+    "p_funded_by_24m": 0.907,
+    "median_months_to_first_funded": 9.9,
+    "mean_challenges_bought_24m": 1.36,
+    "net_usd_12m": {
+     "mean": 2848,
+     "median": 23,
+     "p_positive": 0.506
+    },
+    "net_usd_24m": {
+     "mean": 12764,
+     "median": 11701,
+     "p_positive": 0.872
+    },
+    "mean_payouts_usd_24m": 13057
+   }
+  },
+  {
+   "mu": 0.07,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.534,
+   "win_r": 1.005,
+   "first_attempt": {
+    "p_pass_p1": 0.94,
+    "p_pass_p2_given_p1": 0.943,
+    "p_funded": 0.887,
+    "median_months_to_funded": 8.3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.65,
+    "p_funded_by_24m": 0.952,
+    "median_months_to_first_funded": 9.2,
+    "mean_challenges_bought_24m": 1.29,
+    "net_usd_12m": {
+     "mean": 3756,
+     "median": 1646,
+     "p_positive": 0.585
+    },
+    "net_usd_24m": {
+     "mean": 15530,
+     "median": 14759,
+     "p_positive": 0.928
+    },
+    "mean_payouts_usd_24m": 15752
+   }
+  },
+  {
+   "mu": 0.08,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.538,
+   "win_r": 1.006,
+   "first_attempt": {
+    "p_pass_p1": 0.96,
+    "p_pass_p2_given_p1": 0.959,
+    "p_funded": 0.92,
+    "median_months_to_funded": 7.9
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.715,
+    "p_funded_by_24m": 0.969,
+    "median_months_to_first_funded": 8.5,
+    "mean_challenges_bought_24m": 1.23,
+    "net_usd_12m": {
+     "mean": 4690,
+     "median": 2930,
+     "p_positive": 0.655
+    },
+    "net_usd_24m": {
+     "mean": 18797,
+     "median": 18462,
+     "p_positive": 0.952
+    },
+    "mean_payouts_usd_24m": 18964
+   }
+  },
+  {
+   "mu": 0.09,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.543,
+   "win_r": 1.007,
+   "first_attempt": {
+    "p_pass_p1": 0.975,
+    "p_pass_p2_given_p1": 0.974,
+    "p_funded": 0.949,
+    "median_months_to_funded": 7.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.783,
+    "p_funded_by_24m": 0.985,
+    "median_months_to_first_funded": 7.8,
+    "mean_challenges_bought_24m": 1.18,
+    "net_usd_12m": {
+     "mean": 6122,
+     "median": 4901,
+     "p_positive": 0.735
+    },
+    "net_usd_24m": {
+     "mean": 22187,
+     "median": 21940,
+     "p_positive": 0.975
+    },
+    "mean_payouts_usd_24m": 22315
+   }
+  },
+  {
+   "mu": 0.1,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.548,
+   "win_r": 1.009,
+   "first_attempt": {
+    "p_pass_p1": 0.981,
+    "p_pass_p2_given_p1": 0.981,
+    "p_funded": 0.962,
+    "median_months_to_funded": 6.7
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.834,
+    "p_funded_by_24m": 0.992,
+    "median_months_to_first_funded": 7.3,
+    "mean_challenges_bought_24m": 1.15,
+    "net_usd_12m": {
+     "mean": 7187,
+     "median": 6375,
+     "p_positive": 0.79
+    },
+    "net_usd_24m": {
+     "mean": 25430,
+     "median": 25274,
+     "p_positive": 0.987
+    },
+    "mean_payouts_usd_24m": 25529
+   }
+  },
+  {
+   "mu": 0,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.5,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.446,
+    "p_pass_p2_given_p1": 0.64,
+    "p_funded": 0.286,
+    "median_months_to_funded": 3.4
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.629,
+    "p_funded_by_24m": 0.885,
+    "median_months_to_first_funded": 7.9,
+    "mean_challenges_bought_24m": 6.25,
+    "net_usd_12m": {
+     "mean": 2205,
+     "median": -1242,
+     "p_positive": 0.424
+    },
+    "net_usd_24m": {
+     "mean": 6654,
+     "median": 3653,
+     "p_positive": 0.636
+    },
+    "mean_payouts_usd_24m": 10054
+   }
+  },
+  {
+   "mu": 0.01,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.505,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.543,
+    "p_pass_p2_given_p1": 0.69,
+    "p_funded": 0.375,
+    "median_months_to_funded": 3.3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.717,
+    "p_funded_by_24m": 0.94,
+    "median_months_to_first_funded": 6.9,
+    "mean_challenges_bought_24m": 5.3,
+    "net_usd_12m": {
+     "mean": 4187,
+     "median": 980,
+     "p_positive": 0.538
+    },
+    "net_usd_24m": {
+     "mean": 11222,
+     "median": 8543,
+     "p_positive": 0.769
+    },
+    "mean_payouts_usd_24m": 13975
+   }
+  },
+  {
+   "mu": 0.02,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.51,
+   "win_r": 1,
+   "first_attempt": {
+    "p_pass_p1": 0.603,
+    "p_pass_p2_given_p1": 0.729,
+    "p_funded": 0.439,
+    "median_months_to_funded": 3.3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.777,
+    "p_funded_by_24m": 0.961,
+    "median_months_to_first_funded": 6.3,
+    "mean_challenges_bought_24m": 4.95,
+    "net_usd_12m": {
+     "mean": 5690,
+     "median": 2636,
+     "p_positive": 0.611
+    },
+    "net_usd_24m": {
+     "mean": 14662,
+     "median": 11965,
+     "p_positive": 0.835
+    },
+    "mean_payouts_usd_24m": 17170
+   }
+  },
+  {
+   "mu": 0.03,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.515,
+   "win_r": 1.001,
+   "first_attempt": {
+    "p_pass_p1": 0.641,
+    "p_pass_p2_given_p1": 0.756,
+    "p_funded": 0.485,
+    "median_months_to_funded": 3.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.824,
+    "p_funded_by_24m": 0.975,
+    "median_months_to_first_funded": 5.7,
+    "mean_challenges_bought_24m": 4.64,
+    "net_usd_12m": {
+     "mean": 7383,
+     "median": 4385,
+     "p_positive": 0.67
+    },
+    "net_usd_24m": {
+     "mean": 18724,
+     "median": 16147,
+     "p_positive": 0.885
+    },
+    "mean_payouts_usd_24m": 21023
+   }
+  },
+  {
+   "mu": 0.04,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.52,
+   "win_r": 1.002,
+   "first_attempt": {
+    "p_pass_p1": 0.695,
+    "p_pass_p2_given_p1": 0.789,
+    "p_funded": 0.549,
+    "median_months_to_funded": 3.1
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.862,
+    "p_funded_by_24m": 0.988,
+    "median_months_to_first_funded": 5.2,
+    "mean_challenges_bought_24m": 4.25,
+    "net_usd_12m": {
+     "mean": 9359,
+     "median": 6727,
+     "p_positive": 0.728
+    },
+    "net_usd_24m": {
+     "mean": 23068,
+     "median": 20509,
+     "p_positive": 0.925
+    },
+    "mean_payouts_usd_24m": 25106
+   }
+  },
+  {
+   "mu": 0.05,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.524,
+   "win_r": 1.002,
+   "first_attempt": {
+    "p_pass_p1": 0.723,
+    "p_pass_p2_given_p1": 0.814,
+    "p_funded": 0.589,
+    "median_months_to_funded": 3.1
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.896,
+    "p_funded_by_24m": 0.993,
+    "median_months_to_first_funded": 4.9,
+    "mean_challenges_bought_24m": 3.97,
+    "net_usd_12m": {
+     "mean": 11006,
+     "median": 8592,
+     "p_positive": 0.781
+    },
+    "net_usd_24m": {
+     "mean": 27754,
+     "median": 25604,
+     "p_positive": 0.956
+    },
+    "mean_payouts_usd_24m": 29608
+   }
+  },
+  {
+   "mu": 0.06,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.529,
+   "win_r": 1.003,
+   "first_attempt": {
+    "p_pass_p1": 0.756,
+    "p_pass_p2_given_p1": 0.835,
+    "p_funded": 0.631,
+    "median_months_to_funded": 3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.919,
+    "p_funded_by_24m": 0.996,
+    "median_months_to_first_funded": 4.6,
+    "mean_challenges_bought_24m": 3.71,
+    "net_usd_12m": {
+     "mean": 13360,
+     "median": 11225,
+     "p_positive": 0.818
+    },
+    "net_usd_24m": {
+     "mean": 33157,
+     "median": 31136,
+     "p_positive": 0.974
+    },
+    "mean_payouts_usd_24m": 34848
+   }
+  },
+  {
+   "mu": 0.07,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.534,
+   "win_r": 1.005,
+   "first_attempt": {
+    "p_pass_p1": 0.792,
+    "p_pass_p2_given_p1": 0.862,
+    "p_funded": 0.683,
+    "median_months_to_funded": 2.9
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.944,
+    "p_funded_by_24m": 0.999,
+    "median_months_to_first_funded": 4.2,
+    "mean_challenges_bought_24m": 3.47,
+    "net_usd_12m": {
+     "mean": 15913,
+     "median": 14094,
+     "p_positive": 0.865
+    },
+    "net_usd_24m": {
+     "mean": 38631,
+     "median": 36825,
+     "p_positive": 0.985
+    },
+    "mean_payouts_usd_24m": 40168
+   }
+  },
+  {
+   "mu": 0.08,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.538,
+   "win_r": 1.006,
+   "first_attempt": {
+    "p_pass_p1": 0.822,
+    "p_pass_p2_given_p1": 0.871,
+    "p_funded": 0.716,
+    "median_months_to_funded": 2.8
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.962,
+    "p_funded_by_24m": 1,
+    "median_months_to_first_funded": 4,
+    "mean_challenges_bought_24m": 3.22,
+    "net_usd_12m": {
+     "mean": 18231,
+     "median": 16749,
+     "p_positive": 0.899
+    },
+    "net_usd_24m": {
+     "mean": 44859,
+     "median": 43461,
+     "p_positive": 0.992
+    },
+    "mean_payouts_usd_24m": 46239
+   }
+  },
+  {
+   "mu": 0.09,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.543,
+   "win_r": 1.007,
+   "first_attempt": {
+    "p_pass_p1": 0.851,
+    "p_pass_p2_given_p1": 0.894,
+    "p_funded": 0.76,
+    "median_months_to_funded": 2.8
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.975,
+    "p_funded_by_24m": 1,
+    "median_months_to_first_funded": 3.7,
+    "mean_challenges_bought_24m": 3,
+    "net_usd_12m": {
+     "mean": 21252,
+     "median": 19997,
+     "p_positive": 0.93
+    },
+    "net_usd_24m": {
+     "mean": 51270,
+     "median": 50202,
+     "p_positive": 0.996
+    },
+    "mean_payouts_usd_24m": 52513
+   }
+  },
+  {
+   "mu": 0.1,
+   "sigma": 1,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.548,
+   "win_r": 1.009,
+   "first_attempt": {
+    "p_pass_p1": 0.869,
+    "p_pass_p2_given_p1": 0.909,
+    "p_funded": 0.79,
+    "median_months_to_funded": 2.6
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.983,
+    "p_funded_by_24m": 1,
+    "median_months_to_first_funded": 3.4,
+    "mean_challenges_bought_24m": 2.82,
+    "net_usd_12m": {
+     "mean": 24146,
+     "median": 23098,
+     "p_positive": 0.95
+    },
+    "net_usd_24m": {
+     "mean": 57828,
+     "median": 56903,
+     "p_positive": 0.998
+    },
+    "mean_payouts_usd_24m": 58959
+   }
+  },
+  {
+   "mu": 0,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.246,
+   "win_r": 3.063,
+   "first_attempt": {
+    "p_pass_p1": 0.46,
+    "p_pass_p2_given_p1": 0.594,
+    "p_funded": 0.273,
+    "median_months_to_funded": 10.4
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.18,
+    "p_funded_by_24m": 0.423,
+    "median_months_to_first_funded": 13.4,
+    "mean_challenges_bought_24m": 2.29,
+    "net_usd_12m": {
+     "mean": -336,
+     "median": -621,
+     "p_positive": 0.131
+    },
+    "net_usd_24m": {
+     "mean": 1118,
+     "median": -1242,
+     "p_positive": 0.32
+    },
+    "mean_payouts_usd_24m": 2313
+   }
+  },
+  {
+   "mu": 0.01,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.25,
+   "win_r": 3.042,
+   "first_attempt": {
+    "p_pass_p1": 0.491,
+    "p_pass_p2_given_p1": 0.614,
+    "p_funded": 0.301,
+    "median_months_to_funded": 10.4
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.193,
+    "p_funded_by_24m": 0.449,
+    "median_months_to_first_funded": 13.4,
+    "mean_challenges_bought_24m": 2.21,
+    "net_usd_12m": {
+     "mean": -224,
+     "median": -621,
+     "p_positive": 0.142
+    },
+    "net_usd_24m": {
+     "mean": 1454,
+     "median": -1242,
+     "p_positive": 0.347
+    },
+    "mean_payouts_usd_24m": 2587
+   }
+  },
+  {
+   "mu": 0.02,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.254,
+   "win_r": 3.022,
+   "first_attempt": {
+    "p_pass_p1": 0.529,
+    "p_pass_p2_given_p1": 0.648,
+    "p_funded": 0.343,
+    "median_months_to_funded": 10.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.219,
+    "p_funded_by_24m": 0.49,
+    "median_months_to_first_funded": 13.1,
+    "mean_challenges_bought_24m": 2.13,
+    "net_usd_12m": {
+     "mean": -78,
+     "median": -621,
+     "p_positive": 0.166
+    },
+    "net_usd_24m": {
+     "mean": 1918,
+     "median": -621,
+     "p_positive": 0.385
+    },
+    "mean_payouts_usd_24m": 2978
+   }
+  },
+  {
+   "mu": 0.03,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.257,
+   "win_r": 3.003,
+   "first_attempt": {
+    "p_pass_p1": 0.571,
+    "p_pass_p2_given_p1": 0.66,
+    "p_funded": 0.377,
+    "median_months_to_funded": 10
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.247,
+    "p_funded_by_24m": 0.523,
+    "median_months_to_first_funded": 12.7,
+    "mean_challenges_bought_24m": 2.06,
+    "net_usd_12m": {
+     "mean": 107,
+     "median": -621,
+     "p_positive": 0.184
+    },
+    "net_usd_24m": {
+     "mean": 2427,
+     "median": -621,
+     "p_positive": 0.421
+    },
+    "mean_payouts_usd_24m": 3424
+   }
+  },
+  {
+   "mu": 0.04,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.261,
+   "win_r": 2.985,
+   "first_attempt": {
+    "p_pass_p1": 0.591,
+    "p_pass_p2_given_p1": 0.678,
+    "p_funded": 0.401,
+    "median_months_to_funded": 10.6
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.245,
+    "p_funded_by_24m": 0.554,
+    "median_months_to_first_funded": 13.2,
+    "mean_challenges_bought_24m": 2.02,
+    "net_usd_12m": {
+     "mean": 103,
+     "median": -621,
+     "p_positive": 0.187
+    },
+    "net_usd_24m": {
+     "mean": 2847,
+     "median": -621,
+     "p_positive": 0.455
+    },
+    "mean_payouts_usd_24m": 3800
+   }
+  },
+  {
+   "mu": 0.05,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.265,
+   "win_r": 2.967,
+   "first_attempt": {
+    "p_pass_p1": 0.625,
+    "p_pass_p2_given_p1": 0.699,
+    "p_funded": 0.437,
+    "median_months_to_funded": 10.4
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.271,
+    "p_funded_by_24m": 0.591,
+    "median_months_to_first_funded": 12.7,
+    "mean_challenges_bought_24m": 1.95,
+    "net_usd_12m": {
+     "mean": 291,
+     "median": -621,
+     "p_positive": 0.208
+    },
+    "net_usd_24m": {
+     "mean": 3440,
+     "median": -248,
+     "p_positive": 0.494
+    },
+    "mean_payouts_usd_24m": 4329
+   }
+  },
+  {
+   "mu": 0.06,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.268,
+   "win_r": 2.949,
+   "first_attempt": {
+    "p_pass_p1": 0.652,
+    "p_pass_p2_given_p1": 0.733,
+    "p_funded": 0.478,
+    "median_months_to_funded": 10.4
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.296,
+    "p_funded_by_24m": 0.631,
+    "median_months_to_first_funded": 12.6,
+    "mean_challenges_bought_24m": 1.9,
+    "net_usd_12m": {
+     "mean": 460,
+     "median": -621,
+     "p_positive": 0.232
+    },
+    "net_usd_24m": {
+     "mean": 4055,
+     "median": 739,
+     "p_positive": 0.535
+    },
+    "mean_payouts_usd_24m": 4885
+   }
+  },
+  {
+   "mu": 0.07,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.272,
+   "win_r": 2.932,
+   "first_attempt": {
+    "p_pass_p1": 0.696,
+    "p_pass_p2_given_p1": 0.748,
+    "p_funded": 0.521,
+    "median_months_to_funded": 10.1
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.332,
+    "p_funded_by_24m": 0.667,
+    "median_months_to_first_funded": 12.1,
+    "mean_challenges_bought_24m": 1.83,
+    "net_usd_12m": {
+     "mean": 686,
+     "median": -621,
+     "p_positive": 0.261
+    },
+    "net_usd_24m": {
+     "mean": 4768,
+     "median": 1663,
+     "p_positive": 0.576
+    },
+    "mean_payouts_usd_24m": 5534
+   }
+  },
+  {
+   "mu": 0.08,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.276,
+   "win_r": 2.916,
+   "first_attempt": {
+    "p_pass_p1": 0.712,
+    "p_pass_p2_given_p1": 0.769,
+    "p_funded": 0.548,
+    "median_months_to_funded": 10.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.344,
+    "p_funded_by_24m": 0.693,
+    "median_months_to_first_funded": 12.1,
+    "mean_challenges_bought_24m": 1.77,
+    "net_usd_12m": {
+     "mean": 814,
+     "median": -621,
+     "p_positive": 0.276
+    },
+    "net_usd_24m": {
+     "mean": 5407,
+     "median": 2473,
+     "p_positive": 0.609
+    },
+    "mean_payouts_usd_24m": 6115
+   }
+  },
+  {
+   "mu": 0.09,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.28,
+   "win_r": 2.9,
+   "first_attempt": {
+    "p_pass_p1": 0.749,
+    "p_pass_p2_given_p1": 0.789,
+    "p_funded": 0.591,
+    "median_months_to_funded": 10.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.371,
+    "p_funded_by_24m": 0.731,
+    "median_months_to_first_funded": 12,
+    "mean_challenges_bought_24m": 1.73,
+    "net_usd_12m": {
+     "mean": 1059,
+     "median": -621,
+     "p_positive": 0.301
+    },
+    "net_usd_24m": {
+     "mean": 6247,
+     "median": 3676,
+     "p_positive": 0.648
+    },
+    "mean_payouts_usd_24m": 6904
+   }
+  },
+  {
+   "mu": 0.1,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 0.5,
+   "win_prob": 0.283,
+   "win_r": 2.884,
+   "first_attempt": {
+    "p_pass_p1": 0.766,
+    "p_pass_p2_given_p1": 0.817,
+    "p_funded": 0.626,
+    "median_months_to_funded": 9.8
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.407,
+    "p_funded_by_24m": 0.761,
+    "median_months_to_first_funded": 11.5,
+    "mean_challenges_bought_24m": 1.68,
+    "net_usd_12m": {
+     "mean": 1289,
+     "median": -621,
+     "p_positive": 0.332
+    },
+    "net_usd_24m": {
+     "mean": 6962,
+     "median": 4538,
+     "p_positive": 0.681
+    },
+    "mean_payouts_usd_24m": 7566
+   }
+  },
+  {
+   "mu": 0,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.246,
+   "win_r": 3.063,
+   "first_attempt": {
+    "p_pass_p1": 0.473,
+    "p_pass_p2_given_p1": 0.635,
+    "p_funded": 0.3,
+    "median_months_to_funded": 3.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.634,
+    "p_funded_by_24m": 0.888,
+    "median_months_to_first_funded": 7.8,
+    "mean_challenges_bought_24m": 6,
+    "net_usd_12m": {
+     "mean": 2568,
+     "median": -1242,
+     "p_positive": 0.416
+    },
+    "net_usd_24m": {
+     "mean": 7654,
+     "median": 4174,
+     "p_positive": 0.645
+    },
+    "mean_payouts_usd_24m": 10889
+   }
+  },
+  {
+   "mu": 0.01,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.25,
+   "win_r": 3.042,
+   "first_attempt": {
+    "p_pass_p1": 0.499,
+    "p_pass_p2_given_p1": 0.642,
+    "p_funded": 0.32,
+    "median_months_to_funded": 3.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.657,
+    "p_funded_by_24m": 0.904,
+    "median_months_to_first_funded": 7.6,
+    "mean_challenges_bought_24m": 5.8,
+    "net_usd_12m": {
+     "mean": 3058,
+     "median": -1141,
+     "p_positive": 0.438
+    },
+    "net_usd_24m": {
+     "mean": 8578,
+     "median": 5155,
+     "p_positive": 0.673
+    },
+    "mean_payouts_usd_24m": 11675
+   }
+  },
+  {
+   "mu": 0.02,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.254,
+   "win_r": 3.022,
+   "first_attempt": {
+    "p_pass_p1": 0.524,
+    "p_pass_p2_given_p1": 0.647,
+    "p_funded": 0.339,
+    "median_months_to_funded": 3.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.686,
+    "p_funded_by_24m": 0.923,
+    "median_months_to_first_funded": 7.2,
+    "mean_challenges_bought_24m": 5.59,
+    "net_usd_12m": {
+     "mean": 3813,
+     "median": -370,
+     "p_positive": 0.485
+    },
+    "net_usd_24m": {
+     "mean": 10388,
+     "median": 6890,
+     "p_positive": 0.723
+    },
+    "mean_payouts_usd_24m": 13334
+   }
+  },
+  {
+   "mu": 0.03,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.257,
+   "win_r": 3.003,
+   "first_attempt": {
+    "p_pass_p1": 0.551,
+    "p_pass_p2_given_p1": 0.669,
+    "p_funded": 0.369,
+    "median_months_to_funded": 3.1
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.718,
+    "p_funded_by_24m": 0.935,
+    "median_months_to_first_funded": 6.9,
+    "mean_challenges_bought_24m": 5.42,
+    "net_usd_12m": {
+     "mean": 4580,
+     "median": 563,
+     "p_positive": 0.527
+    },
+    "net_usd_24m": {
+     "mean": 11749,
+     "median": 8748,
+     "p_positive": 0.754
+    },
+    "mean_payouts_usd_24m": 14588
+   }
+  },
+  {
+   "mu": 0.04,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.261,
+   "win_r": 2.985,
+   "first_attempt": {
+    "p_pass_p1": 0.533,
+    "p_pass_p2_given_p1": 0.637,
+    "p_funded": 0.34,
+    "median_months_to_funded": 3.3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.687,
+    "p_funded_by_24m": 0.919,
+    "median_months_to_first_funded": 7.4,
+    "mean_challenges_bought_24m": 5.63,
+    "net_usd_12m": {
+     "mean": 3986,
+     "median": -287,
+     "p_positive": 0.494
+    },
+    "net_usd_24m": {
+     "mean": 10884,
+     "median": 7364,
+     "p_positive": 0.727
+    },
+    "mean_payouts_usd_24m": 13869
+   }
+  },
+  {
+   "mu": 0.05,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.265,
+   "win_r": 2.967,
+   "first_attempt": {
+    "p_pass_p1": 0.55,
+    "p_pass_p2_given_p1": 0.674,
+    "p_funded": 0.371,
+    "median_months_to_funded": 3.3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.718,
+    "p_funded_by_24m": 0.942,
+    "median_months_to_first_funded": 7.1,
+    "mean_challenges_bought_24m": 5.45,
+    "net_usd_12m": {
+     "mean": 4579,
+     "median": 457,
+     "p_positive": 0.524
+    },
+    "net_usd_24m": {
+     "mean": 12320,
+     "median": 8926,
+     "p_positive": 0.768
+    },
+    "mean_payouts_usd_24m": 15170
+   }
+  },
+  {
+   "mu": 0.06,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.268,
+   "win_r": 2.949,
+   "first_attempt": {
+    "p_pass_p1": 0.584,
+    "p_pass_p2_given_p1": 0.667,
+    "p_funded": 0.389,
+    "median_months_to_funded": 3.4
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.745,
+    "p_funded_by_24m": 0.948,
+    "median_months_to_first_funded": 6.7,
+    "mean_challenges_bought_24m": 5.26,
+    "net_usd_12m": {
+     "mean": 5402,
+     "median": 1649,
+     "p_positive": 0.57
+    },
+    "net_usd_24m": {
+     "mean": 13899,
+     "median": 10579,
+     "p_positive": 0.794
+    },
+    "mean_payouts_usd_24m": 16623
+   }
+  },
+  {
+   "mu": 0.07,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.272,
+   "win_r": 2.932,
+   "first_attempt": {
+    "p_pass_p1": 0.594,
+    "p_pass_p2_given_p1": 0.692,
+    "p_funded": 0.411,
+    "median_months_to_funded": 3.3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.76,
+    "p_funded_by_24m": 0.958,
+    "median_months_to_first_funded": 6.5,
+    "mean_challenges_bought_24m": 5.08,
+    "net_usd_12m": {
+     "mean": 5918,
+     "median": 1974,
+     "p_positive": 0.584
+    },
+    "net_usd_24m": {
+     "mean": 15605,
+     "median": 12452,
+     "p_positive": 0.821
+    },
+    "mean_payouts_usd_24m": 18201
+   }
+  },
+  {
+   "mu": 0.08,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.276,
+   "win_r": 2.916,
+   "first_attempt": {
+    "p_pass_p1": 0.618,
+    "p_pass_p2_given_p1": 0.703,
+    "p_funded": 0.435,
+    "median_months_to_funded": 3.3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.775,
+    "p_funded_by_24m": 0.964,
+    "median_months_to_first_funded": 6.3,
+    "mean_challenges_bought_24m": 4.96,
+    "net_usd_12m": {
+     "mean": 6555,
+     "median": 2883,
+     "p_positive": 0.611
+    },
+    "net_usd_24m": {
+     "mean": 16971,
+     "median": 13834,
+     "p_positive": 0.842
+    },
+    "mean_payouts_usd_24m": 19489
+   }
+  },
+  {
+   "mu": 0.09,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.28,
+   "win_r": 2.9,
+   "first_attempt": {
+    "p_pass_p1": 0.641,
+    "p_pass_p2_given_p1": 0.722,
+    "p_funded": 0.463,
+    "median_months_to_funded": 3.3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.795,
+    "p_funded_by_24m": 0.971,
+    "median_months_to_first_funded": 6,
+    "mean_challenges_bought_24m": 4.81,
+    "net_usd_12m": {
+     "mean": 7241,
+     "median": 3537,
+     "p_positive": 0.637
+    },
+    "net_usd_24m": {
+     "mean": 18471,
+     "median": 15271,
+     "p_positive": 0.86
+    },
+    "mean_payouts_usd_24m": 20887
+   }
+  },
+  {
+   "mu": 0.1,
+   "sigma": 1.75,
+   "tradesPerMonth": 15,
+   "riskPct": 1,
+   "win_prob": 0.283,
+   "win_r": 2.884,
+   "first_attempt": {
+    "p_pass_p1": 0.652,
+    "p_pass_p2_given_p1": 0.728,
+    "p_funded": 0.475,
+    "median_months_to_funded": 3.3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.811,
+    "p_funded_by_24m": 0.976,
+    "median_months_to_first_funded": 6,
+    "mean_challenges_bought_24m": 4.63,
+    "net_usd_12m": {
+     "mean": 8197,
+     "median": 4787,
+     "p_positive": 0.661
+    },
+    "net_usd_24m": {
+     "mean": 20687,
+     "median": 17570,
+     "p_positive": 0.89
+    },
+    "mean_payouts_usd_24m": 22980
+   }
+  },
+  {
+   "mu": 0,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.246,
+   "win_r": 3.063,
+   "first_attempt": {
+    "p_pass_p1": 0.496,
+    "p_pass_p2_given_p1": 0.634,
+    "p_funded": 0.314,
+    "median_months_to_funded": 6.8
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.34,
+    "p_funded_by_24m": 0.631,
+    "median_months_to_first_funded": 11.2,
+    "mean_challenges_bought_24m": 3.24,
+    "net_usd_12m": {
+     "mean": 411,
+     "median": -1242,
+     "p_positive": 0.249
+    },
+    "net_usd_24m": {
+     "mean": 2875,
+     "median": -621,
+     "p_positive": 0.465
+    },
+    "mean_payouts_usd_24m": 4551
+   }
+  },
+  {
+   "mu": 0.01,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.25,
+   "win_r": 3.042,
+   "first_attempt": {
+    "p_pass_p1": 0.508,
+    "p_pass_p2_given_p1": 0.664,
+    "p_funded": 0.337,
+    "median_months_to_funded": 7
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.365,
+    "p_funded_by_24m": 0.671,
+    "median_months_to_first_funded": 11.3,
+    "mean_challenges_bought_24m": 3.1,
+    "net_usd_12m": {
+     "mean": 634,
+     "median": -1242,
+     "p_positive": 0.263
+    },
+    "net_usd_24m": {
+     "mean": 3693,
+     "median": -19,
+     "p_positive": 0.499
+    },
+    "mean_payouts_usd_24m": 5256
+   }
+  },
+  {
+   "mu": 0.02,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.254,
+   "win_r": 3.022,
+   "first_attempt": {
+    "p_pass_p1": 0.557,
+    "p_pass_p2_given_p1": 0.687,
+    "p_funded": 0.383,
+    "median_months_to_funded": 7
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.402,
+    "p_funded_by_24m": 0.706,
+    "median_months_to_first_funded": 10.7,
+    "mean_challenges_bought_24m": 2.96,
+    "net_usd_12m": {
+     "mean": 956,
+     "median": -621,
+     "p_positive": 0.295
+    },
+    "net_usd_24m": {
+     "mean": 4528,
+     "median": 1221,
+     "p_positive": 0.552
+    },
+    "mean_payouts_usd_24m": 5979
+   }
+  },
+  {
+   "mu": 0.03,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.257,
+   "win_r": 3.003,
+   "first_attempt": {
+    "p_pass_p1": 0.586,
+    "p_pass_p2_given_p1": 0.72,
+    "p_funded": 0.422,
+    "median_months_to_funded": 6.7
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.444,
+    "p_funded_by_24m": 0.747,
+    "median_months_to_first_funded": 10.2,
+    "mean_challenges_bought_24m": 2.85,
+    "net_usd_12m": {
+     "mean": 1455,
+     "median": -621,
+     "p_positive": 0.341
+    },
+    "net_usd_24m": {
+     "mean": 5847,
+     "median": 2633,
+     "p_positive": 0.607
+    },
+    "mean_payouts_usd_24m": 7200
+   }
+  },
+  {
+   "mu": 0.04,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.261,
+   "win_r": 2.985,
+   "first_attempt": {
+    "p_pass_p1": 0.616,
+    "p_pass_p2_given_p1": 0.712,
+    "p_funded": 0.439,
+    "median_months_to_funded": 6.8
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.453,
+    "p_funded_by_24m": 0.765,
+    "median_months_to_first_funded": 10.2,
+    "mean_challenges_bought_24m": 2.8,
+    "net_usd_12m": {
+     "mean": 1621,
+     "median": -621,
+     "p_positive": 0.356
+    },
+    "net_usd_24m": {
+     "mean": 6322,
+     "median": 3147,
+     "p_positive": 0.631
+    },
+    "mean_payouts_usd_24m": 7630
+   }
+  },
+  {
+   "mu": 0.05,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.265,
+   "win_r": 2.967,
+   "first_attempt": {
+    "p_pass_p1": 0.652,
+    "p_pass_p2_given_p1": 0.741,
+    "p_funded": 0.484,
+    "median_months_to_funded": 6.9
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.486,
+    "p_funded_by_24m": 0.801,
+    "median_months_to_first_funded": 10.1,
+    "mean_challenges_bought_24m": 2.67,
+    "net_usd_12m": {
+     "mean": 1910,
+     "median": -621,
+     "p_positive": 0.381
+    },
+    "net_usd_24m": {
+     "mean": 7524,
+     "median": 4625,
+     "p_positive": 0.675
+    },
+    "mean_payouts_usd_24m": 8729
+   }
+  },
+  {
+   "mu": 0.06,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.268,
+   "win_r": 2.949,
+   "first_attempt": {
+    "p_pass_p1": 0.68,
+    "p_pass_p2_given_p1": 0.768,
+    "p_funded": 0.522,
+    "median_months_to_funded": 6.7
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.53,
+    "p_funded_by_24m": 0.834,
+    "median_months_to_first_funded": 9.5,
+    "mean_challenges_bought_24m": 2.59,
+    "net_usd_12m": {
+     "mean": 2415,
+     "median": -621,
+     "p_positive": 0.429
+    },
+    "net_usd_24m": {
+     "mean": 8783,
+     "median": 6050,
+     "p_positive": 0.72
+    },
+    "mean_payouts_usd_24m": 9910
+   }
+  },
+  {
+   "mu": 0.07,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.272,
+   "win_r": 2.932,
+   "first_attempt": {
+    "p_pass_p1": 0.717,
+    "p_pass_p2_given_p1": 0.784,
+    "p_funded": 0.562,
+    "median_months_to_funded": 6.8
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.558,
+    "p_funded_by_24m": 0.865,
+    "median_months_to_first_funded": 9.5,
+    "mean_challenges_bought_24m": 2.47,
+    "net_usd_12m": {
+     "mean": 2782,
+     "median": -621,
+     "p_positive": 0.454
+    },
+    "net_usd_24m": {
+     "mean": 10080,
+     "median": 7435,
+     "p_positive": 0.759
+    },
+    "mean_payouts_usd_24m": 11111
+   }
+  },
+  {
+   "mu": 0.08,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.276,
+   "win_r": 2.916,
+   "first_attempt": {
+    "p_pass_p1": 0.742,
+    "p_pass_p2_given_p1": 0.808,
+    "p_funded": 0.6,
+    "median_months_to_funded": 6.7
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.593,
+    "p_funded_by_24m": 0.889,
+    "median_months_to_first_funded": 9.1,
+    "mean_challenges_bought_24m": 2.37,
+    "net_usd_12m": {
+     "mean": 3313,
+     "median": -293,
+     "p_positive": 0.493
+    },
+    "net_usd_24m": {
+     "mean": 11562,
+     "median": 9028,
+     "p_positive": 0.799
+    },
+    "mean_payouts_usd_24m": 12515
+   }
+  },
+  {
+   "mu": 0.09,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.28,
+   "win_r": 2.9,
+   "first_attempt": {
+    "p_pass_p1": 0.767,
+    "p_pass_p2_given_p1": 0.823,
+    "p_funded": 0.631,
+    "median_months_to_funded": 6.5
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.616,
+    "p_funded_by_24m": 0.904,
+    "median_months_to_first_funded": 8.8,
+    "mean_challenges_bought_24m": 2.27,
+    "net_usd_12m": {
+     "mean": 3812,
+     "median": 397,
+     "p_positive": 0.519
+    },
+    "net_usd_24m": {
+     "mean": 12897,
+     "median": 10551,
+     "p_positive": 0.827
+    },
+    "mean_payouts_usd_24m": 13775
+   }
+  },
+  {
+   "mu": 0.1,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 0.5,
+   "win_prob": 0.283,
+   "win_r": 2.884,
+   "first_attempt": {
+    "p_pass_p1": 0.797,
+    "p_pass_p2_given_p1": 0.845,
+    "p_funded": 0.674,
+    "median_months_to_funded": 6.3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.658,
+    "p_funded_by_24m": 0.925,
+    "median_months_to_first_funded": 8.3,
+    "mean_challenges_bought_24m": 2.18,
+    "net_usd_12m": {
+     "mean": 4557,
+     "median": 1454,
+     "p_positive": 0.562
+    },
+    "net_usd_24m": {
+     "mean": 14647,
+     "median": 12649,
+     "p_positive": 0.858
+    },
+    "mean_payouts_usd_24m": 15453
+   }
+  },
+  {
+   "mu": 0,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.246,
+   "win_r": 3.063,
+   "first_attempt": {
+    "p_pass_p1": 0.463,
+    "p_pass_p2_given_p1": 0.619,
+    "p_funded": 0.286,
+    "median_months_to_funded": 1.9
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.815,
+    "p_funded_by_24m": 0.969,
+    "median_months_to_first_funded": 5.6,
+    "mean_challenges_bought_24m": 9.28,
+    "net_usd_12m": {
+     "mean": 4806,
+     "median": 795,
+     "p_positive": 0.527
+    },
+    "net_usd_24m": {
+     "mean": 11979,
+     "median": 8369,
+     "p_positive": 0.727
+    },
+    "mean_payouts_usd_24m": 17189
+   }
+  },
+  {
+   "mu": 0.01,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.25,
+   "win_r": 3.042,
+   "first_attempt": {
+    "p_pass_p1": 0.479,
+    "p_pass_p2_given_p1": 0.627,
+    "p_funded": 0.3,
+    "median_months_to_funded": 2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.842,
+    "p_funded_by_24m": 0.982,
+    "median_months_to_first_funded": 5.3,
+    "mean_challenges_bought_24m": 9.02,
+    "net_usd_12m": {
+     "mean": 5777,
+     "median": 1999,
+     "p_positive": 0.57
+    },
+    "net_usd_24m": {
+     "mean": 14021,
+     "median": 10603,
+     "p_positive": 0.77
+    },
+    "mean_payouts_usd_24m": 19051
+   }
+  },
+  {
+   "mu": 0.02,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.254,
+   "win_r": 3.022,
+   "first_attempt": {
+    "p_pass_p1": 0.503,
+    "p_pass_p2_given_p1": 0.644,
+    "p_funded": 0.324,
+    "median_months_to_funded": 1.9
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.856,
+    "p_funded_by_24m": 0.983,
+    "median_months_to_first_funded": 5,
+    "mean_challenges_bought_24m": 8.66,
+    "net_usd_12m": {
+     "mean": 6626,
+     "median": 2991,
+     "p_positive": 0.596
+    },
+    "net_usd_24m": {
+     "mean": 16185,
+     "median": 12801,
+     "p_positive": 0.805
+    },
+    "mean_payouts_usd_24m": 20984
+   }
+  },
+  {
+   "mu": 0.03,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.257,
+   "win_r": 3.003,
+   "first_attempt": {
+    "p_pass_p1": 0.539,
+    "p_pass_p2_given_p1": 0.649,
+    "p_funded": 0.35,
+    "median_months_to_funded": 1.9
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.88,
+    "p_funded_by_24m": 0.988,
+    "median_months_to_first_funded": 4.7,
+    "mean_challenges_bought_24m": 8.35,
+    "net_usd_12m": {
+     "mean": 7995,
+     "median": 4553,
+     "p_positive": 0.642
+    },
+    "net_usd_24m": {
+     "mean": 18830,
+     "median": 15422,
+     "p_positive": 0.838
+    },
+    "mean_payouts_usd_24m": 23430
+   }
+  },
+  {
+   "mu": 0.04,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.261,
+   "win_r": 2.985,
+   "first_attempt": {
+    "p_pass_p1": 0.517,
+    "p_pass_p2_given_p1": 0.623,
+    "p_funded": 0.322,
+    "median_months_to_funded": 2.1
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.86,
+    "p_funded_by_24m": 0.986,
+    "median_months_to_first_funded": 5.1,
+    "mean_challenges_bought_24m": 8.73,
+    "net_usd_12m": {
+     "mean": 7169,
+     "median": 3529,
+     "p_positive": 0.613
+    },
+    "net_usd_24m": {
+     "mean": 17344,
+     "median": 13906,
+     "p_positive": 0.814
+    },
+    "mean_payouts_usd_24m": 22190
+   }
+  },
+  {
+   "mu": 0.05,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.265,
+   "win_r": 2.967,
+   "first_attempt": {
+    "p_pass_p1": 0.541,
+    "p_pass_p2_given_p1": 0.643,
+    "p_funded": 0.348,
+    "median_months_to_funded": 2.1
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.883,
+    "p_funded_by_24m": 0.989,
+    "median_months_to_first_funded": 4.7,
+    "mean_challenges_bought_24m": 8.36,
+    "net_usd_12m": {
+     "mean": 8513,
+     "median": 4937,
+     "p_positive": 0.651
+    },
+    "net_usd_24m": {
+     "mean": 20192,
+     "median": 16925,
+     "p_positive": 0.849
+    },
+    "mean_payouts_usd_24m": 24799
+   }
+  },
+  {
+   "mu": 0.06,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.268,
+   "win_r": 2.949,
+   "first_attempt": {
+    "p_pass_p1": 0.563,
+    "p_pass_p2_given_p1": 0.658,
+    "p_funded": 0.371,
+    "median_months_to_funded": 2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.892,
+    "p_funded_by_24m": 0.991,
+    "median_months_to_first_funded": 4.6,
+    "mean_challenges_bought_24m": 8.07,
+    "net_usd_12m": {
+     "mean": 9471,
+     "median": 5844,
+     "p_positive": 0.681
+    },
+    "net_usd_24m": {
+     "mean": 22611,
+     "median": 19116,
+     "p_positive": 0.879
+    },
+    "mean_payouts_usd_24m": 27026
+   }
+  },
+  {
+   "mu": 0.07,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.272,
+   "win_r": 2.932,
+   "first_attempt": {
+    "p_pass_p1": 0.587,
+    "p_pass_p2_given_p1": 0.68,
+    "p_funded": 0.399,
+    "median_months_to_funded": 2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.908,
+    "p_funded_by_24m": 0.994,
+    "median_months_to_first_funded": 4.4,
+    "mean_challenges_bought_24m": 7.8,
+    "net_usd_12m": {
+     "mean": 10812,
+     "median": 7180,
+     "p_positive": 0.714
+    },
+    "net_usd_24m": {
+     "mean": 25299,
+     "median": 22135,
+     "p_positive": 0.898
+    },
+    "mean_payouts_usd_24m": 29545
+   }
+  },
+  {
+   "mu": 0.08,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.276,
+   "win_r": 2.916,
+   "first_attempt": {
+    "p_pass_p1": 0.596,
+    "p_pass_p2_given_p1": 0.702,
+    "p_funded": 0.419,
+    "median_months_to_funded": 1.9
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.921,
+    "p_funded_by_24m": 0.996,
+    "median_months_to_first_funded": 4.2,
+    "mean_challenges_bought_24m": 7.5,
+    "net_usd_12m": {
+     "mean": 11897,
+     "median": 8659,
+     "p_positive": 0.742
+    },
+    "net_usd_24m": {
+     "mean": 27771,
+     "median": 25031,
+     "p_positive": 0.917
+    },
+    "mean_payouts_usd_24m": 31822
+   }
+  },
+  {
+   "mu": 0.09,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.28,
+   "win_r": 2.9,
+   "first_attempt": {
+    "p_pass_p1": 0.616,
+    "p_pass_p2_given_p1": 0.719,
+    "p_funded": 0.443,
+    "median_months_to_funded": 2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.935,
+    "p_funded_by_24m": 0.998,
+    "median_months_to_first_funded": 4,
+    "mean_challenges_bought_24m": 7.25,
+    "net_usd_12m": {
+     "mean": 13287,
+     "median": 9968,
+     "p_positive": 0.768
+    },
+    "net_usd_24m": {
+     "mean": 30765,
+     "median": 27879,
+     "p_positive": 0.936
+    },
+    "mean_payouts_usd_24m": 34662
+   }
+  },
+  {
+   "mu": 0.1,
+   "sigma": 1.75,
+   "tradesPerMonth": 25,
+   "riskPct": 1,
+   "win_prob": 0.283,
+   "win_r": 2.884,
+   "first_attempt": {
+    "p_pass_p1": 0.64,
+    "p_pass_p2_given_p1": 0.72,
+    "p_funded": 0.461,
+    "median_months_to_funded": 2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.941,
+    "p_funded_by_24m": 0.997,
+    "median_months_to_first_funded": 3.9,
+    "mean_challenges_bought_24m": 7.02,
+    "net_usd_12m": {
+     "mean": 14185,
+     "median": 11083,
+     "p_positive": 0.783
+    },
+    "net_usd_24m": {
+     "mean": 33176,
+     "median": 29945,
+     "p_positive": 0.946
+    },
+    "mean_payouts_usd_24m": 36924
+   }
+  },
+  {
+   "mu": 0,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.246,
+   "win_r": 3.063,
+   "first_attempt": {
+    "p_pass_p1": 0.485,
+    "p_pass_p2_given_p1": 0.632,
+    "p_funded": 0.306,
+    "median_months_to_funded": 4.3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.514,
+    "p_funded_by_24m": 0.805,
+    "median_months_to_first_funded": 9.3,
+    "mean_challenges_bought_24m": 4.63,
+    "net_usd_12m": {
+     "mean": 1549,
+     "median": -1242,
+     "p_positive": 0.355
+    },
+    "net_usd_24m": {
+     "mean": 5315,
+     "median": 2237,
+     "p_positive": 0.589
+    },
+    "mean_payouts_usd_24m": 7751
+   }
+  },
+  {
+   "mu": 0.01,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.25,
+   "win_r": 3.042,
+   "first_attempt": {
+    "p_pass_p1": 0.521,
+    "p_pass_p2_given_p1": 0.654,
+    "p_funded": 0.341,
+    "median_months_to_funded": 4.5
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.55,
+    "p_funded_by_24m": 0.838,
+    "median_months_to_first_funded": 9,
+    "mean_challenges_bought_24m": 4.4,
+    "net_usd_12m": {
+     "mean": 2005,
+     "median": -1242,
+     "p_positive": 0.392
+    },
+    "net_usd_24m": {
+     "mean": 6607,
+     "median": 3654,
+     "p_positive": 0.636
+    },
+    "mean_payouts_usd_24m": 8874
+   }
+  },
+  {
+   "mu": 0.02,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.254,
+   "win_r": 3.022,
+   "first_attempt": {
+    "p_pass_p1": 0.548,
+    "p_pass_p2_given_p1": 0.682,
+    "p_funded": 0.374,
+    "median_months_to_funded": 4.4
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.595,
+    "p_funded_by_24m": 0.872,
+    "median_months_to_first_funded": 8.6,
+    "mean_challenges_bought_24m": 4.18,
+    "net_usd_12m": {
+     "mean": 2624,
+     "median": -621,
+     "p_positive": 0.433
+    },
+    "net_usd_24m": {
+     "mean": 8362,
+     "median": 5308,
+     "p_positive": 0.692
+    },
+    "mean_payouts_usd_24m": 10470
+   }
+  },
+  {
+   "mu": 0.03,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.257,
+   "win_r": 3.003,
+   "first_attempt": {
+    "p_pass_p1": 0.602,
+    "p_pass_p2_given_p1": 0.725,
+    "p_funded": 0.437,
+    "median_months_to_funded": 4.4
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.648,
+    "p_funded_by_24m": 0.901,
+    "median_months_to_first_funded": 7.9,
+    "mean_challenges_bought_24m": 3.94,
+    "net_usd_12m": {
+     "mean": 3561,
+     "median": -192,
+     "p_positive": 0.493
+    },
+    "net_usd_24m": {
+     "mean": 10407,
+     "median": 7585,
+     "p_positive": 0.751
+    },
+    "mean_payouts_usd_24m": 12336
+   }
+  },
+  {
+   "mu": 0.04,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.261,
+   "win_r": 2.985,
+   "first_attempt": {
+    "p_pass_p1": 0.621,
+    "p_pass_p2_given_p1": 0.728,
+    "p_funded": 0.452,
+    "median_months_to_funded": 4.5
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.659,
+    "p_funded_by_24m": 0.915,
+    "median_months_to_first_funded": 7.9,
+    "mean_challenges_bought_24m": 3.89,
+    "net_usd_12m": {
+     "mean": 3978,
+     "median": 291,
+     "p_positive": 0.513
+    },
+    "net_usd_24m": {
+     "mean": 11495,
+     "median": 8626,
+     "p_positive": 0.775
+    },
+    "mean_payouts_usd_24m": 13381
+   }
+  },
+  {
+   "mu": 0.05,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.265,
+   "win_r": 2.967,
+   "first_attempt": {
+    "p_pass_p1": 0.657,
+    "p_pass_p2_given_p1": 0.754,
+    "p_funded": 0.495,
+    "median_months_to_funded": 4.4
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.696,
+    "p_funded_by_24m": 0.933,
+    "median_months_to_first_funded": 7.4,
+    "mean_challenges_bought_24m": 3.67,
+    "net_usd_12m": {
+     "mean": 4776,
+     "median": 1192,
+     "p_positive": 0.552
+    },
+    "net_usd_24m": {
+     "mean": 13606,
+     "median": 10884,
+     "p_positive": 0.82
+    },
+    "mean_payouts_usd_24m": 15341
+   }
+  },
+  {
+   "mu": 0.06,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.268,
+   "win_r": 2.949,
+   "first_attempt": {
+    "p_pass_p1": 0.682,
+    "p_pass_p2_given_p1": 0.779,
+    "p_funded": 0.532,
+    "median_months_to_funded": 4.4
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.731,
+    "p_funded_by_24m": 0.949,
+    "median_months_to_first_funded": 7,
+    "mean_challenges_bought_24m": 3.48,
+    "net_usd_12m": {
+     "mean": 5653,
+     "median": 2376,
+     "p_positive": 0.599
+    },
+    "net_usd_24m": {
+     "mean": 15958,
+     "median": 13360,
+     "p_positive": 0.857
+    },
+    "mean_payouts_usd_24m": 17555
+   }
+  },
+  {
+   "mu": 0.07,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.272,
+   "win_r": 2.932,
+   "first_attempt": {
+    "p_pass_p1": 0.721,
+    "p_pass_p2_given_p1": 0.787,
+    "p_funded": 0.568,
+    "median_months_to_funded": 4.4
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.76,
+    "p_funded_by_24m": 0.962,
+    "median_months_to_first_funded": 6.8,
+    "mean_challenges_bought_24m": 3.34,
+    "net_usd_12m": {
+     "mean": 6681,
+     "median": 3582,
+     "p_positive": 0.64
+    },
+    "net_usd_24m": {
+     "mean": 18151,
+     "median": 15460,
+     "p_positive": 0.886
+    },
+    "mean_payouts_usd_24m": 19647
+   }
+  },
+  {
+   "mu": 0.08,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.276,
+   "win_r": 2.916,
+   "first_attempt": {
+    "p_pass_p1": 0.738,
+    "p_pass_p2_given_p1": 0.818,
+    "p_funded": 0.603,
+    "median_months_to_funded": 4.3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.792,
+    "p_funded_by_24m": 0.973,
+    "median_months_to_first_funded": 6.5,
+    "mean_challenges_bought_24m": 3.17,
+    "net_usd_12m": {
+     "mean": 7496,
+     "median": 4761,
+     "p_positive": 0.674
+    },
+    "net_usd_24m": {
+     "mean": 20751,
+     "median": 18204,
+     "p_positive": 0.909
+    },
+    "mean_payouts_usd_24m": 22131
+   }
+  },
+  {
+   "mu": 0.09,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.28,
+   "win_r": 2.9,
+   "first_attempt": {
+    "p_pass_p1": 0.771,
+    "p_pass_p2_given_p1": 0.831,
+    "p_funded": 0.641,
+    "median_months_to_funded": 4.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.83,
+    "p_funded_by_24m": 0.981,
+    "median_months_to_first_funded": 6.1,
+    "mean_challenges_bought_24m": 3.03,
+    "net_usd_12m": {
+     "mean": 8524,
+     "median": 5974,
+     "p_positive": 0.714
+    },
+    "net_usd_24m": {
+     "mean": 22998,
+     "median": 20719,
+     "p_positive": 0.932
+    },
+    "mean_payouts_usd_24m": 24284
+   }
+  },
+  {
+   "mu": 0.1,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 0.5,
+   "win_prob": 0.283,
+   "win_r": 2.884,
+   "first_attempt": {
+    "p_pass_p1": 0.792,
+    "p_pass_p2_given_p1": 0.847,
+    "p_funded": 0.671,
+    "median_months_to_funded": 4.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.844,
+    "p_funded_by_24m": 0.986,
+    "median_months_to_first_funded": 5.8,
+    "mean_challenges_bought_24m": 2.88,
+    "net_usd_12m": {
+     "mean": 9683,
+     "median": 7339,
+     "p_positive": 0.746
+    },
+    "net_usd_24m": {
+     "mean": 25771,
+     "median": 23877,
+     "p_positive": 0.95
+    },
+    "mean_payouts_usd_24m": 26959
+   }
+  },
+  {
+   "mu": 0,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.246,
+   "win_r": 3.063,
+   "first_attempt": {
+    "p_pass_p1": 0.423,
+    "p_pass_p2_given_p1": 0.571,
+    "p_funded": 0.241,
+    "median_months_to_funded": 1.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.915,
+    "p_funded_by_24m": 0.995,
+    "median_months_to_first_funded": 4,
+    "mean_challenges_bought_24m": 15.53,
+    "net_usd_12m": {
+     "mean": 5899,
+     "median": 1966,
+     "p_positive": 0.561
+    },
+    "net_usd_24m": {
+     "mean": 14004,
+     "median": 10348,
+     "p_positive": 0.725
+    },
+    "mean_payouts_usd_24m": 23064
+   }
+  },
+  {
+   "mu": 0.01,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.25,
+   "win_r": 3.042,
+   "first_attempt": {
+    "p_pass_p1": 0.443,
+    "p_pass_p2_given_p1": 0.605,
+    "p_funded": 0.268,
+    "median_months_to_funded": 1.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.932,
+    "p_funded_by_24m": 0.996,
+    "median_months_to_first_funded": 3.7,
+    "mean_challenges_bought_24m": 15,
+    "net_usd_12m": {
+     "mean": 7188,
+     "median": 3393,
+     "p_positive": 0.605
+    },
+    "net_usd_24m": {
+     "mean": 16612,
+     "median": 12855,
+     "p_positive": 0.772
+    },
+    "mean_payouts_usd_24m": 25333
+   }
+  },
+  {
+   "mu": 0.02,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.254,
+   "win_r": 3.022,
+   "first_attempt": {
+    "p_pass_p1": 0.472,
+    "p_pass_p2_given_p1": 0.6,
+    "p_funded": 0.283,
+    "median_months_to_funded": 1.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.949,
+    "p_funded_by_24m": 0.998,
+    "median_months_to_first_funded": 3.5,
+    "mean_challenges_bought_24m": 14.42,
+    "net_usd_12m": {
+     "mean": 8680,
+     "median": 5236,
+     "p_positive": 0.643
+    },
+    "net_usd_24m": {
+     "mean": 19936,
+     "median": 16292,
+     "p_positive": 0.812
+    },
+    "mean_payouts_usd_24m": 28286
+   }
+  },
+  {
+   "mu": 0.03,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.257,
+   "win_r": 3.003,
+   "first_attempt": {
+    "p_pass_p1": 0.483,
+    "p_pass_p2_given_p1": 0.625,
+    "p_funded": 0.302,
+    "median_months_to_funded": 1.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.959,
+    "p_funded_by_24m": 0.999,
+    "median_months_to_first_funded": 3.3,
+    "mean_challenges_bought_24m": 13.79,
+    "net_usd_12m": {
+     "mean": 10313,
+     "median": 6740,
+     "p_positive": 0.689
+    },
+    "net_usd_24m": {
+     "mean": 23498,
+     "median": 19919,
+     "p_positive": 0.861
+    },
+    "mean_payouts_usd_24m": 31454
+   }
+  },
+  {
+   "mu": 0.04,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.261,
+   "win_r": 2.985,
+   "first_attempt": {
+    "p_pass_p1": 0.482,
+    "p_pass_p2_given_p1": 0.601,
+    "p_funded": 0.29,
+    "median_months_to_funded": 1.3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.947,
+    "p_funded_by_24m": 0.998,
+    "median_months_to_first_funded": 3.5,
+    "mean_challenges_bought_24m": 14.33,
+    "net_usd_12m": {
+     "mean": 9280,
+     "median": 5544,
+     "p_positive": 0.657
+    },
+    "net_usd_24m": {
+     "mean": 21773,
+     "median": 17911,
+     "p_positive": 0.835
+    },
+    "mean_payouts_usd_24m": 30073
+   }
+  },
+  {
+   "mu": 0.05,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.265,
+   "win_r": 2.967,
+   "first_attempt": {
+    "p_pass_p1": 0.497,
+    "p_pass_p2_given_p1": 0.604,
+    "p_funded": 0.301,
+    "median_months_to_funded": 1.3
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.957,
+    "p_funded_by_24m": 0.999,
+    "median_months_to_first_funded": 3.4,
+    "mean_challenges_bought_24m": 13.77,
+    "net_usd_12m": {
+     "mean": 11457,
+     "median": 7607,
+     "p_positive": 0.697
+    },
+    "net_usd_24m": {
+     "mean": 26177,
+     "median": 22811,
+     "p_positive": 0.87
+    },
+    "mean_payouts_usd_24m": 34121
+   }
+  },
+  {
+   "mu": 0.06,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.268,
+   "win_r": 2.949,
+   "first_attempt": {
+    "p_pass_p1": 0.519,
+    "p_pass_p2_given_p1": 0.621,
+    "p_funded": 0.323,
+    "median_months_to_funded": 1.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.964,
+    "p_funded_by_24m": 0.999,
+    "median_months_to_first_funded": 3.3,
+    "mean_challenges_bought_24m": 13.26,
+    "net_usd_12m": {
+     "mean": 12852,
+     "median": 9264,
+     "p_positive": 0.732
+    },
+    "net_usd_24m": {
+     "mean": 29534,
+     "median": 25961,
+     "p_positive": 0.899
+    },
+    "mean_payouts_usd_24m": 37158
+   }
+  },
+  {
+   "mu": 0.07,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.272,
+   "win_r": 2.932,
+   "first_attempt": {
+    "p_pass_p1": 0.531,
+    "p_pass_p2_given_p1": 0.648,
+    "p_funded": 0.344,
+    "median_months_to_funded": 1.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.976,
+    "p_funded_by_24m": 0.999,
+    "median_months_to_first_funded": 3.1,
+    "mean_challenges_bought_24m": 12.69,
+    "net_usd_12m": {
+     "mean": 15182,
+     "median": 11630,
+     "p_positive": 0.776
+    },
+    "net_usd_24m": {
+     "mean": 33735,
+     "median": 30075,
+     "p_positive": 0.922
+    },
+    "mean_payouts_usd_24m": 41003
+   }
+  },
+  {
+   "mu": 0.08,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.276,
+   "win_r": 2.916,
+   "first_attempt": {
+    "p_pass_p1": 0.555,
+    "p_pass_p2_given_p1": 0.665,
+    "p_funded": 0.369,
+    "median_months_to_funded": 1.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.981,
+    "p_funded_by_24m": 1,
+    "median_months_to_first_funded": 3,
+    "mean_challenges_bought_24m": 12.28,
+    "net_usd_12m": {
+     "mean": 16886,
+     "median": 13352,
+     "p_positive": 0.799
+    },
+    "net_usd_24m": {
+     "mean": 37526,
+     "median": 34160,
+     "p_positive": 0.939
+    },
+    "mean_payouts_usd_24m": 44536
+   }
+  },
+  {
+   "mu": 0.09,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.28,
+   "win_r": 2.9,
+   "first_attempt": {
+    "p_pass_p1": 0.574,
+    "p_pass_p2_given_p1": 0.684,
+    "p_funded": 0.393,
+    "median_months_to_funded": 1.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.983,
+    "p_funded_by_24m": 1,
+    "median_months_to_first_funded": 2.8,
+    "mean_challenges_bought_24m": 11.86,
+    "net_usd_12m": {
+     "mean": 18707,
+     "median": 14986,
+     "p_positive": 0.823
+    },
+    "net_usd_24m": {
+     "mean": 41599,
+     "median": 37901,
+     "p_positive": 0.956
+    },
+    "mean_payouts_usd_24m": 48343
+   }
+  },
+  {
+   "mu": 0.1,
+   "sigma": 1.75,
+   "tradesPerMonth": 40,
+   "riskPct": 1,
+   "win_prob": 0.283,
+   "win_r": 2.884,
+   "first_attempt": {
+    "p_pass_p1": 0.592,
+    "p_pass_p2_given_p1": 0.699,
+    "p_funded": 0.414,
+    "median_months_to_funded": 1.2
+   },
+   "with_rebuys": {
+    "p_funded_by_12m": 0.988,
+    "p_funded_by_24m": 1,
+    "median_months_to_first_funded": 2.8,
+    "mean_challenges_bought_24m": 11.42,
+    "net_usd_12m": {
+     "mean": 20343,
+     "median": 16707,
+     "p_positive": 0.848
+    },
+    "net_usd_24m": {
+     "mean": 45628,
+     "median": 42333,
+     "p_positive": 0.97
+    },
+    "mean_payouts_usd_24m": 52100
+   }
+  }
+ ]
+}

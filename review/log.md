@@ -325,3 +325,11 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
 
     Recommended, with a three-year floor. The choice is the operator's.
   - The drafts' forward rows now read "at least 50 bets", and the leg is an "if kept" row.
+- **The skeptical review of 07a §3** (fresh context, read-only, at d4502b0) found three Highs, three Mediums and six Lows. All of them lean towards killing real edges. Fixed in 07a §3 (addition rewritten) and the second script:
+  - H1: W = 1.0 is above the definition, whose finer grid gives 0.55–0.92 (`07a-challenge-sim.ts --fine`);
+  - H2: the recency leg is a real test only on clean post-sample years;
+  - H3: the funded check now has a spending boundary;
+  - M1: stale text marked;
+  - M2: the cost of an edge gone after the data on disk is stated;
+  - M3: H takes a VIF;
+  - the Lows: corrected.
