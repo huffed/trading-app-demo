@@ -16,6 +16,8 @@
 | Session | Monday to Friday, 01:05 to 23:50 platform time | operator's reading; one journal trade in February 2026 closed exactly at 01:05:00, the session open |
 | Platform clock | GMT+2 in winter, GMT+3 from the US summer-time change | confirmed for GMT+2 and for the US calendar in March 2026 (below); the autumn change only from FTMO's notice |
 
+**17 December:** the operator's readings of 18 November were made through the planner's browser tool, not by hand. That is automated under FTMO's terms 9.4.6 as 07b reads them, so the long and short swap and the session here are **unverified** until the January capture (07b).
+
 **The platform clock, checked against FTMO fills in this repo.** This is independent of FTMO's notices.
 - The friend's FTMO journal (the same gitignored file) has 22 gold trades between 13 February and 5 March 2026. Both prices of a trade lie inside the M30 bars (with one dollar of slack) for 22 of the 22 at GMT+2, against 4 of 22 at GMT+0, 3 at GMT+1 and 5 at GMT+3 (two of those have no bar). The winter offset is therefore GMT+2.
 - The test between calendars needs the weeks of 8 to 29 March, when the US is in summer time and Europe is not. The journal has three FX trades there (one on 11 March, two on 13 March), with two legs each. All six legs lie inside the M30 pins at GMT+3; at GMT+2, three do not. The platform was on the US calendar, and so is the NY-close reading of the clock.

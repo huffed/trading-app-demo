@@ -516,7 +516,7 @@ I found no reason to disagree with the order itself (verdict, engine and bench, 
 2. **Accepted, as dev-setup's first proposal.** FTMO's public symbol data carries no quotes (`review/07b-ftmo-symbol-data.md`), so the logger needs a quote source (07 R4.6).
 3. **Accepted:** Part 1 for the kept areas only.
 4. **Accepted,** once the offline half is done and research has started. The placebo runs beside research, not before it.
-5. **Done:** FTMO's symbol data is pinned (`review/inputs/ftmo-symbols-2026-12-15.json`; coverage in 07b).
+5. **Done:** FTMO's symbol data is pinned (`review/inputs/ftmo-symbols-2026-12-15.json`; coverage in 07b). *17 December: the raw file is deleted, and its manifest and hash are kept. The source of record is the operator's January capture (07b).*
 
 **The order of research is changed by 08** (operator, 15 December):
 - The first round on the bench is D11 with a drift-hours cell, D4 with London up-break fades as the primary cell, and the settlement-momentum calibration. Each has its in-sample kill before its hold-out leg.

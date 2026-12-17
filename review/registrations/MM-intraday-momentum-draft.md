@@ -12,7 +12,7 @@
 
 The markets are chosen before any of their returns are seen. Each one is chosen for two things only:
 - **(a)** published evidence of intraday momentum into its close;
-- **(b)** being offered by FTMO (`review/inputs/ftmo-symbols-2026-12-15.json`).
+- **(b)** being offered by FTMO (07b's list, from the pin whose raw file is deleted; confirmed by the January capture).
 
 One index is taken per region, so that the list is not three versions of the US market.
 
@@ -103,7 +103,7 @@ If a market's reference close cannot be traded on FTMO's hours, it leaves the li
 - All the published figures are in-sample and before costs. Li et al.'s out-of-sample R² is negative for all four indices. So 0.10 is generous.
 
 **For information, deciding nothing:**
-- The operator's single readings at 19:52 New York on 15 December were taken out of most markets' hours (07b).
+- The operator's single readings at 19:52 New York on 15 December were taken out of most markets' hours (07b). They were also made through the planner's browser tool, so they are unverified. The January capture's Market Watch readings replace them.
 - They put silver's spread at 11.5 bp and platinum's at 67.6 bp. Against a 30-minute σ of perhaps 20 to 30 bp (est.), that is a ratio of about 0.4 to 0.6 for silver and 2 to 3 for platinum.
 - If the spread table confirms anything near that in their windows, both leave.
 

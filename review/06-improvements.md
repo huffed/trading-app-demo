@@ -67,7 +67,7 @@ The budget is T0 (1), D1 (2 nulls) and D2 (3 comparators); anything more on eith
 
 **Terms.**
 - **R:** profit or loss in units of the amount risked.
-- **Swap A:** FTMO's long financing charge as the operator read it on 18 November (0.0156% of price a night, Wednesday tripled); see 02a §2. C_low and C_high are the same charge following the fed funds rate.
+- **Swap A:** FTMO's long financing charge as the operator read it on 18 November (0.0156% of price a night, Wednesday tripled); see 02a §2. That reading was automated (the planner's browser tool) and is unverified (07b, 17 December). C_low and C_high are the same charge following the fed funds rate.
 - **Sibling:** two of the five algorithms entering on the same 4h bar. An **independent bet** counts such entries once.
 - **Hold-out:** the gold history before 2015, which no rule was ever fitted to.
 - **Locked windows:** 10 July to 28 October 2026, and the sessions of 29 October to 11 December 2026. Neither is read before the final candidate.

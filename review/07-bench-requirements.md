@@ -121,7 +121,7 @@ A proof is a test in the repo, or a committed artifact that the test checks.
 - **History:** for history before the table, swap comes from a rate model, as round 1's models A, C_low and C_high did (`review/scripts/lib/swap.ts`).
 - **Reason:**
   - Swap was modelled nowhere (01 A7). It costs 0.088R a trade on the five (06a).
-  - FTMO's gold swap read on 15 December (−85 points long, −27 short) is not the 18 November reading in 02a (−58.41 and −4.2).
+  - FTMO's gold swap read on 15 December (−85 points long, −27 short) is not the 18 November reading in 02a (−58.41 and −4.2). Both were automated reads, and both are unverified until the January capture (07b, 17 December).
   - T0's headline moves from +0.066 with no swap to +0.004 with swap A (06b).
 - **Proof:**
   - a hand-worked trade held over a triple-swap night, long and short;
@@ -260,13 +260,15 @@ Each is a named clock or a named time, with its own DST rule, and never an offse
   - These were constants scattered through `src/lib/constants/markets.ts` (D-08, D-09, P15).
   - FTMO's other markets each have their own values; they are listed in the venue's symbol data (07a §1).
 - **Proof:** a sizing test per instrument in the specification, against a hand-worked size.
-- **Source:** FTMO's symbol data, pinned on 15 December (`review/inputs/ftmo-symbols-2026-12-15.json`). `review/07b-ftmo-symbol-data.md` says which fields it carries for each asset class.
+- **Source (changed 17 December):** the platform's Specification window for each symbol, captured by the operator by hand from an FTMO free trial in January. `review/07b-ftmo-symbol-data.md` lists exactly what is captured.
+  - The pin of 15 December was an automated read. Its raw file was deleted on 17 December, and its manifest and hash are kept.
+  - Its figures, summarised in 07b, are provisional until the capture.
   - **It lacks:**
     - the lot step and the minimum lot;
     - the triple-swap weekday;
     - whether the forex commission is per side or per round turn;
     - any history of sessions or swap rates.
-  - **The source for those:** a read of the platform's symbol properties, which needs an account and is the operator's decision, plus exchange calendars and FTMO's trading notices.
+  - **The source for those:** the January capture (the Specification window, plus one demo trade for the commission's basis), together with exchange calendars and FTMO's trading notices, read by hand.
 
 **R4.3 — The hold-out and the locked windows can be read only through a registered evaluation, which writes the ledger first.**
 - **Reason:** H0d. During the second review, one `git grep` by the reviewer brought 2006 bars from the pre-2015 pin into its context (06-improvements §10). The pins are plain JSON in the repo, so any search can print them.

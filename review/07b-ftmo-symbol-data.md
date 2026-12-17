@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| File | `review/inputs/ftmo-symbols-2026-12-15.json`: the raw response body, byte for byte |
+| File | `review/inputs/ftmo-symbols-2026-12-15.json`: the raw response body, byte for byte. **Deleted from the tree on 17 December** on the operator's instruction, with the manifest and hash kept (below). It remains in git history, added in `6741301`; the history is not rewritten unless the operator says so |
 | Manifest | `review/inputs/ftmo-symbols-2026-12-15.manifest.json` |
 | Source | `https://ftmo.com/wp-json/ftmo/symbols`: the data behind FTMO's public Symbols page |
 | Read | 2026-12-15 10:44:38 UTC, by `curl`, with no credentials and no cookies; HTTP 200 |
@@ -14,7 +14,7 @@
 | Caching | `cf-cache-status: DYNAMIC`; no `cache-control`, `last-modified` or `etag` headers. The body is built when it is asked for, so it is FTMO's figures at that minute |
 | Contents | `symbols` (167 rows); `tradingHours` (925 rows, one per symbol per trading day, 13 to 19 December 2026); `platformTimeOffset` (`UTC: 2`, `Europe/Prague: 1` on the day read); `expiringContracts` (empty) |
 
-**Check it with:** `shasum -a 256 review/inputs/ftmo-symbols-2026-12-15.json`.
+**Check it with:** `git show 6741301:review/inputs/ftmo-symbols-2026-12-15.json | shasum -a 256`. The file is gone from the tree since 17 December.
 
 The 167 symbols are in six asset classes:
 - forex (28);
@@ -114,6 +114,144 @@ From now on the audit reads nothing on ftmo.com by script. What to do with the p
 
 ---
 
+## 17 December: the raw file deleted, and every automated reading marked
+
+**The operator's instruction of 17 December:**
+- delete the raw file in a new commit;
+- keep its manifest and hash;
+- no force-push, so the history stays as it is unless the operator says otherwise.
+
+That is done:
+- `review/inputs/ftmo-symbols-2026-12-15.json` is gone from the tree;
+- `review/inputs/ftmo-symbols-2026-12-15.manifest.json` is unchanged, with sha-256 `939495a3…12f0` and 233,778 bytes.
+
+**Nobody reads ftmo.com by script from now on, the planner included.** FTMO's site is read by the operator, by hand. When a page is needed, the audit says which page and what for.
+
+**The readings that were automated** under 9.4.6 as this file reads it. Their figures are **unverified** until read by hand or captured from the platform (below):
+
+| Reading | How it was made | Where its figures are used |
+|---|---|---|
+| The operator's reading of 18 November: gold's long swap −58.41 and short −4.2 points, the session 01:05 to 23:50, and the 0.39 gold spread | Through the planner's browser tool, not by hand (the operator, 17 December) | 02a §1; 06 (swap A); 06a; 07 R2.4; 07a §1's last row |
+| The readings passed on 16 December (the table above: bid, ask and spread at 19:52 New York on 15 December) | The same browser tool | This file; the MM draft's cost-screen note |
+| The pin of 15 December | `curl` (the audit) | 07 R4.2; 07a §1 (leverage, gold's hours and costs); this file's coverage tables; the D11 and MM drafts' market lists |
+| 07a §1's FTMO pages, read on 15 December | Fetched by the audit and its agents | 07a §1, and the `ftmo-rules` skill's correction on `dev` (#364) |
+| FTMO's terms PDF, read on 16 December | Downloaded by an agent | This file's terms section. Nothing now depends on it: no scripted read of ftmo.com is made either way |
+
+**What still stands:**
+- This file's coverage tables summarise specifications. They are now provisional.
+- The source of record for every instrument value is the operator's capture from the platform in January (the next section).
+- 07a §1's rules have a by-hand check listed there too.
+
+---
+
+## The January capture: what the operator records by hand
+
+**The source of record** for each instrument's values is the platform's own Specification window. The operator captures it by hand, as screenshots, once, in January, from an FTMO free trial (the operator, 17 December). It carries the four fields nobody can read today:
+- the lot step;
+- the minimum lot;
+- the triple-swap weekday;
+- the commission's basis. This one is not in the window and needs a trade (step 3).
+
+**Where the screenshots go.**
+- They show the trial's login number and name, so **they do not go into this public repository.** They go to the protected store (B11) or the operator's own files.
+- The values the bench uses are transcribed into B4's specification, with each screenshot's sha-256 in its manifest.
+- Whether those few values may sit in a public file is the pin's question in small: 9.4.3 and 9.4.5 reach FTMO's content. My recommendation is that B4's specification also lives in the protected store, with only its hash public.
+
+### 1. The account
+
+- **Platform: MT5.** The engine's broker adapter is MT5 (`src/lib/brokers/metaapi-mt5.ts`), and the February journal was MT5.
+- **If the trial offers a choice:**
+  - a Swing account;
+  - US dollars;
+  - $100,000.
+
+  If it does not offer one, note which type it is. Leverage and margin differ between Standard and Swing.
+- **One screenshot of the account details:** the type, the leverage and the server.
+- **One screenshot of MT5 with a UTC clock beside it** (a phone, or the computer's clock set to UTC). The Market Watch header shows the platform's time. This checks the offset: UTC+2 in January.
+
+### 2. The Specification windows
+
+**Where to find it:** in MT5, Market Watch → right-click the symbol → Specification. Capture the whole window, scrolled if needed, so that every row shows (usually two screenshots).
+
+**The rows I need:**
+- digits and tick size, tick value;
+- contract size;
+- the calculation mode;
+- the margin and profit currencies;
+- stops level and freeze level;
+- the filling and execution modes;
+- minimal volume, maximal volume, volume step and volume limit;
+- swap type, swap long, swap short, and the 3-days swap weekday;
+- the margin rates, or the initial and maintenance margin;
+- the quote and trade sessions for each weekday.
+
+**Which symbols,** under the names the platform gives them:
+- **Tier 1, needed (the four drafts):**
+  - gold, silver and platinum against the dollar;
+  - US500, GER40, UK100 and JP225 (the `.cash` CFDs).
+- **Tier 2, provisional:** the markets section 5's queue keeps. Its list is fixed before January, and it will name at most about twenty symbols. The likely ones:
+  - the rest of the cash indices;
+  - US and UK oil;
+  - the seven dollar majors in forex, if a carry or forex direction is kept.
+
+### 3. One demo trade: the commission's basis (needed)
+
+**Gold, 1.00 lot, long, at market.**
+- **When:** at an ordinary liquid hour, 10:00 to 12:00 New York (15:00 to 17:00 UK). Not within two hours of a close.
+- **Close it** after about a minute.
+- **What to capture:**
+  - before the close: the Trade tab, with the Commission and Swap columns shown;
+  - after the close: the History tab in the **Deals** view, both deals (in and out). Each deal shows its time, price, volume, commission, fee, swap and profit.
+- **What it settles** (07 §13, F6):
+  - whether the 0.0014% falls on each fill or once a round trip;
+  - on which price;
+  - how it is rounded.
+
+  At about $3,700 an ounce, 1 lot is about $370,000 of notional, so 0.0014% is about $5.18 on each fill.
+- **Optional, the same way: EURUSD, 1.00 lot.** It settles the forex flat $5's basis (per side or per round turn). It is needed only if a forex direction is registered.
+- **Optional, the swap's unit and its time (F7).**
+  - Hold 0.10 lot of gold long from Tuesday 16:30 New York to Thursday 17:30 New York.
+  - Capture the Trade tab's Swap column just after each rollover, on Tuesday, Wednesday and Thursday at 17:10 New York (22:10 UK).
+  - The three charges should read one night, three nights and one night, if Wednesday is the triple day.
+
+### 4. Market Watch readings: scaling OANDA's spread table to FTMO's
+
+**The idea.** The bench's spread table is OANDA's (07 R2.1). Each FTMO reading is paired with OANDA's quote **at the same second**, and the scale factor is FTMO's spread ÷ OANDA's, per symbol and per window.
+- Pairing at the same second takes the market's own spread out of the ratio.
+- Comparing a January reading with the table's median for that half-hour would mix in how January differs from the table's years.
+
+**Each reading** is one screenshot showing two things side by side:
+- MT5's Market Watch, with the Bid, Ask, Spread and Time columns shown, and the platform's time in its header;
+- OANDA's practice platform quote list, with the same seven Tier 1 markets.
+
+Take three screenshots about 15 seconds apart. If the OANDA screen cannot be had, FTMO alone still works, against the table's median for the half-hour. That is weaker, for the reason above.
+
+**When: Tuesday to Thursday of one January week,** at these New York times (UK in brackets). The week of 19 to 21 January 2027 looks clear of US, UK, German and Japanese holidays and of the Fed's meeting. I check the week you pick against the calendars before you start.
+
+| New York (UK) | Window it measures | Rule |
+|---|---|---|
+| 01:15 (06:15) | JP225's last half-hour (Tokyo closes 15:30); gold overnight | MM; D11's drift hours |
+| 03:15 (08:15) | The London open | D4's entries |
+| 10:00 (15:00) | The PM fix (15:00 London) | D4's exit; D11's afternoon start |
+| 11:15 (16:15) | GER40's and UK100's last half-hour | MM |
+| 13:10 (18:10) | The metals' last half-hour before settlement | CAL; MM (gold, silver, platinum) |
+| 15:45 (20:45) | US500's last half-hour | MM |
+| 16:25 (21:25) | Just before FTMO's 16:50 break | D11's 16:30 exit |
+| 18:10 (23:10) | Just after FTMO's 18:05 reopen, usually the day's widest spread | D11's and D4's start |
+
+**How much is enough.** Three days × eight times × three screenshots gives about 72 pairs a symbol.
+- That is enough for one factor per symbol, and for a factor per window to within about ±8% if a reading varies by ±20%.
+- **The least that still works:** two days, and dropping 01:15. Then JP225 gets no window of its own and takes its class's factor.
+- **The reopen at 18:10** is the one window I would not drop. It is where two brokers' spreads differ most.
+
+### 5. Pages to read by hand, when convenient
+
+These verify 07a §1, which was read by fetch. None blocks the bench.
+- **FTMO's Trading Objectives page, the 2-Step tab:** the profit targets, the maximum daily loss (its Prague-midnight wording), the maximum loss and the minimum trading days. 07a's challenge simulation and the engine's halts rest on these.
+- **The account-specifications FAQ:** the server time and when swaps are charged. The capture's clock screenshot covers the offset.
+
+---
+
 ## Which of 07 R4.2's fields it carries
 
 "Carried" means a field in every row of that class. "Derived" means it follows from carried fields by a rule that is stated. "Absent" means it must come from elsewhere.
@@ -166,7 +304,7 @@ From the pin (codes as FTMO writes them):
 
 ## For the planner
 
-- **Pinned:** FTMO's symbol data as read on 15 December, raw and hashed: 167 symbols, a week of trading hours, and the platform's time offset.
+- **Pinned, then deleted:** FTMO's symbol data as read on 15 December, raw and hashed: 167 symbols, a week of trading hours, and the platform's time offset. The raw file was deleted on 17 December, and the manifest and hash are kept. The source of record is now the operator's January capture (above).
 - **R4.2 coverage:** the file covers contract size, precision, currencies, leverage (Standard and Swing), margin, commission, swap and maximum volume for every class, and this week's sessions. It lacks the lot step and minimum, the triple-swap day, the forex commission's basis, and any history of sessions or swaps.
 - **The logger:** the file and the Symbols page carry no quotes, so a quote logger needs a quote source: a read-only platform connection, or another feed.
 - **Not checked:**

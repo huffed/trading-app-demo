@@ -6,7 +6,7 @@
 ## The rule in full
 
 **Instrument and bars.**
-- **Instrument:** FTMO's `XAU/USD` (`review/inputs/ftmo-symbols-2026-12-15.json`).
+- **Instrument:** FTMO's `XAU/USD`, with its specification from the January capture (07 R4.2; 07b).
 - **Bars:** 30-minute mid bars on OANDA's New York grid. The hourly average is built from closed hours only. The daily context uses the session dailies closing at 17:00 New York.
 
 **The day's context.** A session is "bullish" when the previous completed session's close is above the 20-session simple moving average of session closes. This is the daily-bias definition 06a's D11 named on 25 November, the one the five used. It was not chosen on D2's hold-out result, which came later.

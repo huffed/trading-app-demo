@@ -288,3 +288,18 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
   - What reads `status` was checked at `origin/dev` `4b9a6bd`: the heartbeat, the dead-man's ticks, `deploy.sh` and the daily summary. None gets worse with three paused.
   - One decision-0012 statement was run at 12:27:33 UTC on the three named ids, guarded against an open position. 3 rows were expected and 3 returned (VERDICT §6; the ledger row).
   - The ARB pair stays active until the operator's word.
+- **Section 2.**
+  - The raw FTMO pin is deleted (`git rm`). Its manifest is unchanged, and the hash still checks from history: `git show 6741301:… | shasum -a 256` gives `939495a3…12f0`. No force-push.
+  - Recorded in 07b as automated under 9.4.6, with their figures unverified:
+    - the readings of 18 November and 16 December, made through the planner's browser tool;
+    - the pin;
+    - 07a §1's fetches;
+    - the terms download.
+  - Labels added where those figures are used: 02a, 06, 06a, 07 R2.4 and R4.2, 07a §1, D11, MM and VERDICT's item 5.
+  - Nobody reads ftmo.com by script, the planner included.
+- **Section 6's capture list** is in 07b:
+  - the account details;
+  - the Specification windows (7 symbols needed, Tier 2 after section 5);
+  - one gold demo trade for the commission's basis;
+  - Market Watch readings paired with OANDA's at the same second, at 8 New York times on 3 days;
+  - one page to read by hand.

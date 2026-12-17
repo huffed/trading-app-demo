@@ -14,6 +14,11 @@
 
 Every value was read on an official FTMO page or document on 15 December 2026. Third-party pages were used only to find the official ones. Where a page is built by JavaScript, the value was read from the data the page loads, and the "How read" column says so.
 
+**17 December:** every read in this table was made by fetch, by the audit and its agents, so it is automated under FTMO's terms 9.4.6 as 07b reads them.
+- The values are **unverified** until the operator reads them by hand, or captures them from the platform.
+- 07b lists the one page to read and the January capture.
+- The "Symbols data" rows came from the pin, whose raw file is deleted.
+
 | Rule | Value | Source | How read | Differs from the repo |
 |---|---|---|---|---|
 | Profit target | Phase 1 (Challenge): +10% of the initial balance. Phase 2 (Verification): +5%. Met when the balance is above the target with all positions closed. No target on the funded account | https://ftmo.com/en/trading-objectives/ (2-Step tab) | page | no |
