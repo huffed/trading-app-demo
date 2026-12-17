@@ -1,0 +1,16 @@
+{
+  "//": "The new engine's own settings (VERDICT P17): the root's, plus the strict flags the rest of the tree takes once the old engine is deleted. make typecheck runs tsc -p on this file; src/bench/strict-flags.test.ts fails if a flag is dropped.",
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "incremental": false,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "useDefineForClassFields": false
+  },
+  "include": ["./**/*.ts"]
+}

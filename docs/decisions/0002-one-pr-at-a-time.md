@@ -1,6 +1,6 @@
 # 0002 — One PR at a time against `dev`; no stacked PRs
 
-**Date:** 2026-10-30 · **Status:** active · **Phase:** B close-out, operator decision 2026-10-30.
+**Date:** 2026-10-30 · **Status:** active, amended by [0018](0018-bench-integration-branch.md) for the branch `feat/bench` · **Phase:** B close-out, operator decision 2026-10-30.
 
 ## Decision
 
