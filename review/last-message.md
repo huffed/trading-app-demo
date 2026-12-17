@@ -1,127 +1,144 @@
-I see no reason against stopping the five's new trades. But no single statement does only that, so I ran none, and the choice is question 1 below.
+**Both ARB algorithms are flat.** Their positions closed at their stops on 16 December at 16:00 UTC, by the engine. So their pause waits only for your word: question 1 below.
 
-**Parity events, read at about 09:45 UTC: none.** There has been no pause, halt, open or close since 15 December. The two ARB positions are still open.
+**Parity events.** Read at 12:27 and at 13:45 UTC:
+- the ARB pair's two stop-outs on 16 December, at −$440.72 and −$435.79. Both filled below the 3,626.07 stop, by $8.26 and $6.29;
+- nothing else: no open, halt or auto-pause, and no `scan_overdue` row since the pause.
 
-**Pushed:**
-- to `review/skeptical-audit-2026-10`: `d971046` (section 1), `ca11f3a` (sections 3 and 4), `e56a54a` (section 2) and `41e5125` (07 §13);
-- B18, on `feat/b18-hand-worked-trades` from `dev`, at `eb7f77a`.
+**Pushed to `review/skeptical-audit-2026-10`:**
+- `a0e240f`: section 1;
+- `d56b6d0`: section 2 and the capture list;
+- `dc6bcb0`: 07 §13 F25–F28 and D11;
+- `d4502b0`: section 4;
+- `0761ae3`: section 5's draft;
+- `1e05bf5`: the first review's fixes;
+- `e59025f`: the second review's findings, stated and withdrawn where they apply;
+- the last commit: this message.
 
-There is no PR yet. The B18 worktree has no install, so the commit hooks did not run there.
+B18 is on `feat/b18-hand-worked-trades` at `e2aba39`, with no PR. That worktree has no install, so its commit hooks did not run.
 
-**1. Stopping the five** (VERDICT §1, §6 and §7, dated additions). From the code at `dev`'s head:
-- **`status = 'paused'`** orphans the two open positions, because the manage job only takes positions whose algorithm is active.
-- **Auto-pausing the five watchlist rows** stops entries. The manage job keeps running the same exit function on the positions every 5 minutes. It also:
-  - stops the scan's daily-loss halt. That halt cannot trip on these positions (each loses about $420 at its stop; the halt is at $4,000);
-  - stops the scan's heartbeat. The dead-man's scan check then fails and pushes to your phone on every run, and the heartbeat writes 60 `scan_overdue` rows an hour;
-  - stops the scan's quotes. The quota no longer runs out, so exits fill at quotes, not bar closes.
-- **A rules change** would be improvising: a zero fails the validator.
-- **The fence.** I recorded that 0017 is not built, and that no PR touches a file the five execute until the pause.
-  - My reading: the verdict now lands on `dev` after the pause, because 0015 alone would let a marked PR change an executed file.
-  - Overrule me if you want it earlier.
+**1. Three of the five are paused** (VERDICT §1, §6 and §7, additions of 17 December; ledger row `2026-12-17T12:27:33Z`).
+- **The statement.** `status = 'paused'` on 824b6e40, 52e911a6 and 6cea13b6, guarded so that it cannot touch an algorithm with an open position. Expected 3 rows; returned 3, at 12:27:33 UTC.
+- **I named the three ids.** The same guard over all five would have returned 5, because the ARB pair was already flat, and you kept their pause for your own word.
+- **What reads `status`, checked first,** at `dev` `4b9a6bd`. None gets worse with three paused:
+  - the heartbeat counts and checks active algorithms only;
+  - the dead-man's checks take the two ARB scans, or `cron_idle` when none is active;
+  - `deploy.sh` needs `stale_count` 0;
+  - the daily summary reads the kill switch's file, and its paused-pairs count takes active algorithms only.
+- **After the 12:30 scan:** only the ARB pair scans, the manage ticks run, and there is no `scan_overdue` row.
+- **At the full pause,** the heartbeat answers `idle` with `stale_count` 0 and both crons write `cron_idle`, so the alarms and deploys stay quiet. Dev-setup's check of today says the same.
+- **My table of 16 December** named the `scan_overdue` rows but missed what they do to deploys. Dev-setup's trace was right.
 
-**2. FTMO's quotes (section 3).**
-- **07b was wrong.** The Symbols page does show live quotes, from FTMO's own tick stream. I confirmed it by reading the page's files as text. 07b and R4.6 are corrected.
-- **FTMO has no separate website terms.** The Challenge Terms and Conditions govern the site. Clause 9.4.6 forbids "automated means to view, display or collect information available through" it, and clause 9 survives termination.
-- **So there is no logger on the stream.**
-- **The same clause reaches my own `curl` reads,** including the pin of 15 December, which sits in this public repository (question 2). From now on the audit reads nothing on ftmo.com by script.
+**2. FTMO's pin, and the capture list** (07b).
+- **The raw file is deleted,** and its manifest and hash are kept. The hash still checks from history at `6741301`. There was no force-push.
+- **Recorded as automated, with their figures unverified:**
+  - the browser readings of 18 November and 16 December;
+  - the pin;
+  - **and also my own fetches behind 07a §1, and the terms PDF,** which the same reading of 9.4.6 reaches.
 
-**3. Section 4.**
-- **10 July, ruled as you leaned.**
-  - The window starts at the Sunday reopen, 12 July 22:00 UTC.
-  - 10 July is in-sample, and no pin is rewritten.
-  - **No published number changes.** Round 1 used pins that end before 10 July, and all ten backtest trades in the window entered on or after 10 August.
-- **The broker connection.**
-  - There are seven MetaApi rows, all on FTMO-Demo. Each one's last error is MetaApi's 404, "account not found".
-  - The five's row holds a good snapshot with no date on it. Its last probe failed on 25 October at 06:00 UTC.
-  - Nothing has been probed since 25 October at 12:00 UTC, because the script skips rows with a 404.
-  - The newest dated success is 29 June 2026.
-- **`scripts/broker-spread-samples.jsonl`** is not in the main checkout. It is gitignored, and the sampler is in neither crontab.
-- **R7.4:** your ruling is in 07.
-- **The four reads are done,** and folded into CAL and MM.
-  - Gold settles at 13:29–13:30 New York.
-  - Silver (13:24–13:25) and platinum (13:03–13:05) fall off the 30-minute grid, so MM uses 5-minute bars for those two.
-  - The Tokyo close was 15:00 until 1 November 2024 and has been 15:30 since 5 November.
-  - Baltussen et al.'s predictor includes the overnight. Their gold R² of 0.25% is worth about μ/σ 0.04 a trade before costs, which is less than the costs. So CAL is even less of a candidate than drafted.
-  - Li et al.'s out-of-sample R² is negative for all four indices.
-  - **Still to read for MM:** Baltussen et al.'s equity-index rows, and what FTMO's JP225 prices from.
-- **MM's cost screen.** A market leaves if its round-trip cost exceeds 0.10 of its window's σ. Both figures come from the spread table, fixed before any return. 0.10 is the median published gross effect.
+  They are labelled where they are used: 02a, 06, 06a, 07 R2.4 and R4.2, 07a §1, D11, MM, and VERDICT's item 5.
+- **The January capture** (07b, "The January capture"):
+  - **MT5,** a Swing trial in USD at $100K if it is offered. Screenshots of the account details, and of the platform clock beside a UTC clock.
+  - **The Specification window** for 7 symbols: gold, silver, platinum, US500, GER40, UK100 and JP225. Tier 2 (at most about 20 more) follows section 5's queue. The rows I need are listed, including volume step and minimum, 3-days swap, stops level, margin and sessions.
+  - **One demo trade, needed:** 1.00 lot of gold, held about a minute at 10:00–12:00 New York, with the Deals view of both fills. It settles the commission's basis.
+    - Optional: the same in EURUSD.
+    - Optional: a 0.10-lot gold long held Tuesday to Thursday, to see the swap's unit, its time and the triple night.
+  - **Market Watch readings,** for scaling OANDA's spread table:
+    - each one is a screenshot of MT5's Market Watch beside OANDA's practice quote list, three shots 15 seconds apart;
+    - at 01:15, 03:15, 10:00, 11:15, 13:10, 15:45, 16:25 and 18:10 New York;
+    - on Tuesday to Thursday of one January week (19–21 January looks clear; I check the week you pick against the calendars);
+    - the least that works: two days, without 01:15. Keep 18:10, the reopen.
+  - **The screenshots show your login,** so they stay out of this public repository: the protected store, or your own files.
+  - **One page to read by hand, when convenient:** FTMO's Trading Objectives, 2-Step tab. It verifies 07a §1's rules.
 
-**4. The pass lines redesigned (section 2):** 07a §3 is rewritten, and the simulation is `review/scripts/07a-evidence-design.ts`. Everything is in annualised Sharpe ratio (SR).
-- **The lines.**
-  - **W**, worth trading, is 1.0.
-  - **H**, what the hold-out can detect, is 2.487/√(hold-out years), which is 0.88 for gold.
-  - **K**, the in-sample kill, is the higher of the two: 1.0 for gold.
-- **In-sample:** stop if the 90% upper bound is below K, which for gold means an estimate below 0.62.
-  - **This is my departure from your wording.** The estimate itself would kill half of the rules that sit exactly at the line.
-- **Hold-out:** the proof. Its lower bound must be above 0.
-- **Forward test,** at least 6 months and 50 bets:
-  - parity;
-  - stop if the recent 90% upper bound falls below 1.0. "Recent" means the forward test, plus the locked windows for the final candidate;
-  - the pooled out-of-sample lower bound must stay above 0.
-- **Results** (20,000 runs a cell):
+**3. B18 to T24** (`docs/bench/b18-hand-worked-trades.md`; 26 cases from 07 alone).
+- **What the cases cover:**
+  - Friday and holiday refusals at the fill instant;
+  - every exit type, long and short;
+  - gaps at a news bar, through a target, and an entry after the weekend gap;
+  - the October split week;
+  - sizes under and at the minimum, and at the margin limit;
+  - a stop touched only while FTMO is closed (T23: +$2,080.45 with 5-minute bars against −$1,021.81 without);
+  - a price exit against a time exit.
+- **Checked:** each figure by a scratch calculator outside the repository.
+- **Dates:** all in-sample, so the fixture passes the pin format's protected-period guard.
+- **D11's exit moved to 16:30,** and its drift hours now start with the 18:30 bar (T11 works it).
+- **New findings, in 07 §13:**
+  - **F25:** a news jump inside a bar fills the stop at its level. Bars cannot tell this from a gap, which is the 4 September case. Fix: R2.10 keeps separate slippage rows for half-hours with a payrolls, CPI or Fed release, so R4.5's calendar is needed for those three by any rule that holds across one.
+  - **F26:** an entry whose stop is already passed at the fill, or nearer than the stops level, is refused and logged, as MT5 would.
+  - **F27:** in floating point, 0.29 ÷ 0.01 rounds down to 0.28 lots. Size arithmetic must be exact.
+  - **F28:** the margin in use is taken at each position's current price (unverified until the capture).
+- **For dev-setup:**
+  - F25–F28 change B6 to B8 and R2.10;
+  - F26 adds the stops level to B4;
+  - F8 and F9 are decided (the balance at the decision; R_fill);
+  - B18's fixture follows the pin format: mid M30 and M5 bar files plus the test spread table.
+- **The blinding:** I read only `src/bench/pins/README.md` and `src/bench/README.md` at `dccb311`, and no code.
 
-  | | New design | Withdrawn lines |
-  |---|---|---|
-  | True SR 1.0 reaches your decision | 71% | about 0 |
-  | True SR 1.5 reaches it | 96% | 1.6% |
-  | No edge, per direction, given it reached the hold-out | 3% | about 0 |
-  | No edge, if the in-sample were clean | 0.05% | — |
+**4. The pass lines: your two questions, two reviews, and a problem that predates today** (07a §3, "Addition, 17 December").
+- **The first review** (fresh context) found three Highs of mine. I fixed them:
+  - W was set above my own "worth trading" definition: the grid cells were upper bounds, not the threshold;
+  - the recency leg's benefit was misstated;
+  - the funded account's edge check looked again and again at 90%, which stopped 29–41% of true SR 1.0 rules. It now spends α at 50, 100, 200, 400 and 800 live bets, and stops 6.4% of them.
+- **The second review** found three more Highs. Under decision 0013 there is no third pass, so they are stated at the top of the addition, and **my recommendations on W and the leg are withdrawn:**
+  - **W per registration** lowers W for fast rules: 0.55 at 40 a month against 0.92 at 15 (σ 1.0). It raises W above 1.0 for slow ones: above 1.55 at 5 a month, where D4's and D11's cells A (6–20 a month) sit. So it is not the "fewer false kills" I claimed.
+  - **The leg's "clean" figure (83% of no-edge stopped)** counts runs the in-sample kill already stops. Read after the in-sample kill, the leg adds little unless the years before it are strong.
+  - **The deepest one, which predates today:** gold's hold-out, 2007–2014, lies inside the published samples of all four drafts:
+    - D11 and D4: Donati and Jung, 2001–2018;
+    - CAL and MM: Baltussen et al., to 2020.
 
-- **Across directions,** at least one no-edge rule gets through 9% of the time with 3 directions, 14% with 5 and 26% with 10.
-- **From registration to decision:** 6 to 9 months.
-- **Where it is weaker:**
-  - No-edge rules get through, as above.
-  - A true SR of 0.5, which is not worth trading, gets through 11% of the time.
-  - The proof rests on 2007–2014. An edge that has gone since then is caught only about 40% of the time in 6 months.
-  - Similar directions share their luck.
-- **I judge it acceptable on your costs,** with two guards:
-  - the hold-out count goes with every decision;
-  - the edge check keeps running on a funded account.
-- **The four drafts' lines and kill tables are revised.**
+    The authors searched those years. A no-edge effect found that way passes the hold-out about half the time (the reviewer's estimate, not simulated), not 5%. **So for published effects the hold-out is not the proof §3 says it is.** Their proof has to come from the years after their samples. That is question 3.
+  - Also open: a floating-point bug in §2's challenge model (`balance >= 1.1 * B0` fails at exactly $110,000), which biases the σ 1.0 no-edge rows a little.
+- **What stands: six months, at a 50-bet floor with parity.**
+  - **For a constant edge the length barely matters:** true SR 1.0 reaches the decision 71–72% of the time at every length, and a no-edge rule 3.2% against 2.9%, given the hold-out (15 a month).
+  - **For an edge gone after the data on disk,** the case the forward check exists for, six paper months catch 6 to 12 points more: 23% against 16% at 15 a month.
+  - **So your condition holds for constant edges, not for a recently gone one** (question 2).
+  - The forward test runs past 50 bets until parity has seen each kind of event the rule meets monthly: weekend holds, rollovers, reopen fills, a Friday refusal and a month-end.
+- **Paper months against a small account's:**
+  - **Paper buys parity before FTMO sees a trade.** A bug that enters in the two hours before the Friday close breaks FTMO's rules, so it risks the account standing, not just the fee.
+  - **Paper buys every candidate at once,** each run in full.
+  - **The small account buys FTMO's own fills,** which nothing else can give now.
+- **Also fixed:**
+  - H takes the in-sample's VIF, and every bound uses the same bootstrap error;
+  - the decision reads §2's tables at the pooled estimate and at its lower bound;
+  - stale lines are marked;
+  - correlated passes make "at least one" less likely, not more.
 
-**5. B18 is under way.** 7 cases are worked to the cent from 07 alone (`docs/bench/b18-hand-worked-trades.md`), and 17 more are planned. I have not read dev-setup's bench code, and will not until B18 is matched against it.
+**5. Where section 5 stands:** a draft is pushed (`review/08b-queue-under-the-new-lines.md`).
+- **How it was made:** the reading was a research agent's on my brief. I rechecked its arithmetic, not its papers.
+- **No single daily or multi-day effect is expected to reach SR 1 net on FTMO:**
+  - the three that did in their papers have since gone or reversed: the overnight drift after 2020, the pre-FOMC drift after 2015, the FOMC cycle in 2017–2021;
+  - FTMO's swaps cost about 0.2 SR a market a year beyond the interest rate, which sinks multi-day effects and carry;
+  - swap-free effects held within one session barely clear the spread.
+- **The best, central net SR:** turn of the month on indices 0.3; MM 0.2; D4's direction 0.2.
+- **A portfolio of the survivors** reaches about 0.3–0.4 decayed, and 1.2–1.5 at the papers' sizes. The in-sample, mostly after publication, tests the decay before a hold-out is spent.
+- **The second review's H3 applies here too:** of 08b's candidate members, only the turn of the month (sample to 2005) has a clean hold-out.
+- **Of the four:**
+  - **CAL: no,** not even as a calibration: t of about 2 even if the bench is right;
+  - **D11: not alone;**
+  - **D4 and MM: as members of one portfolio registration.**
+- **A portfolio as one registration** is drafted as a proposed 07 R6.4:
+  - the daily unit is the sum of the members' R, with zero days;
+  - equal risk in annual volatility;
+  - the hold-out is the span all members cover;
+  - one trial, which spends every member's hold-out.
+- **Still open:**
+  - FTMO's figures, which wait for January;
+  - OANDA's index history depth;
+  - the turn of the month after 2008.
+- **The per-market swap table is not in the public file,** for the pin's reason.
 
-**What B18 has found in 07 so far:** 24 findings, in 07 §13, each with its fix. The main ones:
-- **07 never says when an entry fills.** My fix: the next bar's open.
-- **It never says how risk becomes lots, or what R is.**
-  - Three formulas for R exist in the old code.
-  - In T06 two of them differ by 0.13R.
-- **There is no slippage requirement,** though D4 and MM refer to one.
-- **The commission's basis and the swap's mechanics are unspecified:**
-  - per fill or per round trip;
-  - the rollover at 17:00 New York;
-  - the triple-swap weekday, which FTMO's data lacks.
-- **FTMO's break (16:50–18:05) is not the data's (17:00–18:00).**
-  - There is no bar at FTMO's reopen.
-  - OANDA's bars include minutes when FTMO is closed.
-  - My fix: 5-minute bars around the break.
-- **D11's 16:45 exit and 18:05 start fall inside 30-minute bars.** D11 must change before registration.
-- **Smaller gaps:**
-  - which spread applies to a bar longer than half an hour;
-  - how half-spreads are rounded;
-  - the margin check's price;
-  - whether R2.6 looks at the decision or the fill.
-
-**For dev-setup:**
-- F1, F4, F6–F9, F11, F23 and F24 change B6 to B8.
-- B4 gains two unverified fields.
-- B4 also planned its specifications from the FTMO pin, which question 2 affects.
-
-**Not reviewed:** today's 07a §3, the drafts and 07 §13 had no skeptical-reviewer pass.
+**Not reviewed:** 08b, 07b's capture list, B18's T07–T24 and 07 §13 F25–F28 had no skeptical-reviewer pass. Only 07a §3 and its scripts did.
 
 BLOCKED ON YOU
-1. Which statement stops the five's new entries? Recommended: auto-pause their five watchlist rows.
-   - This keeps both positions under the engine's exit function.
-   - It costs dead-man phone pushes until the pause, the scan's daily-loss halt (which cannot trip on these positions), and the bar-close fallback (exits fill at quotes).
-   - The statement: `update algorithm_watchlist set auto_paused = true, auto_paused_at = now(), auto_paused_reason = 'operator 2026-12-16: no new entries until the pause' where ticker = 'XAU/USD' and auto_paused = false and algorithm_id in ('1ebdce3d-4ab9-4e30-b5d3-075942b7cf69','f4b56c3a-ff61-4233-a6da-224b39e1668a','824b6e40-042a-49fa-8d80-61e1e92f6d79','52e911a6-b4ed-4507-b0a3-5414e40ec16c','6cea13b6-86fb-41f6-9f2c-6bef47541a6a') returning id, algorithm_id, auto_paused, auto_paused_at;`
-   - It should return 5 rows. I stop on any other count, and write the ledger row.
-   - The alternative: pause the three flat algorithms now. The two holders could then enter again after their close, until each is paused.
-2. What happens to the FTMO symbol pin, which sits in this public repository? Recommended: delete the raw file in a new commit now, and keep its manifest and hash.
-   - Clauses 9.4.3 and 9.4.5 bar copying and reproducing FTMO's content.
-   - The file stays in git history. Removing it from history means a force-push of this branch, which I would do only if you say so.
-   - Dev-setup's B4 then needs another source for the specifications: you, reading the page by hand, or the platform with an account.
-3. Which R do the statistics use? Recommended: R_fill, net P&L ÷ (|fill − stop| × lots × contract), with R_nom, net ÷ the risk planned, reported beside it.
-   - 07 §13 F9 has the detail.
-   - Sizing on the balance at the decision (F8) stands unless you say otherwise.
+1. The ARB pair's pause: both are flat. Do you authorise it? Recommended: yes, as one decision-0012 statement.
+   - The statement: `status = 'paused'` on 1ebdce3d-4ab9-4e30-b5d3-075942b7cf69 and f4b56c3a-ff61-4233-a6da-224b39e1668a, guarded against an open position. 2 rows expected; I stop on any other count.
+   - Then the record is pinned and the forward test reported once more.
+   - If either opens a position before your answer, I say so and we wait again.
+2. Is the forward test's floor 50 bets with parity, or 6 months? Recommended: 50 bets, with parity covering the rule's monthly events.
+   - For a constant edge the length barely matters.
+   - For an edge gone after the data on disk, 6 months catch 6 to 12 points more (23% against 16% at 15 a month). The funded check, now with a spending boundary, carries the rest on FTMO's fills.
+3. For a published effect whose sample covers 2007–2014 (all four drafts), where does the proof come from? Recommended: the years after its published sample, registered and read once, instead of the hold-out.
+   - The hold-out stays the proof only for effects whose sample ended before 2007, such as the turn of the month.
+   - I redesign and simulate the legs on that basis, with W and the recency leg settled inside it, and it gets a fresh review before it decides any kill.
 
-Next action: B18's remaining cases (T07–T24). I continue on your next message. The statement waits for your answer to question 1.
+Next action: on your answers, the ARB pause statement, the record pinned and the forward test reported; then the legs redesigned for published effects, with §2's floating-point bug fixed and re-run. B19 and B13–B15 follow, as dev-setup's order allows. I start on your next message.
