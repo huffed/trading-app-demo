@@ -6,7 +6,7 @@
 
 The Lows are fixed too: a fetch before reading the squash, ` (#n)` kept in the squash subject, a wait for green after `gh pr ready`, and the attribution check before a unit goes on. Milestone 1's whole-diff review reads these fixes again.
 
-**Two more units for milestone 1, neither needing anything from you:**
+**Three more units for milestone 1, none needing anything from you:**
 - **The grid test now reads gold's pins through B3's registry,** which checks every byte, instead of through its own loader.
   - Its review found nothing Critical, High or Medium.
   - `make check` passed: 180 files, 4,264 tests.
@@ -16,8 +16,12 @@ The Lows are fixed too: a fetch before reading the squash, ` (#n)` kept in the s
   - DEV_SETUP §7, §11 and §21 name those steps.
   - Item (3) is withdrawn: a reviewer can run `make typecheck`, which includes the bench's strict step. The first review checked this, and I confirmed it in the allowlist.
   - Its review found no Critical or High, and one Medium, now fixed: the test matched `make check`'s line as text, so `lint-shell` stood in for `lint`. It now reads the prerequisites as words, and I ran the review's three sample lines through the new parse: only the real line passes.
-  - Four one-line Lows are fixed. A longer one is recorded as D-54 (5): the CI check finds the two lines anywhere in `ci.yml`, not in the required job, and would not see a `continue-on-error`.
-  - `make check` passed before the fixes (180 files, 4,267 tests) and is running again on `2ece540`.
+  - Four one-line Lows are fixed. `make check` passed after the fixes (180 files, 4,267 tests), and the unit is on `feat/bench` at `2ece540`. The closure check there still shows only the Makefile, and #366's body is updated.
+- **D-54 (5),** the review's longer Low:
+  - The CI check found the two lines anywhere in `ci.yml`, not in the required job, and could not see a `continue-on-error`.
+  - It now reads the required job's text, needs both steps in it, and refuses `continue-on-error`, `if:`, `MAKEFLAGS` and a `PNPM` override.
+  - I ran those checks on the real file and on six broken copies; only the real file passed.
+  - Its review and `make check` are running on `155f5bd`.
 
 `dev` is unchanged at `4b9a6bd`, so the window sheet stands. The audit has not moved since `f6fd2c0`.
 
@@ -30,5 +34,5 @@ BLOCKED ON YOU
 2. If you choose the audit's watchlist auto-pause to stop new entries, will you have it run only after Saturday's deploy has verified (step 2b), or after the window?
 
 Next action: mine, then yours.
-- **Mine:** once `make check` passes on `2ece540`, I put the D-54 unit on `feat/bench` and update #366.
+- **Mine:** when D-54 (5)'s review and `make check` are back, I fix what they find, put the unit on `feat/bench`, and update #366.
 - **Yours:** B4, the last unit of milestone 1, starts from your answer to question 1. M2's first unit, the intent and trade-record types, waits for your choices on F8 and F9 (the audit's question 3).
