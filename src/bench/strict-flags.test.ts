@@ -79,12 +79,12 @@ function recipeOf(makefile: string, target: string): string[] {
   return recipe;
 }
 
-/** One job of a workflow: its `  <job>:` line up to the next line indented two spaces or less. */
+/** One job of a workflow: its `  <job>:` line up to the next key indented two spaces or less (a comment is not one). */
 function jobText(workflow: string, job: string): string {
   const lines = workflow.split("\n");
   const start = lines.indexOf(`  ${job}:`);
   if (start === -1) throw new Error(`the workflow has no job ${job}`);
-  const end = lines.findIndex((line, index) => index > start && /^ {0,2}\S/.test(line));
+  const end = lines.findIndex((line, index) => index > start && /^ {0,2}[^\s#]/.test(line));
   return lines.slice(start, end === -1 ? undefined : end).join("\n");
 }
 
@@ -168,9 +168,12 @@ describe("the strict steps reach every file and keep running (D-54)", () => {
     const checks = jobText(ci, "checks");
     // The check protect-dev requires is named after this job (docs/DEV_SETUP.md §12).
     expect(checks).toMatch(/^ {4}name: lint · typecheck · test · build$/m);
-    expect(checks).toMatch(/^ {6}- run: make lint$/m);
-    expect(checks).toMatch(/^ {6}- run: make typecheck$/m);
-    // A skipped or tolerated step, make told to ignore errors, or $(PNPM) replaced.
+    // Each step is the one key, with no continuation line (`|| true`), env, shell or if under it.
+    expect(checks).toMatch(/^ {6}- run: make lint\n(?! {7})/m);
+    expect(checks).toMatch(/^ {6}- run: make typecheck\n(?! {7})/m);
+    // A skipped or tolerated step, make told to ignore errors, or $(PNPM) replaced. In CI this
+    // test runs inside the job it checks, so an edit that silences the whole job silences it
+    // too; a local make check and review catch those (D-54).
     expect(checks).not.toMatch(/continue-on-error|^ +(?:- )?if:/m);
     expect(ci).not.toMatch(/MAKEFLAGS|^ +PNPM:/m);
   });
