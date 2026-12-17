@@ -303,3 +303,13 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
   - one gold demo trade for the commission's basis;
   - Market Watch readings paired with OANDA's at the same second, at 8 New York times on 3 days;
   - one page to read by hand.
+- **B18 to T24** (on `feat/b18-hand-worked-trades`):
+  - 26 cases worked from 07 alone, each figure checked by a scratch calculator outside the repository.
+  - New findings in 07 §13:
+    - F25: a news jump inside a bar;
+    - F26: an entry whose stop is already passed, or inside the stops level;
+    - F27: exact arithmetic for size;
+    - F28: the margin in use.
+  - The operator's choices for F8 and F9 are recorded.
+  - D11's exit moves to 16:30, and its drift hours start with the 18:30 bar.
+  - Read as the blinding allows: dev-setup's pin format and the bench README at `dccb311`. No bench code was read.

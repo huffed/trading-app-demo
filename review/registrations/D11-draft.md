@@ -26,13 +26,12 @@
 
 **Target.** Entry plus 1.5 × the stop distance (1.5R).
 
-**Time exit.** Flat at 16:45 New York, at the bid, if neither the stop nor the target has been hit. No position is held through FTMO's 16:50 to 18:05 break, a weekend or a swap rollover.
+**Time exit.** Flat at 16:30 New York, at the 16:30 bar's open bid, if neither the stop nor the target has been hit. No position is held through FTMO's 16:50 to 18:05 break, a weekend or a swap rollover.
 
-**To settle before registration (07 §13, F11 and F23, found by B18 on 16 December).** 16:45 and 18:05 are not on the 30-minute grid. The 16:45 exit falls inside the 16:30 bar, and the 18:05 reopen inside the 18:00 bar. So either:
-- the exit becomes 16:30 and the drift hours start with the 18:30 bar, on 30-minute bars; or
-- the registration names 5-minute bars for those half-hours.
-
-The choice is made before any data is read.
+**Settled on 17 December (07 §13, F11 and F23; the operator).** The draft's 16:45 and 18:05 were not on the 30-minute grid.
+- **The exit moves to 16:30.**
+- **The drift hours start with the 18:30 bar,** on 30-minute bars. No 5-minute bars are needed.
+- Made before any data is read. B18's T11 works this exit.
 
 **A bar that holds both the stop and the target:** the stop, unless finer pinned bars settle it (07 R2.2).
 
@@ -46,8 +45,8 @@ The choice is made before any data is read.
 | Stop | 1.0 × ATR | The lower end of 06a D11's "1 to 1.5 × M30 ATR" (a round number) |
 | Target | 1.5R | 06a D11 |
 | Entries a session | at most 2 | 06a D11 |
-| Time exit | 16:45 New York | FTMO's daily break starts at 16:50 New York (07a §1); five minutes before it |
-| Drift hours (cell A) | 18:05 to 02:30 New York, and from the LBMA PM auction (15:00 London) to 16:45 New York | 18:05 is FTMO's reopen. 02:30 New York and the PM-auction turn are the published session pattern (Donati and Jung 2019, positive drift 18:00 to 02:30 and from the PM fix to 17:00; 08 §2–§3) |
+| Time exit | 16:30 New York | The last 30-minute bar that opens before FTMO's 16:50 break (07a §1; 07 §13 F11) |
+| Drift hours (cell A) | From the 18:30 bar to 02:30 New York, and from the LBMA PM auction (15:00 London) to 16:30 New York | The 18:30 bar is the first 30-minute bar that opens after FTMO's 18:05 reopen. 02:30 New York and the PM-auction turn are the published session pattern (Donati and Jung 2019, positive drift 18:00 to 02:30 and from the PM fix to 17:00; 08 §2–§3) |
 | Costs | the bench's cost model: the spread table by time of week (07 R2.1), FTMO's 0.0014% commission a side, slippage on stops as the bench sets it | 07 R2.1, R2.4; 07a §1 |
 
 ## Cells
@@ -55,7 +54,7 @@ The choice is made before any data is read.
 | Cell | Entry hours | Primary |
 |---|---|---|
 | **A** | Drift hours only (above) | **yes** |
-| B | Any hour from 18:05 to 16:45 New York | no |
+| B | Any hour from the 18:30 bar to 16:30 New York | no |
 
 **Trial ledger:** +2.
 
