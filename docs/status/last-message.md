@@ -1,6 +1,6 @@
-**`dev` is merged into `feat/bench`: `e0ae22a`, pushed.** `make check` passed on it: 180 test files, 4,268 tests passed and 32 failed as expected, lint within budget. Its one review was clean. CI is running on the push.
+**CI is green on `feat/bench` at `e0ae22a`** (ci and fence).
 
-Still running: the agent fixing B4's code after its first review. When it is back, B4 gets review 2 and is rebased onto `e0ae22a`.
+Still running: the agent fixing B4's code after its first review. It is on its last lint and typecheck pass. Meanwhile I added DEBT row D-56 for the two Lows that wait: the accessors do not check the spec they are given, and the one-value fields are checked only by their types. The row is in B4's worktree, uncommitted. When the agent is back, B4 gets review 2 and is rebased onto `e0ae22a`.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
