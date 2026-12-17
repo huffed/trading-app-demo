@@ -50,11 +50,27 @@ function codeFilesUnder(dir: string): string[] {
     .sort();
 }
 
+/** The index of the one line that defines `target`: make runs the last of several, so several are refused. */
+function ruleLine(lines: readonly string[], target: string): number {
+  const starts = lines.flatMap((line, index) => (line.startsWith(`${target}:`) ? [index] : []));
+  const [only, ...others] = starts;
+  if (only === undefined || others.length > 0) {
+    throw new Error(`the Makefile defines ${target} ${String(starts.length)} times, not once`);
+  }
+  return only;
+}
+
+/** A Makefile target's prerequisites, the words before any `#` on its rule line. */
+function prerequisitesOf(makefile: string, target: string): string[] {
+  const lines = makefile.split("\n");
+  const [words = ""] = (lines[ruleLine(lines, target)] ?? "").slice(target.length + 1).split("#");
+  return words.trim().split(/\s+/);
+}
+
 /** A Makefile target's recipe lines, each without its leading tab. */
 function recipeOf(makefile: string, target: string): string[] {
   const lines = makefile.split("\n");
-  const start = lines.findIndex((line) => line.startsWith(`${target}:`));
-  if (start === -1) throw new Error(`the Makefile has no target ${target}`);
+  const start = ruleLine(lines, target);
   const recipe: string[] = [];
   for (const line of lines.slice(start + 1)) {
     if (!line.startsWith("\t")) break;
@@ -119,6 +135,10 @@ describe("the strict steps reach every file and keep running (D-54)", () => {
   ])("%s takes in every code file under %s", (config, dir) => {
     const taken = parseConfig(join(REPO, config)).fileNames.map((file) => relative(REPO, file));
     expect(taken.sort()).toEqual(codeFilesUnder(dir));
+    // Taken in is not type-checked for JavaScript (no checkJs) or a .d.ts (skipLibCheck).
+    expect(
+      taken.filter((file) => !/\.(?:ts|tsx|mts|cts)$/.test(file) || file.endsWith(".d.ts"))
+    ).toEqual([]);
   });
 
   it("make typecheck and make lint run the strict steps, make check runs both, and so does CI", () => {
@@ -129,7 +149,9 @@ describe("the strict steps reach every file and keep running (D-54)", () => {
     expect(recipeOf(makefile, "lint")).toContain(
       "$(PNPM) exec eslint --config eslint.config.strict.mjs --no-ignore --max-warnings 0 src/engine src/bench"
     );
-    expect(makefile).toMatch(/^check: .*\blint\b.*\btypecheck\b/m);
+    expect(prerequisitesOf(makefile, "check")).toEqual(
+      expect.arrayContaining(["lint", "typecheck"])
+    );
     const ci = readFileSync(join(REPO, ".github/workflows/ci.yml"), "utf8");
     expect(ci).toMatch(/^ +- run: make lint$/m);
     expect(ci).toMatch(/^ +- run: make typecheck$/m);
