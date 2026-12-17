@@ -32,7 +32,7 @@ pnpm only. Node is pinned by `.nvmrc`. `pnpm build` and `make check` before ever
 
 ## Git
 
-- `dev` is the integration branch and what the VPS deploys; protected by the `protect-dev` ruleset (PR required, three CI checks, linear history). `main` is sorted out in Phase D.
+- `dev` is the integration branch and what the VPS deploys; protected by the `protect-dev` ruleset (PR required, three CI checks and `live-path fence`, linear history). `main` is sorted out in Phase D.
 - **One concern per PR against `dev`, squash-merged.** Several independent PRs may be open at once. Never stack PRs: a dependent change waits for its base to merge, then rebases (`docs/decisions/0002`).
 - Branch names `tooling/…`, `feat/…`, `fix/…`. PRs under ~500 lines. Every PR updates the docs it affects (`docs/DEV_SETUP.md` for tooling, `docs/DEBT.md` for debt it adds or removes, `docs/decisions/` for a choice).
 
