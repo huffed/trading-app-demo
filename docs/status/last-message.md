@@ -15,7 +15,7 @@ The Lows are fixed too: a fetch before reading the squash, ` (#n)` kept in the s
   - The strict-flags test now fails if either strict tsconfig misses a file, or if `make` or CI stops running the strict steps.
   - DEV_SETUP §7, §11 and §21 name those steps.
   - Item (3) is withdrawn: a reviewer can run `make typecheck`, which includes the bench's strict step. The first review checked this, and I confirmed it in the allowlist.
-  - Its review and `make check` are running.
+  - `make check` passed: 180 files, 4,267 tests, three of them new. Its review is running.
 
 `dev` is unchanged at `4b9a6bd`, so the window sheet stands. The audit has not moved since `f6fd2c0`.
 
@@ -28,5 +28,5 @@ BLOCKED ON YOU
 2. If you choose the audit's watchlist auto-pause to stop new entries, will you have it run only after Saturday's deploy has verified (step 2b), or after the window?
 
 Next action: mine, then yours.
-- **Mine:** when the D-54 unit's review and `make check` are back, I fix what they find, put the unit on `feat/bench`, and update #366.
+- **Mine:** when the D-54 unit's review is back, I fix what it finds, put the unit on `feat/bench`, and update #366.
 - **Yours:** B4, the last unit of milestone 1, starts from your answer to question 1. M2's first unit, the intent and trade-record types, waits for your choices on F8 and F9 (the audit's question 3).
