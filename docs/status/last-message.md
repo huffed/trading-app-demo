@@ -1,8 +1,6 @@
-**Milestone 1's `dev` merge passed its one review: no Critical, High or Medium.**
-- The reviewer checked `CLAUDE.md` against both parents: the resolution adds no text of its own, and every line comes whole from one side.
-- The auto-merged `DEBT.md`, `DEV_SETUP.md` and decisions index keep both sides whole. Nothing the bench wrote is made untrue by #364 or #365.
-- **One Low, older than the merge:** D-54 sent its tolerated gap to D-48, which does not list it. I fixed it in the B4 unit with one line: the gap stays tracked in D-54 until D-48 lists it.
-- **Still running:** `make check` on the merge (`e0ae22a`), and the agent fixing B4's code after its first review.
+**`dev` is merged into `feat/bench`: `e0ae22a`, pushed.** `make check` passed on it: 180 test files, 4,268 tests passed and 32 failed as expected, lint within budget. Its one review was clean. CI is running on the push.
+
+Still running: the agent fixing B4's code after its first review. When it is back, B4 gets review 2 and is rebased onto `e0ae22a`.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -14,6 +12,5 @@ BLOCKED ON YOU
 4. Where do the real instrument values live, since none may enter this repository?
 
 Next action: mine.
-- When `make check` passes, the merge goes onto `feat/bench`.
-- B4's code fixes come back, get review 2, and follow it.
+- B4's code fixes come back, get review 2, and go onto `feat/bench`.
 - Then milestone 1's whole-diff review.
