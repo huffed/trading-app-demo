@@ -79,6 +79,15 @@ function recipeOf(makefile: string, target: string): string[] {
   return recipe;
 }
 
+/** One job of a workflow: its `  <job>:` line up to the next line indented two spaces or less. */
+function jobText(workflow: string, job: string): string {
+  const lines = workflow.split("\n");
+  const start = lines.indexOf(`  ${job}:`);
+  if (start === -1) throw new Error(`the workflow has no job ${job}`);
+  const end = lines.findIndex((line, index) => index > start && /^ {0,2}\S/.test(line));
+  return lines.slice(start, end === -1 ? undefined : end).join("\n");
+}
+
 function diagnosticsUnder(configPath: string): Map<string, number[]> {
   const parsed = parseConfig(configPath);
   const dir = join(REPO, "src", "bench");
@@ -141,7 +150,7 @@ describe("the strict steps reach every file and keep running (D-54)", () => {
     ).toEqual([]);
   });
 
-  it("make typecheck and make lint run the strict steps, make check runs both, and so does CI", () => {
+  it("make typecheck and make lint run the strict steps, and make check runs both", () => {
     const makefile = readFileSync(join(REPO, "Makefile"), "utf8");
     const typecheck = recipeOf(makefile, "typecheck");
     expect(typecheck).toContain("$(PNPM) exec tsc --noEmit -p src/engine/tsconfig.json");
@@ -152,8 +161,17 @@ describe("the strict steps reach every file and keep running (D-54)", () => {
     expect(prerequisitesOf(makefile, "check")).toEqual(
       expect.arrayContaining(["lint", "typecheck"])
     );
+  });
+
+  it("CI's required job runs both, and nothing in the workflow lets them pass without running", () => {
     const ci = readFileSync(join(REPO, ".github/workflows/ci.yml"), "utf8");
-    expect(ci).toMatch(/^ +- run: make lint$/m);
-    expect(ci).toMatch(/^ +- run: make typecheck$/m);
+    const checks = jobText(ci, "checks");
+    // The check protect-dev requires is named after this job (docs/DEV_SETUP.md §12).
+    expect(checks).toMatch(/^ {4}name: lint · typecheck · test · build$/m);
+    expect(checks).toMatch(/^ {6}- run: make lint$/m);
+    expect(checks).toMatch(/^ {6}- run: make typecheck$/m);
+    // A skipped or tolerated step, make told to ignore errors, or $(PNPM) replaced.
+    expect(checks).not.toMatch(/continue-on-error|^ +(?:- )?if:/m);
+    expect(ci).not.toMatch(/MAKEFLAGS|^ +PNPM:/m);
   });
 });
