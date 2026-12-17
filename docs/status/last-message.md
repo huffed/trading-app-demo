@@ -6,7 +6,7 @@
 - **The grep:** B4's added lines and 0018's contain no B18 reference and none of FTMO's figures.
 - **The rebase:** a test merge onto `e0ae22a` shows no conflicts.
 
-Running now: `make check` on `24558bf`, and B4's second review in a fresh context. The review covers the fixes and the rewritten closure check.
+`make check` passed on `24558bf`: 187 test files, 4,579 tests passed and 32 failed as expected, lint within budget. Still running: B4's second review in a fresh context. It covers the fixes and the rewritten closure check.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
