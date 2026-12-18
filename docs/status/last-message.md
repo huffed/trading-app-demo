@@ -17,7 +17,7 @@
   - in 0018, `dev` is merged in during a queue only when the local branch and `origin/feat/bench` are both at the listed H, and the Status line names what B4's reviews added after your approval.
 - **Commits:** `f116cbe` and `49c8ef1` on `feat/bench-b4`. The instruments tests pass (313), with strict lint and prettier clean. The grep finds no B18 reference or FTMO figure.
 
-`make check` passed on `49c8ef1`: 187 test files, 4,581 tests passed and 32 failed as expected, lint within budget. Running now: B4's third review. It is the last one the rules allow: if it finds a Critical or High, I stop and ask you. If it is clean, B4 goes onto `feat/bench`. The three forced values are already public on that branch through B2's clocks and B5's 17:00 grid.
+`make check` passed on `49c8ef1`: 187 test files, 4,581 tests passed and 32 failed as expected, lint within budget. Running now: B4's third review. It is the last one the rules allow: if it finds a Critical or High, I stop and ask you. If it is clean, B4 goes onto `feat/bench`. Two of the three forced values, the platform clock and the rollover time, are already public on that branch through B2's clocks and B5's 17:00 grid.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
