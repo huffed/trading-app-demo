@@ -1,23 +1,13 @@
-**B4's second review found one High, in the closure check, not in B4's code.** The rewritten Makefile check passed make directives written to look like rule headers: `export : X` with a line under it that make reads as `override SSH := …`, `sinclude : x.mk`, `ifdef :` around the host targets, and `unexport : REF`. It also passed a backslash before a carriage return. With any of these, `make kill-switch` could stop reaching the host. Your `make -n` would have shown the first three. The stand-in was never accepted, so nothing relied on it.
+**B4's third review found two Highs, both in the closure check and none in B4's code.** It was the last review the rules allow, so B4 stops here until you answer question 6. Neither High lets anything merge today: the check already keeps a changed Makefile closed, and milestone 1 merges only on your word after the window.
 
-- **The check, fixed** (status branch `9859e1d`, identical to the workstation copy):
-  - a line whose first word make reads as a directive or modifier is refused, even with a colon after it;
-  - such a line owns no recipe line;
-  - control characters other than tab are refused;
-  - all 39 cases pass, 16 of them new;
-  - until you accept the stand-in, a changed Makefile stays closed and the check exits 1 (review 2's first Medium). The commit message says 17 new cases and 40 in all; it is 16 and 39.
-- **The test values** (the other Medium):
-  - the lot step is now 0.02 and the minimum 0.06, since 0.01 appears in 07 as FTMO's price step;
-  - the test spec and README no longer restate 07's FTMO model;
-  - the three values the model's types force go to you as question 5.
-- **The Lows:**
-  - a holiday may start the evening before the holiday list's cover begins;
-  - `closureAt`'s ends past a cover are documented;
-  - D-56 is corrected;
-  - in 0018, `dev` is merged in during a queue only when the local branch and `origin/feat/bench` are both at the listed H, and the Status line names what B4's reviews added after your approval.
-- **Commits:** `f116cbe` and `49c8ef1` on `feat/bench-b4`. The instruments tests pass (313), with strict lint and prettier clean. The grep finds no B18 reference or FTMO figure.
-
-`make check` passed on `49c8ef1`: 187 test files, 4,581 tests passed and 32 failed as expected, lint within budget. Running now: B4's third review. It is the last one the rules allow: if it finds a Critical or High, I stop and ask you. If it is clean, B4 goes onto `feat/bench`. Two of the three forced values, the platform clock and the rollover time, are already public on that branch through B2's clocks and B5's 17:00 grid.
+- **High 1, a carriage return:** the check reads the Makefiles in text mode, which turns a lone carriage return into a newline. A line of carriage return, tab, `override SSH := …` then reads to the check as a recipe line under a bench rule. make reads it as an assignment, so `make kill-switch` would print its line and never reach the host. My CR case called the check's function directly, not the path `main` runs, so it missed this.
+- **High 2, `Makefile.sh`:** nothing closes a `Makefile.sh`, from which make can rebuild the Makefile by its built-in `.sh` rule. A milestone that added one would pass the closure check with exit 0 today, stand-in or not.
+- **B4's code:** review 3 found only Lows there:
+  - a holiday ending exactly at the cover's first midnight is accepted;
+  - DEV_SETUP says a closure can end past the covers, where it can also start before them.
+  - The lot cases and the test values checked out against 07.
+- **A claim of mine, corrected:** only the test-values section stopped restating 07's FTMO model. README lines 56, 58 and 106 and `swap.ts` still describe the model 07 gives: the rollover at 00:00 platform time, none at the weekend, and commission per fill. If your answer to question 5 is no, those lines change too.
+- **Started, needing nothing from you:** M2's first unit, B6a. It is the intent and trade-record types with F1, F8 (your balance at the decision) and F9 (R_fill, with R_nom beside it) and F10. It is on its own branch from `feat/bench`, and takes instrument values as plain numbers, so it does not wait on B4. It touches no closed file.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -26,11 +16,13 @@ BLOCKED ON YOU
 1. Withdrawn: "Will the closure check's reading of the changed Makefile lines stand in for `make -n` in the Makefile exception, since the guard refuses `make -n` beside a host target from any session?"
 2. Shall I read the host's `heartbeat.log` for 7 November, 12:35 to 13:00 UTC, to show the `idle` answers and the ping lines? It is one prompted, read-only command.
 3. Will the rewritten closure check (`docs/status/tools/five_check.py`, `4cd187a`) stand in for `make -n` in the Makefile exception?
-   Now at `9859e1d`, after B4's second review. Recommended: yes, once B4's third review finds no Critical or High in it.
 4. Where do the real instrument values live, since none may enter this repository?
 5. May B4's test spec hold the three values its types allow only one of, which equal 07's description of FTMO's platform: the platform clock at New York plus seven hours, the rollover at 00:00 platform time, and a point equal to the price step?
-   Recommended: yes, as the model's constants. Changing them would mean widening the types for a test alone, and the first two are already on `feat/bench` through B2 and B5.
+6. B4's third review, the last the rules allow, found two Highs in the closure check and none in B4's code: how shall I go on?
+   Recommended:
+   - Withdraw the stand-in (question 3). The exception then binds as you wrote it: a milestone that changes the Makefile merges before the pause only after your `make -n` on both checkouts.
+   - 0018 drops the stand-in's text.
+   - B4's code, with that docs edit and its two one-line Lows, goes onto `feat/bench` after one review of that diff.
+   - Separately, the check reads bytes and closes every file make could rebuild the Makefile from (`Makefile.*`, `makefile.*`, `GNUmakefile.*`, `RCS/`, `SCCS/`, `*,v`). That only makes it stricter. It gets one review of that diff.
 
-Next action: mine.
-- B4's third review comes back.
-- If it is clean, B4 is rebased onto `e0ae22a` and pushed to `feat/bench`, and milestone 1's whole-diff review starts.
+Next action: yours, question 6, for B4 and milestone 1. Mine meanwhile: B6a comes back, then its review.
