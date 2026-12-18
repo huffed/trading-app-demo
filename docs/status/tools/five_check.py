@@ -18,12 +18,17 @@ passes only when both hold:
   - every host target's rule, and the rule of anything it depends on, is the same text in both files;
   - every added or removed line is one of: a blank line; a comment; a rule header of literal names, none a host
     target, a special target or a makefile; a .PHONY line; a recipe line of such a rule. No such line names a
-    host target, ends in a backslash or follows one, or lies inside a define. So any assignment, directive or
-    conditional is refused, whatever it names.
+    host target, ends in a backslash or follows one, lies inside a define, or starts with a word make reads as a
+    directive or a modifier (DIRECTIVES), even one written to look like a rule header (`export : X`); and a
+    recipe line counts only under a header this check can read, with only blanks, comments and recipe lines
+    between them. Neither file may hold a control character other than tab.
+  So a line make reads as an assignment, a directive or a conditional is refused, whatever it names.
 The operator's condition is that `make -n` prints the same for each host target before and after. The guard
-refuses `make -n <host target>` from any session, so this check is proposed as the stand-in (not yet accepted).
-It is stricter than comparing `make -n` output in one way: a changed assignment such as PATH, which make exports
-to every recipe, leaves `make -n` unchanged, and is refused here.
+refuses `make -n <host target>` from any session, so this check is proposed as the stand-in. The operator has not
+accepted it (STAND_IN_ACCEPTED), so a changed Makefile stays closed even when the check holds; the output says
+whether it holds. It is stricter than comparing `make -n` output in two ways: a changed assignment such as PATH,
+which make exports to every recipe, and an `unexport`, which takes a variable from every recipe, leave `make -n`
+unchanged, and both are refused here.
 Run the copy in wt/tools/: closure.py writes its lists and tsconfig beside itself. Read-only on the worktrees.
 The reference worktree is optional; without it, a deleted or moved executed file is caught only if it is an entry point.
 Not covered: what the login page renders through (layouts, components), data the running code reads at run time,
@@ -50,6 +55,23 @@ ANY_HEADER = re.compile(rf"^((?:{NAME}|\.[A-Z_]+)(?: +{NAME})*) *:(?!=)(.*)$")
 COMMENT = re.compile(r"^ *#")
 DEFINE_START = re.compile(r"^ *(?:(?:override|export) +)*define\b")
 DEFINE_END = re.compile(r"^ *endef\b")
+# GNU make reads these first words as a directive or a modifier before it parses rules (read.c, eval), so a line
+# that starts with one is never a rule, even when it looks like one (`export : X`, `ifdef :`, `sinclude : x.mk`).
+DIRECTIVES = frozenset((
+    "define", "endef", "undefine", "ifdef", "ifndef", "ifeq", "ifneq", "else", "endif",
+    "include", "-include", "sinclude", "override", "export", "unexport", "private", "vpath", "load", "-load",
+))
+# make drops a carriage return before a newline, so `\` CR LF continues a line that Python sees as not ending in `\`.
+CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+# The operator has not accepted this check as the stand-in for `make -n` (decision 0018). Until they do, a changed
+# Makefile stays a closed file even when the check holds; the output says whether it holds.
+STAND_IN_ACCEPTED = False
+
+
+def is_directive(line):
+    """True when make's first word of the line, with any trailing colons, is a directive or a modifier."""
+    words = line.split(None, 1)
+    return bool(words) and (words[0] in DIRECTIVES or words[0].rstrip(":") in DIRECTIVES)
 
 
 def define_mask(lines):
@@ -78,7 +100,7 @@ def rule_blocks(lines):
     inside = define_mask(lines)
     blocks = {}
     for i, line in enumerate(lines):
-        if inside[i] or line.startswith("\t"):
+        if inside[i] or line.startswith("\t") or is_directive(line):
             continue
         m = ANY_HEADER.match(line)
         if not m:
@@ -112,7 +134,7 @@ def owner_of(lines, i, inside):
     j = i - 1
     while j >= 0 and not inside[j] and in_recipe_context(lines[j]):
         j -= 1
-    if j < 0 or inside[j]:
+    if j < 0 or inside[j] or is_directive(lines[j]):
         return None
     m = ANY_HEADER.match(lines[j])
     return m.group(1).split() if m else None
@@ -129,6 +151,8 @@ def line_problem(lines, i, inside):
         return "follows a line ending in a backslash, so make reads it as part of that line"
     if not line.strip() or COMMENT.match(line):
         return None
+    if not line.startswith("\t") and is_directive(line):
+        return "starts with a make directive or modifier, which make reads before any rule"
     if line.startswith("\t"):
         if HOST_WORD.search(line):
             return "a recipe line naming a host target"
@@ -155,6 +179,11 @@ def makefile_problems(old_text, new_text):
     """(changed line count, [problems]) for the Makefile exception; no problem means it holds."""
     old, new = old_text.split("\n"), new_text.split("\n")
     problems = []
+    for label, lines in (("the base's", old), ("the head's", new)):
+        for n, line in enumerate(lines, 1):
+            if CONTROL.search(line):
+                problems.append(f"{label} line {n} holds a control character other than tab, which make and this "
+                                f"check may read differently: {line!r}")
     old_blocks, new_blocks = rule_blocks(old), rule_blocks(new)
     for target in HOST:
         if len(old_blocks.get(target, [])) != 1:
@@ -238,7 +267,7 @@ def main():
     makefile_exception = None
     if "Makefile" in hits:
         makefile_exception = makefile_problems(git("show", f"{merge_base}:Makefile"), git("show", "HEAD:Makefile"))
-        if not makefile_exception[1]:
+        if not makefile_exception[1] and STAND_IN_ACCEPTED:
             hits.remove("Makefile")
 
     print(f"five_check: {wt} at {git('rev-parse', '--short=7', 'HEAD').strip()}, against {base} (merge base {merge_base[:7]})")
@@ -253,9 +282,13 @@ def main():
             print(f"  Makefile: {count} changed line(s); the exception does not hold:")
             for problem in problems:
                 print(f"    | {problem}")
-        else:
+        elif STAND_IN_ACCEPTED:
             print(f"  Makefile: {count} changed line(s), each on the exception's allowlist, and the {len(HOST)} host "
-                  f"targets' rules the same text: passes under the exception as proposed (decision 0018)")
+                  f"targets' rules the same text: passes under the exception (decision 0018)")
+        else:
+            print(f"  Makefile: {count} changed line(s), each on the allowlist, and the {len(HOST)} host targets' "
+                  f"rules the same text: the proposed stand-in holds, but the operator has not accepted it, so the "
+                  f"Makefile stays closed until the operator runs `make -n` on both checkouts (decision 0018)")
     if missing_entries:
         failed = True
         print(f"  MISSING ENTRY POINTS at HEAD: {missing_entries}")

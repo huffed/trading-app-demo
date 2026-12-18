@@ -9,7 +9,7 @@ spec.loader.exec_module(fc)
 
 WT = "/Users/jack.jones/Documents/trading-app/wt/bench-b2"
 dev = subprocess.run(["git", "-C", WT, "show", "origin/dev:Makefile"], capture_output=True, text=True, check=True).stdout
-bench = subprocess.run(["git", "-C", WT, "show", "6555046:Makefile"], capture_output=True, text=True, check=True).stdout
+bench = subprocess.run(["git", "-C", WT, "show", "24558bf:Makefile"], capture_output=True, text=True, check=True).stdout
 before_bench = subprocess.run(["git", "-C", WT, "show", "dccb311:Makefile"], capture_output=True, text=True, check=True).stdout
 
 
@@ -27,7 +27,7 @@ DEPLOY = "deploy: ## VPS"
 UNPAUSE_END = "git show origin/dev:scripts/ops/unpause.sh | $(SSH) -- \"$$QT_HOST\" 'bash -s'\n"
 BUILD = "build: ## Production build"
 cases = [
-    ("bench at 6555046 (should pass)", bench, True),
+    ("bench at 24558bf (should pass)", bench, True),
     ("bench at dccb311, .PHONY host line changed (should fail)", before_bench, False),
     ("(a) ifndef CI around the host targets", insert_after(insert_before(bench, DEPLOY, "ifndef CI\n"), UNPAUSE_END, "endif\n"), False),
     ("(b) K := kill-sw and $(K)itch: bench-quality", insert_before(bench, BUILD, "K := kill-sw\n$(K)itch: bench-quality\n\n"), False),
@@ -50,6 +50,26 @@ cases = [
     (".DEFAULT special target", insert_before(bench, BUILD, ".DEFAULT: lint\n\n"), False),
     ("a recipe line in a non-host rule naming status (refused, conservative)", bench.replace(
         "\t$(PNPM) exec tsx src/bench/pins/write-reports.ts\n", "\t$(PNPM) exec tsx src/bench/pins/write-reports.ts\n\tgit status\n", 1), False),
+    # B4's second review: directives written to look like rule headers, and a carriage return.
+    ("(r2 a) export : QT_NOTE, then a tab line make reads as an assignment", insert_before(
+        bench, BUILD, "export : QT_NOTE\n\toverride SSH := cat >/dev/null; true\n\n"), False),
+    ("(r2 b) sinclude : bench.mk", insert_before(bench, BUILD, "sinclude : bench.mk\n\n"), False),
+    ("(r2 c) ifdef : and endif : around the host targets", insert_after(
+        insert_before(bench, DEPLOY, "ifdef :\n"), UNPAUSE_END, "endif :\n"), False),
+    ("(r2 d) a comment ending in a backslash, then CR LF, above deploy", insert_before(bench, DEPLOY, "# note \\\r\n"), False),
+    ("(r2 e) unexport : REF", insert_before(bench, BUILD, "unexport : REF\n\n"), False),
+    ("export: QT_NOTE, no space", insert_before(bench, BUILD, "export: QT_NOTE\n\n"), False),
+    ("override : x", insert_before(bench, BUILD, "override : x\n\n"), False),
+    ("private : x", insert_before(bench, BUILD, "private : x\n\n"), False),
+    ("vpath : x", insert_before(bench, BUILD, "vpath : x\n\n"), False),
+    ("-include bench.mk", insert_before(bench, BUILD, "-include bench.mk\n\n"), False),
+    ("a tab line after an existing assignment", insert_after(bench, "LOG ?= scan\n", "\toverride SSH := cat\n"), False),
+    ("a recipe line under the bench's .PHONY line", insert_after(
+        bench, ".PHONY: bench bench-check bench-quality\n", "\techo x\n"), False),
+    (".EXPORT_ALL_VARIABLES:", insert_before(bench, BUILD, ".EXPORT_ALL_VARIABLES:\n\n"), False),
+    (".ONESHELL:", insert_before(bench, BUILD, ".ONESHELL:\n\n"), False),
+    (".POSIX:", insert_before(bench, BUILD, ".POSIX:\n\n"), False),
+    ("./kill-switch: bench-quality", insert_before(bench, BUILD, "./kill-switch: bench-quality\n\n"), False),
     ("a new non-host rule with a recipe (should pass)", insert_before(bench, BUILD, "bench-x: lint ## x\n\techo x\n\n"), True),
     ("a blank line removed after the unpause rule (should pass)", bench.replace(UNPAUSE_END + "\n", UNPAUSE_END, 1), True),
     ("a comment added above deploy (should pass)", insert_before(bench, DEPLOY, "# a note\n"), True),
