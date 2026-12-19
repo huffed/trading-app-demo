@@ -1,0 +1,193 @@
+/**
+ * A closed trade: the entry intent, its sizing (F8), its fill (F1), the lots
+ * it held, its exit, its costs, and both R values (F9). `tradeRecord` builds
+ * one from its parts, checks them against each other, and computes the rest.
+ *
+ * Money is in the profit currency, and each amount is a cash flow to the
+ * account: positive a credit, negative a charge. So net = gross + commission +
+ * swap. A commission is a charge, zero or negative; a swap may be either.
+ * Both are inputs here, worked out by the costs unit (B7).
+ */
+import { type EntryFill, entryFillProblem } from "./fill";
+import { type EntryIntent, type Side, entryIntentProblem, isPositiveFinite } from "./intent";
+import { rFill, rNom } from "./r";
+import { type LotsForRisk, checkedLotsForRisk } from "./sizing";
+
+/**
+ * Why a position closed. A closed set, so a new reason is a reviewed change to
+ * this list, never a free string (D-01):
+ * - "stop": the stop was taken, at its level or, gapped through, beyond it (R2.3);
+ * - "target": the target was taken, at the target, never better (R2.3);
+ * - "time": the intent's time exit (R1.3, F10);
+ * - "rule": the rule's exit intent (R1.1).
+ *
+ * Not in it yet, each for the unit that settles how it closes a position: the
+ * account's daily-loss and max-loss halts (R1.5, §11), the rule's personal
+ * daily stop (R1.3), a pause that flattens (§11), and the end of a run's data
+ * with a position open (B9).
+ */
+export const EXIT_REASONS = ["stop", "target", "time", "rule"] as const;
+export type ExitReason = (typeof EXIT_REASONS)[number];
+
+export interface Exit {
+  /** The instant the exit is booked. A time or rule exit fills at a bar's open (F10, F13). */
+  readonly time: number;
+  /** The price, on the closing side: the bid for a long, the ask for a short. */
+  readonly price: number;
+  readonly reason: ExitReason;
+}
+
+export interface TradeParts {
+  readonly intent: EntryIntent;
+  /** The unrounded lots and their inputs: the balance at the decision, the reference and the planned risk. */
+  readonly sizing: LotsForRisk;
+  readonly entry: EntryFill;
+  /** The lots held: `sizing.lots` rounded down to the lot step (R2.9), never up. */
+  readonly lots: number;
+  readonly exit: Exit;
+  /** Zero or negative. */
+  readonly commission: number;
+  /** Negative a charge, positive a credit. */
+  readonly swap: number;
+}
+
+export interface TradeRecord extends TradeParts {
+  /** The price move on the lots held, before costs. */
+  readonly gross: number;
+  /** gross + commission + swap. */
+  readonly net: number;
+  /** net ÷ (|fill − stop| × lots × contract size). The statistics use this one. */
+  readonly rFill: number;
+  /** net ÷ the planned risk amount. */
+  readonly rNom: number;
+}
+
+/** Rounding down may land a billionth above the unrounded size (B4's tolerance); more is rounding up. */
+const ROUNDED_DOWN_TOLERANCE = 1e-9;
+
+const direction = (side: Side): number => (side === "long" ? 1 : -1);
+
+function sizingProblem(intent: EntryIntent, sizing: LotsForRisk): string | undefined {
+  const pairs = [
+    ["side", intent.side, sizing.side],
+    ["stop", intent.stop, sizing.stop],
+    ["risk percent", intent.riskPercent, sizing.riskPercent],
+  ] as const;
+  const differs = pairs.find(([, a, b]) => !Object.is(a, b));
+  if (differs === undefined) return undefined;
+  const [name, a, b] = differs;
+  return `the intent's ${name} is ${String(a)} and the sizing's ${String(b)}`;
+}
+
+function entrySideProblem(intent: EntryIntent, price: number): string | undefined {
+  const beyond = intent.side === "long" ? price > intent.stop : price < intent.stop;
+  if (beyond) return undefined;
+  const where = intent.side === "long" ? "above" : "below";
+  return `a ${intent.side} fills ${where} its stop (fill ${String(price)}, stop ${String(intent.stop)})`;
+}
+
+function lotsProblem(lots: number, unrounded: number): string | undefined {
+  if (!isPositiveFinite(lots)) return `${String(lots)} lots is not a positive finite size`;
+  if (lots <= unrounded * (1 + ROUNDED_DOWN_TOLERANCE)) return undefined;
+  return `${String(lots)} lots is above the ${String(unrounded)} the risk allows: rounded up, which R2.9 forbids`;
+}
+
+function priceExitProblem(intent: EntryIntent, exit: Exit): string | undefined {
+  if (exit.reason === "target") {
+    if (intent.target === undefined) return "a target exit, but the intent has no target";
+    return exit.price === intent.target
+      ? undefined
+      : `a target fills at the target, never better (exit ${String(exit.price)}, target ${String(intent.target)})`;
+  }
+  const atOrBeyond = intent.side === "long" ? exit.price <= intent.stop : exit.price >= intent.stop;
+  if (atOrBeyond) return undefined;
+  return `a ${intent.side}'s stop fills at the stop or beyond it (exit ${String(exit.price)}, stop ${String(intent.stop)})`;
+}
+
+function reasonProblem(intent: EntryIntent, exit: Exit): string | undefined {
+  switch (exit.reason) {
+    case "stop":
+    case "target":
+      return priceExitProblem(intent, exit);
+    case "time":
+      return intent.timeExit === undefined
+        ? "a time exit, but the intent has no time exit"
+        : undefined;
+    case "rule":
+      return undefined;
+  }
+}
+
+function exitProblem(intent: EntryIntent, entry: EntryFill, exit: Exit): string | undefined {
+  if (!(EXIT_REASONS as readonly string[]).includes(exit.reason)) {
+    return `the exit reason "${exit.reason}" is not one of ${EXIT_REASONS.join(", ")}`;
+  }
+  if (!Number.isSafeInteger(exit.time)) {
+    return `the exit time ${String(exit.time)} is not an instant in whole milliseconds`;
+  }
+  if (!isPositiveFinite(exit.price)) {
+    return `the exit price ${String(exit.price)} is not a positive finite price`;
+  }
+  // A price exit may come in the fill bar (F14); a time or rule exit fills at a later bar's open.
+  const priceExit = exit.reason === "stop" || exit.reason === "target";
+  if (priceExit ? exit.time < entry.time : exit.time <= entry.time) {
+    return `the ${exit.reason} exit at ${String(exit.time)} is not after the fill at ${String(entry.time)}`;
+  }
+  return reasonProblem(intent, exit);
+}
+
+function costsProblem(commission: number, swap: number): string | undefined {
+  if (!Number.isFinite(commission) || commission > 0) {
+    return `the commission ${String(commission)} is not a charge (zero or negative)`;
+  }
+  return Number.isFinite(swap) ? undefined : `the swap ${String(swap)} is not finite`;
+}
+
+function refuse(problem: string | undefined): void {
+  if (problem !== undefined) throw new Error(`trades: record: ${problem}`);
+}
+
+function frozenIntent(intent: EntryIntent): EntryIntent {
+  const { timeExit } = intent;
+  return Object.freeze({
+    ...intent,
+    decision: Object.freeze({ ...intent.decision }),
+    ...(timeExit === undefined ? {} : { timeExit: Object.freeze({ ...timeExit }) }),
+  });
+}
+
+/**
+ * A closed trade from its parts. Refuses parts that do not agree: an intent
+ * that cannot be acted on, a sizing that is not its inputs' or not the
+ * intent's, a fill that is not F1's or is at or beyond the stop, lots above
+ * the unrounded size, an exit before the fill or at a price its reason cannot
+ * give, a positive commission, and anything that is not finite.
+ */
+export function tradeRecord(parts: TradeParts): TradeRecord {
+  const { intent, entry, lots, exit, commission, swap } = parts;
+  refuse(entryIntentProblem(intent));
+  const sizing = checkedLotsForRisk(parts.sizing);
+  refuse(sizingProblem(intent, sizing));
+  refuse(entryFillProblem(intent.decision, entry) ?? entrySideProblem(intent, entry.price));
+  refuse(lotsProblem(lots, sizing.lots));
+  refuse(exitProblem(intent, entry, exit));
+  refuse(costsProblem(commission, swap));
+  const { contractSize } = sizing;
+  // The order rFill's denominator uses, so a stop at its level with no costs is −1 exactly.
+  const gross = direction(intent.side) * (exit.price - entry.price) * lots * contractSize;
+  const net = gross + commission + swap;
+  if (!Number.isFinite(net)) refuse(`the net comes to ${String(net)}`);
+  return Object.freeze({
+    intent: frozenIntent(intent),
+    sizing,
+    entry: Object.freeze({ ...entry, bar: Object.freeze({ ...entry.bar }) }),
+    lots,
+    exit: Object.freeze({ ...exit }),
+    commission,
+    swap,
+    gross,
+    net,
+    rFill: rFill({ net, fillPrice: entry.price, stop: intent.stop, lots, contractSize }),
+    rNom: rNom(net, sizing.riskAmount),
+  });
+}

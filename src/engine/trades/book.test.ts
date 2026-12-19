@@ -1,0 +1,71 @@
+/**
+ * 07 R2.1's sides of the book, and §13 F3's rounding of a side derived from a
+ * mid: against the rule, the ask up and the bid down, to the step. The step
+ * here is a test value of 0.05.
+ */
+import { describe, expect, it } from "vitest";
+import { bookPrice, closingBook, entryBook } from "./book";
+
+const STEP = 0.05;
+
+describe("the side of the book a fill takes (R2.1)", () => {
+  it("enters a long at the ask and a short at the bid", () => {
+    expect(entryBook("long")).toBe("ask");
+    expect(entryBook("short")).toBe("bid");
+  });
+
+  it("closes a long at the bid and a short at the ask", () => {
+    expect(closingBook("long")).toBe("bid");
+    expect(closingBook("short")).toBe("ask");
+  });
+});
+
+describe("a side's price from a mid and a spread (F3)", () => {
+  it("adds half the spread for the ask and takes it off for the bid", () => {
+    // 2345.50 ± 0.40 / 2 = 2345.70 and 2345.30, each a whole number of 0.05 steps.
+    expect(bookPrice(2345.5, 0.4, "ask", STEP)).toBe(2345.7);
+    expect(bookPrice(2345.5, 0.4, "bid", STEP)).toBe(2345.3);
+  });
+
+  it("keeps a bid that floating point puts a hair under a step", () => {
+    // 2345.20 − 0.30 / 2 = 2345.05, 46,901 steps of 0.05. In floating point the quotient is
+    // 46900.99999999999: a bare floor would give 46,900 steps, 2345.00.
+    expect((2345.2 - 0.3 / 2) / STEP).toBeLessThan(46901);
+    expect(bookPrice(2345.2, 0.3, "bid", STEP)).toBe(2345.05);
+  });
+
+  it("keeps an ask that floating point puts a hair over a step", () => {
+    // 2345.30 + 0.60 / 2 = 2345.60, 46,912 steps of 0.05. In floating point the quotient is
+    // 46912.00000000001: a bare ceiling would give 46,913 steps, 2345.65.
+    expect((2345.3 + 0.6 / 2) / STEP).toBeGreaterThan(46912);
+    expect(bookPrice(2345.3, 0.6, "ask", STEP)).toBe(2345.6);
+  });
+
+  it("rounds the ask up and the bid down when the mid is off the step", () => {
+    // 2345.53 + 0.20 = 2345.73, up to 2345.75; 2345.53 − 0.20 = 2345.33, down to 2345.30.
+    expect(bookPrice(2345.53, 0.4, "ask", STEP)).toBe(2345.75);
+    expect(bookPrice(2345.53, 0.4, "bid", STEP)).toBe(2345.3);
+  });
+
+  it("rounds the ask up and the bid down when half the spread is off the step", () => {
+    // Half of 0.34 is 0.17: 2345.50 + 0.17 = 2345.67, up to 2345.70; 2345.33, down to 2345.30.
+    expect(bookPrice(2345.5, 0.34, "ask", STEP)).toBe(2345.7);
+    expect(bookPrice(2345.5, 0.34, "bid", STEP)).toBe(2345.3);
+  });
+
+  it.each([
+    ["a zero spread", 2345.5, 0, STEP, /spread 0 is not/],
+    ["a negative spread", 2345.5, -0.4, STEP, /spread -0\.4 is not/],
+    ["a spread that is not a number", 2345.5, Number.NaN, STEP, /spread NaN is not/],
+    ["a zero mid", 0, 0.4, STEP, /mid 0 is not/],
+    ["an infinite mid", Number.POSITIVE_INFINITY, 0.4, STEP, /mid Infinity is not/],
+    ["a zero step", 2345.5, 0.4, 0, /price step 0 is not/],
+  ])("refuses %s", (_, mid, spread, step, problem) => {
+    expect(() => bookPrice(mid, spread, "ask", step)).toThrow(problem);
+  });
+
+  it("refuses a bid that comes to zero or less", () => {
+    // 0.10 − 0.40 / 2 = −0.10.
+    expect(() => bookPrice(0.1, 0.4, "bid", STEP)).toThrow(/bid .* is not a positive price/);
+  });
+});
