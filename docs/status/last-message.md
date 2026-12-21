@@ -1,11 +1,16 @@
-**B6a's second review, on its fixes, found no Critical or High.** It found three Mediums and some Lows, all now being fixed:
-- **The reopen:** the fill check takes the closure's end as the reopen. B4's calendar can chain closures, a weekend followed by a holiday, so the input becomes the reopen itself (B4's `nextOpen`). A DEBT row for B8 records that until the runner is wired, the closure is believed rather than checked.
-- **F23's limit** used the rule's timeframe, not the data's. On daily bars it let a fill through inside the next day's closure. The limit now takes the fill data's timeframe, with daily-bar and daylight-saving tests.
-- **A fill whose bid is already through the stop** passed the record, with R_fill −8 against R_nom −0.03. It is now refused, as a gap past the stop is.
+**The review of D3's docs fixes found no Critical or High.** It found two Mediums in doc text, now being fixed with the Lows:
+- **A false claim of mine:** a clause added to D-11 and P13 says one money formatter is left. Three remain, each rounding differently, so your "one money formatter" decision is still open. The clauses come out.
+- **A stale count:** "`formatDuration` 2 of 3" is wrong now that the third copy is deleted.
 
-The next review of B6a is the last the rules allow. If it finds a Critical or High, I stop and ask you.
+The Lows:
+- D-62 says D7a edits the middleware files, but there is no cron entry there for it to remove;
+- the DEBT rows need step names;
+- D-64's lists of orphaned code are incomplete;
+- a few counts and lines are stale.
 
-D3's docs-fix review and the D2 build are still running.
+The edit then gets one review of its diff.
+
+B6a's second fixes and the D2 build are still running.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -20,4 +25,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: B6a's second fixes and their review, D3's review, D2.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: D3's second docs fix and its review, B6a's second fixes and their review, D2.
