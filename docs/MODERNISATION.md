@@ -34,7 +34,7 @@ Tests only, in `tests/characterisation/`, no production change. The rules above 
 
 **Held until the verdict (operator).** Two PRs, because merges here squash and the hash to ignore does not exist until the first one lands.
 
-1. Extend `.prettierignore` for generated JSON, then `pnpm exec prettier --write .`, and `make format-all-check` flips from informational to a CI step. `make format` takes changed files and `pnpm format` takes `src/**/*.{ts,tsx}` only, so neither is the whole tree. 361 files fail `prettier --check .` today (2026-11-06), 279 of them in `src`. Sixteen generated `scripts/canonical/*.json` files and `src/lib/brokers/ctrader/proto/descriptor.json` are among them and are not ignored, so without the ignore lines the next research run or `proto:gen` would turn a required check red.
+1. Extend `.prettierignore` for generated JSON, then `pnpm exec prettier --write .`, and `make format-all-check` flips from informational to a CI step. `make format` takes changed files and `pnpm format` takes `src/**/*.{ts,tsx}` only, so neither is the whole tree. 361 files fail `prettier --check .` today (2026-11-06), 279 of them in `src`. Sixteen generated `scripts/canonical/*.json` files and `src/lib/brokers/ctrader/proto/descriptor.json` are among them and are not ignored (the `scripts/canonical/*-results.json` among them are, since deletion step D2), so without the ignore lines the next research run or `proto:gen` would turn a required check red.
 2. `.git-blame-ignore-revs` with the squash commit's hash, and the DEV_SETUP line for `git config blame.ignoreRevsFile`.
 
 The first PR's size is the exception to the 500-line rule because the diff is generated; the PR says so. Proof: the standard one.

@@ -15,6 +15,7 @@ scripts/.llm-replay-cache
 scripts/canonical/data
 scripts/canonical/e2-results
 scripts/canonical/bo-results
+scripts/canonical/*-results.json
 scripts/python/.venv
 # Prose is not prettier-formatted (tables)
 *.md
