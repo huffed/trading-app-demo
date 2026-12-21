@@ -1,11 +1,8 @@
-**D2's third review, the last the rules allow, found no Critical or High,** so D2's review cap ends clean.
+**The review of D2's last fixes found two Lows,** both in D-68's wording, now fixed in `02f4278`. Under the docs rule, Lows need no further review, so D2's reviews are done.
+- The review confirmed that the restored files match `dev`. The new Prettier ignore line covers 8 results files and no CI or `make` step formats them.
+- **A slip, disclosed:** the reviewer ran one `git log --all` on a single path. That walks every branch, the audit's included. It printed nothing, so no audit content was shown, and the reviewer re-ran the command on D2's head only.
 
-It found three Mediums, now fixed in `fd2e66a`:
-- **A claim of mine corrected:** the two results files restored in `6ff3ea4` were not byte-identical, as I said, because the pre-commit Prettier run added a final newline. `scripts/canonical/*-results.json` now joins the Prettier ignore list beside `e2-results/` and `bo-results/`, and both files are restored again. They now match `dev` byte for byte.
-- **D-68** said the three `r0*` files could go at D4. ROADMAP:1260 also cites them, so they stay while ROADMAP does.
-- **D-68 missed one directory-only file,** which is now added.
-
-The Lows are fixed. That edit gets one review of its diff. `make check` and the closure check are running on it.
+D2's `make check` and closure check on `fd2e66a` are still running. When both pass, I push it and open its PR (body written). It is listed only once its CI is green, and is out of any merge until question 7, as #367 is.
 
 B6a's last fixes are still being made.
 
@@ -23,4 +20,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: D2's checks and its review of `fd2e66a`, then its push and PR; B6a's last fixes and their review.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: D2's checks, push and PR; B6a's last fixes and their review.
