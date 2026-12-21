@@ -1,10 +1,14 @@
-**#367 (D3, first part) is green at `9d9fd25`, review-clean, and listed below.**
-- Every check passed: the CI build and tests, the live-path fence, gitleaks and the added-file rules.
-- GitHub reports it mergeable.
-- It is out of any merge until you answer question 7, because D3 waits for the window.
-- If your answer to question 8 is yes, the journal and validate deletions are added first, and it is listed again at the new head after one review.
+**D2's fixes are committed (`eac48b4`), and their one review is running.**
+- **The cited file is restored.** Every kept text file was searched for shortened, glob, directory and descriptive citations; no other deleted file is cited.
+- **Your rule, applied as written:**
+  - of the six robustness files that only JSON pointed at, five go;
+  - one stays, because ROADMAP:204 quotes per-seed ranks that only it holds;
+  - the three files a fenced deploy script names by glob stay.
 
-B6a's last review, its `make check` re-run and D2's fixes are still running.
+  D-68 now reads 13 data files deleted, 57 kept, and 8 notes kept.
+- **Checks:** `make check` passed, and the closure check exits 0 at the new head.
+
+**B6a's `make check` is being re-run alone,** now that D2's check has ended. Its last review is running.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -20,4 +24,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: B6a's last review and `make check`, D2's fixes and their review.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: D2's review, then its push and PR; B6a's `make check` and last review.
