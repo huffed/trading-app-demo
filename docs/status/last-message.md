@@ -1,11 +1,9 @@
-**The review of D3's third docs fix found only Lows.** Some are annotations of mine whose "before" figure was wrong:
-- the actions files went 24 → 22 in B8, before D3, so D3 went 22 → 18;
-- one alias of the four is not `<any,any,any>`;
-- only 9 of the 22 `Algo*` types are exported.
-
-Those are being corrected in place. The other stale counts (`symbol`, files over 400 lines, `eslint-disable`, `select("*")` and a field count) go into one DEBT row, D-78, to be re-counted with one stated method. They are not being annotated line by line.
-
-Under the docs rule, a review with no Critical or High needs no further review, so D3's docs end with this edit.
+**D3 is pushed as #367, at `9d9fd25`.**
+- **Its reviews are done:** the deletion had no Critical or High, and neither did the three reviews of its docs fixes.
+- **The closure check** at that head exits 0: it touches no file the five execute.
+- **CI is running,** and #367 is listed on READY TO MERGE once it is green.
+- **It merges only after question 7.** D3 is "after the window", and I do not know whether the window ran.
+- **If your answer to question 8 is yes,** the journal and validate deletions are added to it, with one review of that commit.
 
 D2's fixes and B6a's second fixes are still running.
 
@@ -22,4 +20,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: D3's last docs edit, then its push and draft PR; D2's fixes and their review; B6a's second fixes and their review.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: #367's CI, D2's fixes and their review, B6a's second fixes and their review.
