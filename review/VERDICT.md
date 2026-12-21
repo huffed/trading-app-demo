@@ -10,7 +10,7 @@
 - no watchlist row auto-paused;
 - no pause event since 23:06 UTC on 14 December;
 - no position opened or closed since 15:55 UTC on 14 December;
-- the two ARB positions of 4 December are still open;
+- the two ARB positions of 4 December are still open; *(they closed at their stops on 16 December, and all five were paused by 21 December: §6, additions)*
 - the last scan completed at 09:15 UTC.
 
 ---
@@ -328,7 +328,7 @@ The golden replay, E0 and the replica all import code on §3's delete or rebuild
 
 ## 6. The five on paper
 
-**Recommendation.** Keep them running unchanged until the first PR that changes a file they execute is ready to merge. That means what the scan, manage and heartbeat jobs and the other installed crons actually run (§7's closed list).
+**Recommendation.** Keep them running unchanged until the first PR that changes a file they execute is ready to merge. That means what the scan, manage and heartbeat jobs and the other installed crons actually run (§7's closed list). *(Superseded: new entries stopped on 16 December, and all five were paused by 21 December; additions below.)*
 - **Pause them before that PR merges,** not at its deploy. `dev` deploys only in windows, and a merged change is on its way to the host. A pause before the merge is also what the CI fence can check (§7).
 - **Do not hold the modernisation for them.**
 - **A change to a fenced file nothing running executes does not end the record** (§7).
@@ -457,7 +457,7 @@ So I expected 2 rows.
   - the 178,000 routine scan rows as daily counts and totals;
   - a sha256 over all 178,680 activity rows of the five, computed in the database (`2edd98c4b1bf…`), with its recipe, so the full set can be checked against a backup.
 - No position was closed at the pause, so none is left out of the statistics.
-- **What it answers that was not read before:** which route closed the positions. The scans' own counts record 27 opens and 3 closes. All 27 exits were stops or targets, and none `manual`, so the manage tick made the other 24 closes, unless one fell in a scan with a start row and no completion row. By the totals there are at least four such scans, on 52e911a6, 824b6e40 and 6cea13b6; they were not paired (the query timed out). On 16 December the ARB pair's started and completed counts are equal, so its two closes were the manage tick's.
+- **What it answers that was not read before:** which route closed the positions. The scans' own counts record 27 opens and 3 closes. All 27 exits were stops or targets, and none `manual`, so the manage tick made the other 24 closes. One caveat: by the totals at least four scans have a start row and no completion row, on 52e911a6, 824b6e40 and 6cea13b6, and they were not paired (the query timed out). But no close falls on a day whose started scans outnumber its completed ones, and 15 of the 27 closes are at minutes the 15-minute scan never runs at (such as 01:10, 08:25 and 15:35). So the 24 were the manage tick's, the ARB pair's two of 16 December included.
 
 **The forward test, once more** (`pnpm exec tsx review/scripts/r1-forward.ts review/inputs/paper-record-2026-12-21.json review/results/r1-forward-2026-12-21.json`, exit 0). The script now re-hashes the pin against its manifest, and its run of 14 December still reproduces.
 - 27 trades, **19 bets**: one more than on 14 December, the ARB pair of 4 December, at −1.08 R with swap A.
@@ -536,7 +536,7 @@ They may change after the verdict, with the fence's marker in the PR title. Chan
 **Addition, 21 December:**
 - **All five are paused** (§6, addition of 21 December; ledger row `2026-12-21T15:16:21Z`). By this section's own terms, the closed list above is no longer closed for the record's sake: nothing runs the five now.
 - **A deploy no longer exercises the engine.** With no algorithm active, the scan route writes `cron_idle` and returns before the engine runs (`src/app/api/cron/scan-active-algorithms/route.ts:148-157`), and the manage tick finds no position and writes `cron_idle` (`src/app/api/cron/manage-positions/route.ts:45-65`; `src/lib/scan/manage.ts:192-199`).
-  - `deploy.sh` needs only `http=200` and `"stale_count":0` from the ticks (`scripts/ops/deploy.sh:144-158`). So it checks the routes' idle branches and nothing under them.
+  - `deploy.sh` needs only `http=200` and `"stale_count":0` from the ticks (`scripts/ops/deploy.sh:144-158`). So it checks the routes' idle branches and, beyond the manage tick's query for open positions, nothing under them.
   - A change that breaks the scan, the exit path or the flatten route still deploys clean, and would first show at `make unpause` or the kill switch. Its proof has to come from tests before the merge.
   - *(Rewritten on 21 December after the review: the first version said a change to those routes is still checked at its deploy.)*
 - **Decision 0015's CI fence and the hook-level fence stand as they are.**
@@ -671,7 +671,8 @@ What was done about each finding:
   - lines that read as current state were stale now that the five are paused;
   - §7 said a deploy still checks a change to the cron routes, which it no longer does.
 - **And seven Lows:** $8.25, not $8.26; 107 and 390 scans after the earlier reads, not 108 and 391; the alpha-decay check's mechanism; "decision 0017", which does not exist on `dev`; the caveat on the 24 closes; where the cited files are; and `CLAUDE.md` lines that go stale when this file lands (a follow-up for dev-setup, not this file).
-- **Done:** each fixed in the text, marked where it changes an earlier line. The fixes get one review of their diff (decision 0013).
+- **Done:** the first six fixed in the text, marked where they change an earlier line; the seventh is a follow-up for dev-setup.
+- **The fixes had one review of their diff** (decision 0013): no Critical, High or Medium. It found five Lows, fixed the same day: a contradiction about the CI change, an overstated line on deploys, state lines left unmarked, this line, and two records outside this file.
 
 ---
 
@@ -682,6 +683,7 @@ What was done about each finding:
 - **Rebuilt.** One engine for the bench and the trading (P2 supported, §5). The live engine, the backtesters, the risk layer and the feed are replaced.
 - **Deleted.** The LLM paths, the search machinery, the self-modifying paths, the news veto, the M1 gate, the dead pages and tables, and 52 of 62 research scripts (§3, P7).
 - **The five on paper.** All five were paused by 21 December at 15:16:21 UTC, before any PR that changes a file they execute merged. The record is pinned (`review/inputs/paper-record-2026-12-21.json`), and the parity list becomes requirements (§6).
-- **The fence.** The five are paused, so the closed list is no longer closed for the record's sake (§7, addition of 21 December). With this file on `dev`, decision 0015's CI fence lets a PR with the marker through; the hook-level fence is unchanged. The CI change to require a recorded pause was not adopted (§7, addition of 16 December). A deploy no longer exercises the engine, so a change to it needs its proof from tests (§7).
+- **Due now that the five are paused** (§1, answer 5): the OANDA positioning collector and the two crons that serve only mirroring, decided in one crontab change with the rest of §3's cron row. Dev-setup proposes it; the operator approves it, in a window.
+- **The fence.** The five are paused, so the closed list is no longer closed for the record's sake (§7, addition of 21 December). With this file on `dev`, decision 0015's CI fence lets a PR with the marker through; the hook-level fence is unchanged. The CI change to require a recorded pause was adopted on 15 December and then not built (§7, addition of 16 December). A deploy no longer exercises the engine, so a change to it needs its proof from tests (§7).
 - **Where the plan could change.** The bench's offline half first. The quote and spread logger now. Part 1 for kept areas only. A placebo rule on the new engine's paper record from day one (§8).
 - **Next files.** `review/07-bench-requirements.md`, `review/07a-challenge-numbers.md`, `review/08-research-queue.md`.
