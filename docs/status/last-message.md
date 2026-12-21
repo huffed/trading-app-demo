@@ -1,11 +1,11 @@
-**D3's docs fixes are committed (`21c037d`), and their one review is running.** All seven of the first review's findings are fixed by replacing lines in place, none moved. The changes:
-- the duplicate counts: `fmtCurrency` 4 → 1, `StatCard` 4 → 2;
-- an unused chart library, and the chart code that only the deleted backtest page reached, are recorded in D-64;
-- the DEBT rows name the plan's steps;
-- PROJECT_CONTEXT's two false lines are corrected;
-- the CSV parser stays under D-10's "keep".
+**B6a's second review, on its fixes, found no Critical or High.** It found three Mediums and some Lows, all now being fixed:
+- **The reopen:** the fill check takes the closure's end as the reopen. B4's calendar can chain closures, a weekend followed by a holiday, so the input becomes the reopen itself (B4's `nextOpen`). A DEBT row for B8 records that until the runner is wired, the closure is believed rather than checked.
+- **F23's limit** used the rule's timeframe, not the data's. On daily bars it let a fill through inside the next day's closure. The limit now takes the fill data's timeframe, with daily-bar and daylight-saving tests.
+- **A fill whose bid is already through the stop** passed the record, with R_fill −8 against R_nom −0.03. It is now refused, as a gap past the stop is.
 
-Also still running: B6a's fix review and the D2 build.
+The next review of B6a is the last the rules allow. If it finds a Critical or High, I stop and ask you.
+
+D3's docs-fix review and the D2 build are still running.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -20,4 +20,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: the D3 and B6a reviews, then D2.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: B6a's second fixes and their review, D3's review, D2.
