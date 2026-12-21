@@ -1,10 +1,19 @@
-**D3's second docs fix is committed (`6b49367`), and its review is running.** It changes twelve lines, each replaced in place:
-- my false formatter clause is removed, and a note outside your text names the four formatters that remain;
-- "`formatDuration`" is corrected to ×2;
-- the DEBT rows name a step, or say there is none, for each part;
-- the orphan lists are completed and the stale lines and counts marked.
+**D2 is committed (`7e76989`, not pushed), and its review is running.**
+- **What it deletes:**
+  - 41 superseded research scripts: P7's unfenced deletions, less the three old-engine tools and the broker-mirror switch, which is D1;
+  - their two runners and 33 checked-script rows;
+  - 9 results files that nothing cites.
 
-B6a's second fixes and the D2 build are still running.
+  That comes to about 12,700 lines out.
+- **What stays:** 68 results files that a kept doc or file cites, as your rule says, and every `.md` note. I restored one note the builder had deleted, the retraction of 29 June's portfolio acceptance: the packet it retracts stays, so the retraction stays beside it.
+- **Checks passed:**
+  - `make check`;
+  - `make backtest`: golden MATCH;
+  - the closure check against `dev`: exit 0, it touches no file the five execute.
+- **The ESLint warning budget** ratchets from 166 to 148.
+- **New DEBT rows:** D-65 to D-68, covering files that still name deleted scripts, the Python sidecar now without a caller, modules only their own tests import, and results that outlived their writers.
+
+D3's last docs review, and B6a's second fixes, are still running.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -19,4 +28,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: D3's review, B6a's second fixes and their review, D2.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: the D2 and D3 reviews, B6a's second fixes and their review.
