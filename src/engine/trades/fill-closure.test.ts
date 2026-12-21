@@ -240,6 +240,79 @@ describe.each(HOST_ZONES)("a closure across a US clock change, host zone %s", (z
   });
 });
 
+// F23 on the rule's own H4 and D bars, which sit on New York's wall clock, across each 2025 clock
+// change. The reopen is 18:14 New York on the Sunday: 22:14Z in spring (EDT), 23:14Z in fall (EST).
+// The first H4 open from it is 21:00 New York on the Sunday; the first D open is 17:00 New York on
+// the Monday. Each is an hour off on a clock that did not move.
+const springWeekend = closure("2025-03-07T21:57:00Z", "2025-03-09T22:14:00Z");
+const fallWeekend = closure("2025-10-31T20:57:00Z", "2025-11-02T23:14:00Z");
+
+describe.each(HOST_ZONES)(
+  "F23 on New York's grids across a clock change, host zone %s",
+  (zone, offset) => {
+    underHostZone(zone, offset);
+
+    it.each([
+      // Spring: H4 Friday 7 March 13:00 EST (18:00Z) closes at 22:00Z, F1's instant. The first H4
+      // open from the reopen is 21:00 EDT, Monday 10 March 01:00Z, not 02:00Z (21:00 EST).
+      [
+        "spring, H4",
+        "2025-03-07T18:00:00Z",
+        springWeekend,
+        "H4",
+        ["2025-03-10T01:00:00Z", "2025-03-10T02:00:00Z"],
+      ],
+      // Spring: D Thursday 6 March 17:00 EST (22:00Z) closes at Friday 22:00Z. The first D open from
+      // the reopen is Monday 17:00 EDT, 21:00Z, not 22:00Z (17:00 EST).
+      [
+        "spring, D",
+        "2025-03-06T22:00:00Z",
+        springWeekend,
+        "D",
+        ["2025-03-10T21:00:00Z", "2025-03-10T22:00:00Z"],
+      ],
+      // Fall: H4 Friday 31 October 13:00 EDT (17:00Z) closes at 21:00Z. The first H4 open from the
+      // reopen is 21:00 EST, Monday 3 November 02:00Z, not 01:00Z (21:00 EDT).
+      [
+        "fall, H4",
+        "2025-10-31T17:00:00Z",
+        fallWeekend,
+        "H4",
+        ["2025-11-03T02:00:00Z", "2025-11-03T01:00:00Z"],
+      ],
+      // Fall: D Thursday 30 October 17:00 EDT (21:00Z) closes at Friday 21:00Z. The first D open from
+      // the reopen is Monday 17:00 EST, 22:00Z, not 21:00Z (17:00 EDT).
+      [
+        "fall, D",
+        "2025-10-30T21:00:00Z",
+        fallWeekend,
+        "D",
+        ["2025-11-03T22:00:00Z", "2025-11-03T21:00:00Z"],
+      ],
+    ] as const)(
+      "%s data: the fill takes the first open on the moved clock",
+      (_, open, closed, tf, [due, unmoved]) => {
+        const decision = bar(open, tf);
+        const fillBar = bar(due, tf);
+        expect(entryFillProblem(decision, at(fillBar, due), closed, tf)).toBeUndefined();
+        expect(entryFillProblem(decision, at(fillBar, unmoved), closed, tf)).toMatch(/F23/);
+      }
+    );
+
+    it("takes a reopen that falls on an H4 open as its own instant, on H4 and on M5 data", () => {
+      // The daily closure reopening at 01:00Z on Thursday 15 May (21:00 New York), an H4 open: the
+      // fill is at the reopen itself on either data; the next H4 open, 05:00Z, is refused.
+      const onH4Open = closure("2025-05-14T20:57:00Z", "2025-05-15T01:00:00Z");
+      for (const fillBars of ["H4", "M5"] as const) {
+        const fill = at(nextH4, "2025-05-15T01:00:00Z");
+        expect(entryFillProblem(breakDecision, fill, onH4Open, fillBars)).toBeUndefined();
+      }
+      const later = at(bar("2025-05-15T05:00:00Z", "H4"), "2025-05-15T05:00:00Z");
+      expect(entryFillProblem(breakDecision, later, onH4Open, "H4")).toMatch(/F23/);
+    });
+  }
+);
+
 describe.each(HOST_ZONES)("a closure's edges and refusals, host zone %s", (zone, offset) => {
   underHostZone(zone, offset);
 

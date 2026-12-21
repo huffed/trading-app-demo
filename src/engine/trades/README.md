@@ -39,7 +39,7 @@ An entry intent has a stop, and **optionally** a target and a time exit. That de
   - Every instant is bounded to what a Date holds (±8.64e15 ms), so a refusal can always be printed.
 - **What it does not check:**
   - that the closure is the venue's: a caller that passes none when the venue was closed, or a made-up one, is believed (D-80);
-  - that F23's instant falls while the venue is open. On fill data as coarse as the rule's D or H4 bars, the first bar from the reopen can open hours later, or the next day inside that day's closure: a D rule on D data, decided on Tuesday, fills at Thursday's D open, inside Thursday's break. F23 says the bench pins 5-minute bars or finer around the break. Refusing a fill whose instant is not open needs the calendar (B4's `isOpen`), which B8 wires (D-80); a test records today's behaviour (`fill-closure.test.ts`, "B8 will refuse it").
+  - that F23's instant falls while the venue is open. On the rule's H4 bars, the first bar from an evening reopen opens hours later, at 21:00 New York, while the venue is open. On D bars it is the next day's, which opens inside that day's closure: a D rule on D data, decided at Wednesday's 17:00 New York close, fills at Thursday's D open, inside Thursday's break. F23 says the bench pins 5-minute bars or finer around the break. Refusing a fill whose instant is not open needs the calendar (B4's `isOpen`), which B8 wires (D-80); a test records today's behaviour (`fill-closure.test.ts`, "B8 will refuse it").
 
 **F8, risk to lots.**
 - Risk amount = the registered percentage × the balance at the decision.
@@ -81,4 +81,4 @@ An entry intent has a stop, and **optionally** a target and a time exit. That de
 ## Questions for the audit
 
 - **An entry that gapped past its stop or its target** (the trade record, above): taken at once, skipped, or recorded at a loss? And should the target be checked on the closing side, as the stop is?
-- **F23 against R2.5 on coarse fill data.** F23 fills a delayed entry at the open of the first bar starting at or after the reopen. R2.5 says nothing fills inside a break. On D fill data, or H4 around the daily break, F23's bar can open inside the next closure. Which wins: the next open after it, the venue's next reopen, or a registration that must name finer bars around every closure?
+- **F23 against R2.5 on coarse fill data.** F23 fills a delayed entry at the open of the first bar starting at or after the reopen. R2.5 says nothing fills inside a break. On D fill data, F23's bar opens at the next day's D open, inside that day's break. Which wins: the next open after it, the venue's next reopen, or a registration that must name finer bars around every closure?

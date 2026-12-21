@@ -99,6 +99,13 @@ describe("the other side of the book at a fill, a whole spread away (F3)", () =>
     expect(acrossSpread(2334.16, 0.4, "ask", STEP)).toBe(2333.75);
   });
 
+  it("rounds against the rule where the nearest step lies the other way", () => {
+    // 2,334.13 − 0.40 = 2,333.73: nearest is 2,333.75, but a long's bid goes down, to 2,333.70.
+    expect(acrossSpread(2334.13, 0.4, "ask", STEP)).toBe(2333.7);
+    // 2,352.86 + 0.40 = 2,353.26: nearest is 2,353.25, but a short's ask goes up, to 2,353.30.
+    expect(acrossSpread(2352.86, 0.4, "bid", STEP)).toBe(2353.3);
+  });
+
   it("finds a short's ask above its bid, rounded up to the step", () => {
     // 2,352.88 + 0.40 = 2,353.28: up to 2,353.30, not down to 2,353.25.
     expect(acrossSpread(2352.88, 0.4, "bid", STEP)).toBe(2353.3);

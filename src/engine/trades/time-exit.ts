@@ -8,8 +8,9 @@
  * and counts for nothing. F10 does not say which across a closure. This reading
  * is the one under which the fill bar is a bar of the data when a closure
  * delays the fill (R2.3): it is then the rule's bar that holds the fill's
- * instant (fill.ts), at or after the reopen and no later than F23's limit,
- * which the grid's slot after the decision bar is not. The audit's planned
+ * instant (fill.ts), at F23's one instant, the open of the first fill-data bar
+ * at or after the reopen (the reopen itself when it is on that grid), which the
+ * grid's slot after the decision bar is not. The audit's planned
  * time-exit cases (F10's T09 and T10) are where it is confirmed.
  *
  * A bar missing inside a session is missing data, which the runner refuses

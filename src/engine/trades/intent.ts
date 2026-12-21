@@ -82,15 +82,35 @@ export const isInstant = (t: number): boolean =>
   Number.isSafeInteger(t) && Math.abs(t) <= MAX_INSTANT;
 
 /**
- * `gridProblem`, with a throw from below it returned as the problem: the wall
- * clock reads only the years 1900 to 2199 (zoned.ts), so an H4 or D bar
- * outside them, though inside a Date's range, would otherwise throw.
+ * The throws below the grid that are refusals by design, each by the start of
+ * its message:
+ * - "grid: ": grid.ts's `closeTime` and `latestClosedOpen` refuse a bar off
+ *   the grid, or one at the fall-back night's repeated 01:00;
+ * - "zoned: not a wall time: ": the wall clock reads only the years 1900 to
+ *   2199 (zoned.ts), so an H4 or D bar outside them, though inside a Date's
+ *   range, is refused there.
  */
+const GRID_REFUSALS = ["grid: ", "zoned: not a wall time: "] as const;
+
+/**
+ * `error`'s message when it is one of the grid's refusals by design; anything
+ * else is rethrown. A runtime without New York's zone, or Intl failing, must
+ * stop a run, not read every H4 and D bar as refused (D-02's logged-not-raised
+ * class).
+ */
+export function gridRefusalOrRethrow(error: unknown): string {
+  if (error instanceof Error && GRID_REFUSALS.some((p) => error.message.startsWith(p))) {
+    return error.message;
+  }
+  throw error;
+}
+
+/** `gridProblem`, with the grid's refusals by design that throw returned as the problem. */
 function gridProblemOrThrown(openTime: number, timeframe: Timeframe): string | undefined {
   try {
     return gridProblem(openTime, timeframe);
   } catch (error) {
-    return error instanceof Error ? error.message : String(error);
+    return gridRefusalOrRethrow(error);
   }
 }
 

@@ -24,14 +24,21 @@
  *   grid bar that holds the instant.
  * - The fill data's timeframe is never coarser than the rule's.
  *
- * Not checked: that the venue is open at that instant. On coarse fill data
- * (D, or H4 around the daily break) the first bar from the reopen can open
- * inside the next closure, which R2.5 forbids; refusing it needs the calendar
- * (B4's `isOpen`), which B8 wires (D-80).
+ * Not checked: that the venue is open at that instant. On D fill data the
+ * first bar from an evening reopen is the next day's, which opens inside that
+ * day's closure, and R2.5 forbids a fill there; refusing it needs the calendar
+ * (B4's `isOpen`), which B8 wires (D-80). On H4 data, after an evening reopen,
+ * the first H4 open is 21:00 New York, when the venue is open.
  */
 import { TIMEFRAMES, type Timeframe, isTimeframe } from "../bars/bar";
 import { closeTime, latestClosedOpen } from "../bars/grid";
-import { type BarRef, barRefProblem, isInstant, isPositiveFinite } from "./intent";
+import {
+  type BarRef,
+  barRefProblem,
+  gridRefusalOrRethrow,
+  isInstant,
+  isPositiveFinite,
+} from "./intent";
 
 /**
  * The venue closed at F1's instant, as far as its reopen. B8 replaces it with
@@ -72,7 +79,9 @@ function nextBar(bar: BarRef): BarRef {
 
 /**
  * "at-bar-open": at the open of the bar F1 names, the venue open then.
- * "at-reopen": the venue was closed at F1's instant, and it filled after the reopen.
+ * "at-reopen": the venue was closed at F1's instant, and it filled at F23's one
+ * instant, the open of the first fill-data bar at or after the reopen (the
+ * reopen itself when it is on that grid).
  */
 export type FillTiming = "at-bar-open" | "at-reopen";
 
@@ -96,13 +105,17 @@ export interface EntryFill {
 /** Instants here are bounded to Date's range, so every one can be printed. */
 const iso = (t: number): string => new Date(t).toISOString();
 
-/** The open of the first `timeframe` bar on the grid that starts at or after `instant`, or why there is none. */
+/**
+ * The open of the first `timeframe` bar on the grid that starts at or after
+ * `instant`, or the grid's refusal of it; any other throw is rethrown
+ * (`gridRefusalOrRethrow`).
+ */
 function firstOpenAtOrAfter(instant: number, timeframe: Timeframe): number | string {
   try {
     const holding = closeTime(latestClosedOpen(instant, timeframe), timeframe);
     return holding === instant ? holding : closeTime(holding, timeframe);
   } catch (error) {
-    return error instanceof Error ? error.message : String(error);
+    return gridRefusalOrRethrow(error);
   }
 }
 
