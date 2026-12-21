@@ -328,7 +328,7 @@ The golden replay, E0 and the replica all import code on §3's delete or rebuild
 
 ## 6. The five on paper
 
-**Recommendation.** Keep them running unchanged until the first PR that changes a file they execute is ready to merge. That means what the scan, manage and heartbeat jobs and the other installed crons actually run (§7's closed list). *(Superseded: new entries stopped on 16 December, and all five were paused by 21 December; additions below.)*
+**Recommendation.** Keep them running unchanged until the first PR that changes a file they execute is ready to merge. That means what the scan, manage and heartbeat jobs and the other installed crons actually run (§7's closed list). *(Superseded: the operator decided on 16 December to stop new entries; the five were paused on 17 and 21 December; additions below.)*
 - **Pause them before that PR merges,** not at its deploy. `dev` deploys only in windows, and a merged change is on its way to the host. A pause before the merge is also what the CI fence can check (§7).
 - **Do not hold the modernisation for them.**
 - **A change to a fenced file nothing running executes does not end the record** (§7).
@@ -457,7 +457,12 @@ So I expected 2 rows.
   - the 178,000 routine scan rows as daily counts and totals;
   - a sha256 over all 178,680 activity rows of the five, computed in the database (`2edd98c4b1bf…`), with its recipe, so the full set can be checked against a backup.
 - No position was closed at the pause, so none is left out of the statistics.
-- **What it answers that was not read before:** which route closed the positions. The scans' own counts record 27 opens and 3 closes. All 27 exits were stops or targets, and none `manual`, so the manage tick made the other 24 closes. One caveat: by the totals at least four scans have a start row and no completion row, on 52e911a6, 824b6e40 and 6cea13b6, and they were not paired (the query timed out). But no close falls on a day whose started scans outnumber its completed ones, and 15 of the 27 closes are at minutes the 15-minute scan never runs at (such as 01:10, 08:25 and 15:35). So the 24 were the manage tick's, the ARB pair's two of 16 December included.
+- **What it answers that was not read before:** which route closed the positions. The scans' own counts record 27 opens and 3 closes. All 27 exits were stops or targets, and none `manual`, so the manage tick almost certainly made the other 24 closes. The evidence and its limits:
+  - By the totals, at least four scans have a start row and no completion row, on 52e911a6, 824b6e40 and 6cea13b6. They were not paired (the query timed out).
+  - No close falls on a day whose started scans outnumber its completed ones.
+  - From 27 August, when the Mac stack was disabled (`docs/STACK.md`) and the scans ran every 15 minutes, 11 closes fall at minutes that scan never runs at (such as 01:10, 03:10 and 15:55), on days with all 96 scans. Those are the manage tick's, and so are the ARB pair's two of 16 December, on a day of 96 scans.
+  - The six closes of 13 to 19 August, when the scans ran on no fixed grid, rest on the day counts alone. A lost start row and a lost completion row on the same day would hide an incomplete scan there.
+  - *(Restated after the review of 21 December: an earlier wording settled all 24 on the close minutes.)*
 
 **The forward test, once more** (`pnpm exec tsx review/scripts/r1-forward.ts review/inputs/paper-record-2026-12-21.json review/results/r1-forward-2026-12-21.json`, exit 0). The script now re-hashes the pin against its manifest, and its run of 14 December still reproduces.
 - 27 trades, **19 bets**: one more than on 14 December, the ARB pair of 4 December, at −1.08 R with swap A.
@@ -673,6 +678,7 @@ What was done about each finding:
 - **And seven Lows:** $8.25, not $8.26; 107 and 390 scans after the earlier reads, not 108 and 391; the alpha-decay check's mechanism; "decision 0017", which does not exist on `dev`; the caveat on the 24 closes; where the cited files are; and `CLAUDE.md` lines that go stale when this file lands (a follow-up for dev-setup, not this file).
 - **Done:** the first six fixed in the text, marked where they change an earlier line; the seventh is a follow-up for dev-setup.
 - **The fixes had one review of their diff** (decision 0013): no Critical, High or Medium. It found five Lows, fixed the same day: a contradiction about the CI change, an overstated line on deploys, state lines left unmarked, this line, and two records outside this file.
+- **A review of that edit** found two more Lows: the attribution of the 24 closes was overstated for August, and new entries were decided on 16 December, not stopped. Both were fixed the same day and checked by the author only, as on 15 December (under decision 0013 a docs file needs no further pass).
 
 ---
 
