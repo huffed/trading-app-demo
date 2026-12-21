@@ -2,46 +2,73 @@
  "generated_by": "review/scripts/07a-challenge-sim.ts --fine",
  "seed_base": 20761215,
  "runs_per_row": 10000,
+ "rates": [
+  15,
+  25,
+  40
+ ],
+ "risks": [
+  0.5,
+  1
+ ],
+ "mus": [
+  0,
+  0.01,
+  0.02,
+  0.03,
+  0.04,
+  0.05,
+  0.06,
+  0.07,
+  0.08,
+  0.09,
+  0.1
+ ],
  "thresholds": [
   {
    "sigma": 1,
    "tradesPerMonth": 15,
-   "mu_grid": 0.07,
-   "sr_grid": 0.94,
-   "mu_interpolated": 0.0688,
-   "sr_interpolated": 0.92
+   "mu_grid": 0.08,
+   "sr_grid": 1.07,
+   "mu_interpolated": 0.071,
+   "sr_interpolated": 0.95,
+   "risk_pct_at_threshold": 1
   },
   {
    "sigma": 1,
    "tradesPerMonth": 25,
    "mu_grid": 0.05,
    "sr_grid": 0.87,
-   "mu_interpolated": 0.0403,
-   "sr_interpolated": 0.7
+   "mu_interpolated": 0.0425,
+   "sr_interpolated": 0.74,
+   "risk_pct_at_threshold": 1
   },
   {
    "sigma": 1,
    "tradesPerMonth": 40,
    "mu_grid": 0.03,
    "sr_grid": 0.66,
-   "mu_interpolated": 0.0249,
-   "sr_interpolated": 0.55
+   "mu_interpolated": 0.0272,
+   "sr_interpolated": 0.6,
+   "risk_pct_at_threshold": 1
   },
   {
    "sigma": 1.75,
    "tradesPerMonth": 15,
    "mu_grid": 0.09,
    "sr_grid": 0.69,
-   "mu_interpolated": 0.0846,
-   "sr_interpolated": 0.65
+   "mu_interpolated": 0.0852,
+   "sr_interpolated": 0.65,
+   "risk_pct_at_threshold": 1
   },
   {
    "sigma": 1.75,
    "tradesPerMonth": 25,
    "mu_grid": 0.06,
    "sr_grid": 0.59,
-   "mu_interpolated": 0.0574,
-   "sr_interpolated": 0.57
+   "mu_interpolated": 0.0572,
+   "sr_interpolated": 0.57,
+   "risk_pct_at_threshold": 1
   },
   {
    "sigma": 1.75,
@@ -49,7 +76,8 @@
    "mu_grid": 0.05,
    "sr_grid": 0.63,
    "mu_interpolated": 0.0451,
-   "sr_interpolated": 0.56
+   "sr_interpolated": 0.56,
+   "risk_pct_at_threshold": 1
   }
  ],
  "rows": [
@@ -61,27 +89,27 @@
    "win_prob": 0.5,
    "win_r": 1,
    "first_attempt": {
-    "p_pass_p1": 0.267,
-    "p_pass_p2_given_p1": 0.373,
-    "p_funded": 0.1,
-    "median_months_to_funded": 17.1
+    "p_pass_p1": 0.29,
+    "p_pass_p2_given_p1": 0.384,
+    "p_funded": 0.111,
+    "median_months_to_funded": 16.6
    },
    "with_rebuys": {
-    "p_funded_by_12m": 0.016,
-    "p_funded_by_24m": 0.103,
-    "median_months_to_first_funded": 17.8,
-    "mean_challenges_bought_24m": 1.37,
+    "p_funded_by_12m": 0.023,
+    "p_funded_by_24m": 0.115,
+    "median_months_to_first_funded": 17.2,
+    "mean_challenges_bought_24m": 1.38,
     "net_usd_12m": {
-     "mean": -691,
+     "mean": -675,
      "median": -621,
-     "p_positive": 0.009
+     "p_positive": 0.014
     },
     "net_usd_24m": {
-     "mean": -562,
+     "mean": -517,
      "median": -621,
-     "p_positive": 0.078
+     "p_positive": 0.091
     },
-    "mean_payouts_usd_24m": 241
+    "mean_payouts_usd_24m": 283
    }
   },
   {
@@ -387,7 +415,7 @@
      "p_positive": 0.163
     },
     "net_usd_24m": {
-     "mean": 4174,
+     "mean": 4173,
      "median": 2833,
      "p_positive": 0.659
     },
@@ -402,27 +430,27 @@
    "win_prob": 0.5,
    "win_r": 1,
    "first_attempt": {
-    "p_pass_p1": 0.463,
-    "p_pass_p2_given_p1": 0.64,
-    "p_funded": 0.296,
-    "median_months_to_funded": 8.5
+    "p_pass_p1": 0.487,
+    "p_pass_p2_given_p1": 0.647,
+    "p_funded": 0.315,
+    "median_months_to_funded": 7.9
    },
    "with_rebuys": {
-    "p_funded_by_12m": 0.257,
-    "p_funded_by_24m": 0.54,
-    "median_months_to_first_funded": 12.6,
-    "mean_challenges_bought_24m": 2.83,
+    "p_funded_by_12m": 0.297,
+    "p_funded_by_24m": 0.592,
+    "median_months_to_first_funded": 12.1,
+    "mean_challenges_bought_24m": 2.89,
     "net_usd_12m": {
-     "mean": -71,
+     "mean": 144,
      "median": -1242,
-     "p_positive": 0.184
+     "p_positive": 0.217
     },
     "net_usd_24m": {
-     "mean": 1953,
-     "median": -1242,
-     "p_positive": 0.413
+     "mean": 2338,
+     "median": -621,
+     "p_positive": 0.449
     },
-    "mean_payouts_usd_24m": 3428
+    "mean_payouts_usd_24m": 3828
    }
   },
   {
@@ -713,8 +741,8 @@
    "win_r": 1.009,
    "first_attempt": {
     "p_pass_p1": 0.886,
-    "p_pass_p2_given_p1": 0.916,
-    "p_funded": 0.812,
+    "p_pass_p2_given_p1": 0.915,
+    "p_funded": 0.811,
     "median_months_to_funded": 6.7
    },
    "with_rebuys": {
@@ -723,16 +751,16 @@
     "median_months_to_first_funded": 8,
     "mean_challenges_bought_24m": 1.62,
     "net_usd_12m": {
-     "mean": 5253,
+     "mean": 5256,
      "median": 3273,
      "p_positive": 0.636
     },
     "net_usd_24m": {
-     "mean": 18158,
-     "median": 16889,
-     "p_positive": 0.921
+     "mean": 18160,
+     "median": 16880,
+     "p_positive": 0.922
     },
-    "mean_payouts_usd_24m": 18583
+    "mean_payouts_usd_24m": 18586
    }
   },
   {
@@ -743,27 +771,27 @@
    "win_prob": 0.5,
    "win_r": 1,
    "first_attempt": {
-    "p_pass_p1": 0.379,
-    "p_pass_p2_given_p1": 0.493,
-    "p_funded": 0.187,
-    "median_months_to_funded": 13.9
+    "p_pass_p1": 0.396,
+    "p_pass_p2_given_p1": 0.51,
+    "p_funded": 0.202,
+    "median_months_to_funded": 14.1
    },
    "with_rebuys": {
-    "p_funded_by_12m": 0.067,
-    "p_funded_by_24m": 0.223,
-    "median_months_to_first_funded": 15.7,
-    "mean_challenges_bought_24m": 1.7,
+    "p_funded_by_12m": 0.075,
+    "p_funded_by_24m": 0.243,
+    "median_months_to_first_funded": 15.8,
+    "mean_challenges_bought_24m": 1.71,
     "net_usd_12m": {
-     "mean": -651,
+     "mean": -627,
      "median": -621,
-     "p_positive": 0.046
+     "p_positive": 0.054
     },
     "net_usd_24m": {
-     "mean": -114,
+     "mean": -38,
      "median": -621,
-     "p_positive": 0.174
+     "p_positive": 0.19
     },
-    "mean_payouts_usd_24m": 826
+    "mean_payouts_usd_24m": 895
    }
   },
   {
@@ -1064,13 +1092,13 @@
     "median_months_to_first_funded": 10.7,
     "mean_challenges_bought_24m": 1.08,
     "net_usd_12m": {
-     "mean": 2178,
+     "mean": 2177,
      "median": -621,
      "p_positive": 0.492
     },
     "net_usd_24m": {
      "mean": 12487,
-     "median": 12033,
+     "median": 12036,
      "p_positive": 0.91
     },
     "mean_payouts_usd_24m": 12588
@@ -1084,27 +1112,27 @@
    "win_prob": 0.5,
    "win_r": 1,
    "first_attempt": {
-    "p_pass_p1": 0.458,
-    "p_pass_p2_given_p1": 0.647,
-    "p_funded": 0.296,
-    "median_months_to_funded": 5.4
+    "p_pass_p1": 0.485,
+    "p_pass_p2_given_p1": 0.648,
+    "p_funded": 0.314,
+    "median_months_to_funded": 4.9
    },
    "with_rebuys": {
-    "p_funded_by_12m": 0.439,
-    "p_funded_by_24m": 0.74,
-    "median_months_to_first_funded": 10.3,
-    "mean_challenges_bought_24m": 4.15,
+    "p_funded_by_12m": 0.487,
+    "p_funded_by_24m": 0.783,
+    "median_months_to_first_funded": 9.7,
+    "mean_challenges_bought_24m": 4.25,
     "net_usd_12m": {
-     "mean": 950,
+     "mean": 1238,
      "median": -1242,
-     "p_positive": 0.318
+     "p_positive": 0.352
     },
     "net_usd_24m": {
-     "mean": 4108,
-     "median": 979,
-     "p_positive": 0.541
+     "mean": 4696,
+     "median": 1695,
+     "p_positive": 0.574
     },
-    "mean_payouts_usd_24m": 6294
+    "mean_payouts_usd_24m": 6916
    }
   },
   {
@@ -1394,7 +1422,7 @@
    "win_prob": 0.548,
    "win_r": 1.009,
    "first_attempt": {
-    "p_pass_p1": 0.887,
+    "p_pass_p1": 0.886,
     "p_pass_p2_given_p1": 0.918,
     "p_funded": 0.814,
     "median_months_to_funded": 4.2
@@ -1405,16 +1433,16 @@
     "median_months_to_first_funded": 5.2,
     "mean_challenges_bought_24m": 2.07,
     "net_usd_12m": {
-     "mean": 12720,
-     "median": 11143,
-     "p_positive": 0.843
+     "mean": 12731,
+     "median": 11132,
+     "p_positive": 0.844
     },
     "net_usd_24m": {
-     "mean": 34300,
-     "median": 33396,
+     "mean": 34294,
+     "median": 33394,
      "p_positive": 0.982
     },
-    "mean_payouts_usd_24m": 34972
+    "mean_payouts_usd_24m": 34965
    }
   },
   {
@@ -1425,27 +1453,27 @@
    "win_prob": 0.5,
    "win_r": 1,
    "first_attempt": {
-    "p_pass_p1": 0.451,
-    "p_pass_p2_given_p1": 0.612,
-    "p_funded": 0.276,
-    "median_months_to_funded": 11.2
+    "p_pass_p1": 0.471,
+    "p_pass_p2_given_p1": 0.619,
+    "p_funded": 0.292,
+    "median_months_to_funded": 10.8
    },
    "with_rebuys": {
-    "p_funded_by_12m": 0.162,
-    "p_funded_by_24m": 0.397,
-    "median_months_to_first_funded": 13.8,
-    "mean_challenges_bought_24m": 2.18,
+    "p_funded_by_12m": 0.175,
+    "p_funded_by_24m": 0.419,
+    "median_months_to_first_funded": 13.6,
+    "mean_challenges_bought_24m": 2.2,
     "net_usd_12m": {
-     "mean": -398,
+     "mean": -355,
      "median": -621,
-     "p_positive": 0.117
+     "p_positive": 0.131
     },
     "net_usd_24m": {
-     "mean": 865,
+     "mean": 1023,
      "median": -1242,
-     "p_positive": 0.308
+     "p_positive": 0.325
     },
-    "mean_payouts_usd_24m": 2009
+    "mean_payouts_usd_24m": 2165
    }
   },
   {
@@ -1596,11 +1624,11 @@
      "p_positive": 0.43
     },
     "net_usd_24m": {
-     "mean": 9837,
-     "median": 8331,
+     "mean": 9835,
+     "median": 8325,
      "p_positive": 0.805
     },
-    "mean_payouts_usd_24m": 10217
+    "mean_payouts_usd_24m": 10215
    }
   },
   {
@@ -1751,11 +1779,11 @@
      "p_positive": 0.79
     },
     "net_usd_24m": {
-     "mean": 25430,
-     "median": 25274,
+     "mean": 25431,
+     "median": 25280,
      "p_positive": 0.987
     },
-    "mean_payouts_usd_24m": 25529
+    "mean_payouts_usd_24m": 25530
    }
   },
   {
@@ -1766,27 +1794,27 @@
    "win_prob": 0.5,
    "win_r": 1,
    "first_attempt": {
-    "p_pass_p1": 0.446,
-    "p_pass_p2_given_p1": 0.64,
-    "p_funded": 0.286,
-    "median_months_to_funded": 3.4
+    "p_pass_p1": 0.479,
+    "p_pass_p2_given_p1": 0.638,
+    "p_funded": 0.305,
+    "median_months_to_funded": 3.2
    },
    "with_rebuys": {
-    "p_funded_by_12m": 0.629,
-    "p_funded_by_24m": 0.885,
-    "median_months_to_first_funded": 7.9,
-    "mean_challenges_bought_24m": 6.25,
+    "p_funded_by_12m": 0.674,
+    "p_funded_by_24m": 0.915,
+    "median_months_to_first_funded": 7.4,
+    "mean_challenges_bought_24m": 6.4,
     "net_usd_12m": {
-     "mean": 2205,
-     "median": -1242,
-     "p_positive": 0.424
+     "mean": 2585,
+     "median": -884,
+     "p_positive": 0.457
     },
     "net_usd_24m": {
-     "mean": 6654,
-     "median": 3653,
-     "p_positive": 0.636
+     "mean": 7584,
+     "median": 4716,
+     "p_positive": 0.678
     },
-    "mean_payouts_usd_24m": 10054
+    "mean_payouts_usd_24m": 11049
    }
   },
   {
@@ -2076,7 +2104,7 @@
    "win_prob": 0.548,
    "win_r": 1.009,
    "first_attempt": {
-    "p_pass_p1": 0.869,
+    "p_pass_p1": 0.87,
     "p_pass_p2_given_p1": 0.909,
     "p_funded": 0.79,
     "median_months_to_funded": 2.6
@@ -2087,16 +2115,16 @@
     "median_months_to_first_funded": 3.4,
     "mean_challenges_bought_24m": 2.82,
     "net_usd_12m": {
-     "mean": 24146,
-     "median": 23098,
-     "p_positive": 0.95
+     "mean": 24148,
+     "median": 23113,
+     "p_positive": 0.951
     },
     "net_usd_24m": {
-     "mean": 57828,
-     "median": 56903,
+     "mean": 57831,
+     "median": 56867,
      "p_positive": 0.998
     },
-    "mean_payouts_usd_24m": 58959
+    "mean_payouts_usd_24m": 58961
    }
   },
   {
@@ -2107,27 +2135,27 @@
    "win_prob": 0.246,
    "win_r": 3.063,
    "first_attempt": {
-    "p_pass_p1": 0.46,
-    "p_pass_p2_given_p1": 0.594,
-    "p_funded": 0.273,
-    "median_months_to_funded": 10.4
+    "p_pass_p1": 0.464,
+    "p_pass_p2_given_p1": 0.602,
+    "p_funded": 0.279,
+    "median_months_to_funded": 10.2
    },
    "with_rebuys": {
-    "p_funded_by_12m": 0.18,
+    "p_funded_by_12m": 0.182,
     "p_funded_by_24m": 0.423,
     "median_months_to_first_funded": 13.4,
-    "mean_challenges_bought_24m": 2.29,
+    "mean_challenges_bought_24m": 2.28,
     "net_usd_12m": {
-     "mean": -336,
+     "mean": -313,
      "median": -621,
-     "p_positive": 0.131
+     "p_positive": 0.132
     },
     "net_usd_24m": {
-     "mean": 1118,
+     "mean": 1112,
      "median": -1242,
      "p_positive": 0.32
     },
-    "mean_payouts_usd_24m": 2313
+    "mean_payouts_usd_24m": 2306
    }
   },
   {
@@ -2262,27 +2290,27 @@
    "win_prob": 0.265,
    "win_r": 2.967,
    "first_attempt": {
-    "p_pass_p1": 0.625,
-    "p_pass_p2_given_p1": 0.699,
-    "p_funded": 0.437,
+    "p_pass_p1": 0.627,
+    "p_pass_p2_given_p1": 0.705,
+    "p_funded": 0.442,
     "median_months_to_funded": 10.4
    },
    "with_rebuys": {
-    "p_funded_by_12m": 0.271,
-    "p_funded_by_24m": 0.591,
+    "p_funded_by_12m": 0.275,
+    "p_funded_by_24m": 0.599,
     "median_months_to_first_funded": 12.7,
     "mean_challenges_bought_24m": 1.95,
     "net_usd_12m": {
-     "mean": 291,
+     "mean": 293,
      "median": -621,
-     "p_positive": 0.208
+     "p_positive": 0.21
     },
     "net_usd_24m": {
-     "mean": 3440,
-     "median": -248,
-     "p_positive": 0.494
+     "mean": 3451,
+     "median": -34,
+     "p_positive": 0.5
     },
-    "mean_payouts_usd_24m": 4329
+    "mean_payouts_usd_24m": 4337
    }
   },
   {
@@ -2448,27 +2476,27 @@
    "win_prob": 0.246,
    "win_r": 3.063,
    "first_attempt": {
-    "p_pass_p1": 0.473,
-    "p_pass_p2_given_p1": 0.635,
-    "p_funded": 0.3,
-    "median_months_to_funded": 3.2
+    "p_pass_p1": 0.476,
+    "p_pass_p2_given_p1": 0.627,
+    "p_funded": 0.299,
+    "median_months_to_funded": 3.3
    },
    "with_rebuys": {
     "p_funded_by_12m": 0.634,
-    "p_funded_by_24m": 0.888,
+    "p_funded_by_24m": 0.892,
     "median_months_to_first_funded": 7.8,
     "mean_challenges_bought_24m": 6,
     "net_usd_12m": {
-     "mean": 2568,
+     "mean": 2733,
      "median": -1242,
-     "p_positive": 0.416
+     "p_positive": 0.424
     },
     "net_usd_24m": {
-     "mean": 7654,
-     "median": 4174,
-     "p_positive": 0.645
+     "mean": 7748,
+     "median": 4274,
+     "p_positive": 0.647
     },
-    "mean_payouts_usd_24m": 10889
+    "mean_payouts_usd_24m": 10980
    }
   },
   {
@@ -2603,27 +2631,27 @@
    "win_prob": 0.265,
    "win_r": 2.967,
    "first_attempt": {
-    "p_pass_p1": 0.55,
-    "p_pass_p2_given_p1": 0.674,
-    "p_funded": 0.371,
-    "median_months_to_funded": 3.3
+    "p_pass_p1": 0.549,
+    "p_pass_p2_given_p1": 0.66,
+    "p_funded": 0.362,
+    "median_months_to_funded": 3.4
    },
    "with_rebuys": {
-    "p_funded_by_12m": 0.718,
+    "p_funded_by_12m": 0.715,
     "p_funded_by_24m": 0.942,
-    "median_months_to_first_funded": 7.1,
+    "median_months_to_first_funded": 7.2,
     "mean_challenges_bought_24m": 5.45,
     "net_usd_12m": {
-     "mean": 4579,
-     "median": 457,
-     "p_positive": 0.524
+     "mean": 4606,
+     "median": 636,
+     "p_positive": 0.528
     },
     "net_usd_24m": {
-     "mean": 12320,
-     "median": 8926,
-     "p_positive": 0.768
+     "mean": 12334,
+     "median": 9009,
+     "p_positive": 0.769
     },
-    "mean_payouts_usd_24m": 15170
+    "mean_payouts_usd_24m": 15184
    }
   },
   {
@@ -2789,27 +2817,27 @@
    "win_prob": 0.246,
    "win_r": 3.063,
    "first_attempt": {
-    "p_pass_p1": 0.496,
-    "p_pass_p2_given_p1": 0.634,
-    "p_funded": 0.314,
+    "p_pass_p1": 0.497,
+    "p_pass_p2_given_p1": 0.629,
+    "p_funded": 0.312,
     "median_months_to_funded": 6.8
    },
    "with_rebuys": {
-    "p_funded_by_12m": 0.34,
-    "p_funded_by_24m": 0.631,
-    "median_months_to_first_funded": 11.2,
-    "mean_challenges_bought_24m": 3.24,
+    "p_funded_by_12m": 0.343,
+    "p_funded_by_24m": 0.633,
+    "median_months_to_first_funded": 11.3,
+    "mean_challenges_bought_24m": 3.23,
     "net_usd_12m": {
-     "mean": 411,
+     "mean": 424,
      "median": -1242,
-     "p_positive": 0.249
+     "p_positive": 0.246
     },
     "net_usd_24m": {
-     "mean": 2875,
+     "mean": 2836,
      "median": -621,
-     "p_positive": 0.465
+     "p_positive": 0.467
     },
-    "mean_payouts_usd_24m": 4551
+    "mean_payouts_usd_24m": 4503
    }
   },
   {
@@ -2944,27 +2972,27 @@
    "win_prob": 0.265,
    "win_r": 2.967,
    "first_attempt": {
-    "p_pass_p1": 0.652,
-    "p_pass_p2_given_p1": 0.741,
-    "p_funded": 0.484,
-    "median_months_to_funded": 6.9
+    "p_pass_p1": 0.65,
+    "p_pass_p2_given_p1": 0.749,
+    "p_funded": 0.487,
+    "median_months_to_funded": 7
    },
    "with_rebuys": {
-    "p_funded_by_12m": 0.486,
-    "p_funded_by_24m": 0.801,
+    "p_funded_by_12m": 0.487,
+    "p_funded_by_24m": 0.8,
     "median_months_to_first_funded": 10.1,
     "mean_challenges_bought_24m": 2.67,
     "net_usd_12m": {
-     "mean": 1910,
+     "mean": 1946,
      "median": -621,
-     "p_positive": 0.381
+     "p_positive": 0.385
     },
     "net_usd_24m": {
-     "mean": 7524,
-     "median": 4625,
-     "p_positive": 0.675
+     "mean": 7574,
+     "median": 4651,
+     "p_positive": 0.682
     },
-    "mean_payouts_usd_24m": 8729
+    "mean_payouts_usd_24m": 8779
    }
   },
   {
@@ -3130,27 +3158,27 @@
    "win_prob": 0.246,
    "win_r": 3.063,
    "first_attempt": {
-    "p_pass_p1": 0.463,
-    "p_pass_p2_given_p1": 0.619,
-    "p_funded": 0.286,
+    "p_pass_p1": 0.469,
+    "p_pass_p2_given_p1": 0.598,
+    "p_funded": 0.281,
     "median_months_to_funded": 1.9
    },
    "with_rebuys": {
-    "p_funded_by_12m": 0.815,
-    "p_funded_by_24m": 0.969,
+    "p_funded_by_12m": 0.808,
+    "p_funded_by_24m": 0.971,
     "median_months_to_first_funded": 5.6,
-    "mean_challenges_bought_24m": 9.28,
+    "mean_challenges_bought_24m": 9.3,
     "net_usd_12m": {
-     "mean": 4806,
-     "median": 795,
-     "p_positive": 0.527
+     "mean": 4779,
+     "median": 916,
+     "p_positive": 0.531
     },
     "net_usd_24m": {
-     "mean": 11979,
-     "median": 8369,
-     "p_positive": 0.727
+     "mean": 11934,
+     "median": 8424,
+     "p_positive": 0.73
     },
-    "mean_payouts_usd_24m": 17189
+    "mean_payouts_usd_24m": 17155
    }
   },
   {
@@ -3285,27 +3313,27 @@
    "win_prob": 0.265,
    "win_r": 2.967,
    "first_attempt": {
-    "p_pass_p1": 0.541,
-    "p_pass_p2_given_p1": 0.643,
-    "p_funded": 0.348,
+    "p_pass_p1": 0.545,
+    "p_pass_p2_given_p1": 0.644,
+    "p_funded": 0.351,
     "median_months_to_funded": 2.1
    },
    "with_rebuys": {
-    "p_funded_by_12m": 0.883,
-    "p_funded_by_24m": 0.989,
+    "p_funded_by_12m": 0.882,
+    "p_funded_by_24m": 0.99,
     "median_months_to_first_funded": 4.7,
-    "mean_challenges_bought_24m": 8.36,
+    "mean_challenges_bought_24m": 8.37,
     "net_usd_12m": {
-     "mean": 8513,
-     "median": 4937,
-     "p_positive": 0.651
+     "mean": 8429,
+     "median": 4785,
+     "p_positive": 0.645
     },
     "net_usd_24m": {
-     "mean": 20192,
-     "median": 16925,
-     "p_positive": 0.849
+     "mean": 20166,
+     "median": 16849,
+     "p_positive": 0.85
     },
-    "mean_payouts_usd_24m": 24799
+    "mean_payouts_usd_24m": 24774
    }
   },
   {
@@ -3471,27 +3499,27 @@
    "win_prob": 0.246,
    "win_r": 3.063,
    "first_attempt": {
-    "p_pass_p1": 0.485,
-    "p_pass_p2_given_p1": 0.632,
-    "p_funded": 0.306,
-    "median_months_to_funded": 4.3
+    "p_pass_p1": 0.494,
+    "p_pass_p2_given_p1": 0.642,
+    "p_funded": 0.317,
+    "median_months_to_funded": 4.4
    },
    "with_rebuys": {
-    "p_funded_by_12m": 0.514,
-    "p_funded_by_24m": 0.805,
-    "median_months_to_first_funded": 9.3,
-    "mean_challenges_bought_24m": 4.63,
+    "p_funded_by_12m": 0.522,
+    "p_funded_by_24m": 0.813,
+    "median_months_to_first_funded": 9.2,
+    "mean_challenges_bought_24m": 4.62,
     "net_usd_12m": {
-     "mean": 1549,
+     "mean": 1502,
      "median": -1242,
-     "p_positive": 0.355
+     "p_positive": 0.358
     },
     "net_usd_24m": {
-     "mean": 5315,
-     "median": 2237,
-     "p_positive": 0.589
+     "mean": 5272,
+     "median": 2129,
+     "p_positive": 0.587
     },
-    "mean_payouts_usd_24m": 7751
+    "mean_payouts_usd_24m": 7701
    }
   },
   {
@@ -3626,27 +3654,27 @@
    "win_prob": 0.265,
    "win_r": 2.967,
    "first_attempt": {
-    "p_pass_p1": 0.657,
-    "p_pass_p2_given_p1": 0.754,
-    "p_funded": 0.495,
-    "median_months_to_funded": 4.4
+    "p_pass_p1": 0.648,
+    "p_pass_p2_given_p1": 0.762,
+    "p_funded": 0.494,
+    "median_months_to_funded": 4.5
    },
    "with_rebuys": {
-    "p_funded_by_12m": 0.696,
-    "p_funded_by_24m": 0.933,
+    "p_funded_by_12m": 0.699,
+    "p_funded_by_24m": 0.936,
     "median_months_to_first_funded": 7.4,
     "mean_challenges_bought_24m": 3.67,
     "net_usd_12m": {
-     "mean": 4776,
-     "median": 1192,
-     "p_positive": 0.552
+     "mean": 4796,
+     "median": 1265,
+     "p_positive": 0.554
     },
     "net_usd_24m": {
-     "mean": 13606,
-     "median": 10884,
-     "p_positive": 0.82
+     "mean": 13588,
+     "median": 10758,
+     "p_positive": 0.822
     },
-    "mean_payouts_usd_24m": 15341
+    "mean_payouts_usd_24m": 15316
    }
   },
   {
@@ -3812,27 +3840,27 @@
    "win_prob": 0.246,
    "win_r": 3.063,
    "first_attempt": {
-    "p_pass_p1": 0.423,
-    "p_pass_p2_given_p1": 0.571,
-    "p_funded": 0.241,
+    "p_pass_p1": 0.419,
+    "p_pass_p2_given_p1": 0.564,
+    "p_funded": 0.236,
     "median_months_to_funded": 1.2
    },
    "with_rebuys": {
-    "p_funded_by_12m": 0.915,
-    "p_funded_by_24m": 0.995,
+    "p_funded_by_12m": 0.92,
+    "p_funded_by_24m": 0.996,
     "median_months_to_first_funded": 4,
-    "mean_challenges_bought_24m": 15.53,
+    "mean_challenges_bought_24m": 15.54,
     "net_usd_12m": {
-     "mean": 5899,
-     "median": 1966,
+     "mean": 5833,
+     "median": 2045,
      "p_positive": 0.561
     },
     "net_usd_24m": {
-     "mean": 14004,
-     "median": 10348,
-     "p_positive": 0.725
+     "mean": 14045,
+     "median": 10393,
+     "p_positive": 0.728
     },
-    "mean_payouts_usd_24m": 23064
+    "mean_payouts_usd_24m": 23109
    }
   },
   {
@@ -3967,27 +3995,27 @@
    "win_prob": 0.265,
    "win_r": 2.967,
    "first_attempt": {
-    "p_pass_p1": 0.497,
-    "p_pass_p2_given_p1": 0.604,
-    "p_funded": 0.301,
+    "p_pass_p1": 0.502,
+    "p_pass_p2_given_p1": 0.622,
+    "p_funded": 0.312,
     "median_months_to_funded": 1.3
    },
    "with_rebuys": {
-    "p_funded_by_12m": 0.957,
+    "p_funded_by_12m": 0.96,
     "p_funded_by_24m": 0.999,
-    "median_months_to_first_funded": 3.4,
+    "median_months_to_first_funded": 3.3,
     "mean_challenges_bought_24m": 13.77,
     "net_usd_12m": {
-     "mean": 11457,
-     "median": 7607,
-     "p_positive": 0.697
+     "mean": 11522,
+     "median": 7760,
+     "p_positive": 0.707
     },
     "net_usd_24m": {
-     "mean": 26177,
-     "median": 22811,
-     "p_positive": 0.87
+     "mean": 26224,
+     "median": 22613,
+     "p_positive": 0.871
     },
-    "mean_payouts_usd_24m": 34121
+    "mean_payouts_usd_24m": 34166
    }
   },
   {

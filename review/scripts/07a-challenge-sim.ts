@@ -27,12 +27,17 @@
  * a row, with its own seeds, and writes review/results/07a-challenge-fine.json with the "worth trading"
  * threshold per cell. The default run, its seeds and its output are unchanged.
  *   pnpm exec tsx review/scripts/07a-challenge-sim.ts --fine
+ *
+ * Changed 2026-12-21: the phase targets and loss floors are exact (see EPS below); every output was re-run.
+ * Added 2026-12-21: --wgrid (risk grid 0.25%–3%, 5 to 40 bets a month, mu to 0.40; 10,000 runs a row, seeds
+ * SEED+700000 on; review/results/07a-challenge-wgrid.json) and --table (the daily-unit portfolio at true SR
+ * 0 to 1.5 over the risk grid; 20,000 runs a row, seeds SEED+900000 on; review/results/07a-challenge-portfolio.json).
  */
 import { writeFileSync } from "node:fs";
 
 const SEED = 20261215;
 const FINE = process.argv.includes("--fine");
-const RUNS = FINE ? 10000 : 2000;
+const RUNS = process.argv.includes("--table") ? 20000 : FINE || process.argv.includes("--wgrid") ? 10000 : 2000;
 const B0 = 100_000;
 const FEE_EUR = 540; // $100K 2-Step, list price (07a §1); the €439 promotion is not used
 const USD_PER_EUR = 1.15; // assumption, not read
@@ -43,6 +48,17 @@ const WEEKDAYS_PER_MONTH = 21.75;
 const HORIZON_MONTHS = 24;
 const REVIEW_AFTER_P1 = 2;
 const REVIEW_AFTER_P2 = 9;
+// 21 December (the second review of 07a §3, Medium 1): the targets and floors are exact sums, compared with a
+// tolerance. Before, `balance >= 1.1 * B0` compared against 110,000.00000000001, so a balance of exactly
+// $110,000 did not pass phase 1 and a σ 1.0 rule needed one more win. Reaching a target counts as reaching it;
+// touching a loss limit counts as breaching it.
+const EPS = 1e-6;
+const P1_TARGET = B0 + B0 / 10;
+const P2_TARGET = B0 + B0 / 20;
+const MAX_LOSS_FLOOR = B0 - B0 / 10;
+const DAILY_LOSS = B0 / 20;
+const WGRID = process.argv.includes("--wgrid");
+const TABLE = process.argv.includes("--table");
 
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -159,7 +175,7 @@ function simulateRow(row: Row, seed: number): RowResult {
         if (firstTradeDay < 0) firstTradeDay = day;
         const r = rand() < p ? w : -1;
         balance += r * riskUsd;
-        if (balance <= dayStart - 0.05 * B0 || balance <= 0.9 * B0) {
+        if (balance <= dayStart - DAILY_LOSS + EPS || balance <= MAX_LOSS_FLOOR + EPS) {
           failed = true;
           break;
         }
@@ -182,7 +198,7 @@ function simulateRow(row: Row, seed: number): RowResult {
         restart();
         continue;
       }
-      if (stage === "p1" && balance >= 1.1 * B0 && tradingDays >= 4) {
+      if (stage === "p1" && balance >= P1_TARGET - EPS && tradingDays >= 4) {
         if (attempt === 1) firstP1 += 1;
         stage = "p2";
         balance = B0;
@@ -191,7 +207,7 @@ function simulateRow(row: Row, seed: number): RowResult {
         resumeDay = addBusinessDays(day, REVIEW_AFTER_P1);
         continue;
       }
-      if (stage === "p2" && balance >= 1.05 * B0 && tradingDays >= 4) {
+      if (stage === "p2" && balance >= P2_TARGET - EPS && tradingDays >= 4) {
         if (attempt === 1) {
           firstP2 += 1;
           firstFundedMonths.push((day - startDay) / DAYS_PER_MONTH);
@@ -261,17 +277,28 @@ function provableMu(sigma: number, n: number, zAlpha: number): number {
  *  the no-edge rule's at the same risk and pace by at least $10,000, and (b) funded within 12 months at
  *  least half the time. Returns the smallest grid mu meeting both, and the mu where (a) and (b) are met by
  *  linear interpolation between grid points (the larger of the two, per risk; the smaller over risks). */
-function runFine(): void {
-  const mus = [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1];
+/** 21 December (the operator's point 5): the same "worth trading" test over a grid of risks, 0.25% to 3%,
+ *  and bet rates from 5 to 40 a month, so a slow rule is not marked down for a sizing it would not use. The
+ *  threshold is the smallest over risks; the risk that gives it is reported. */
+function runFine(opts?: { rates: number[]; risks: number[]; mus: number[]; seedBase: number; outFile: string; generatedBy: string }): void {
+  const o = opts ?? {
+    rates: [15, 25, 40],
+    risks: [0.5, 1.0],
+    mus: [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1],
+    seedBase: SEED + 500_000,
+    outFile: "review/results/07a-challenge-fine.json",
+    generatedBy: "review/scripts/07a-challenge-sim.ts --fine",
+  };
+  const mus = o.mus;
   const fineRows: RowResult[] = [];
   let j = 0;
   const thresholds = [] as Array<Record<string, number | null>>;
   for (const sigma of [1.0, 1.75]) {
-    for (const tradesPerMonth of [15, 25, 40]) {
-      const perRisk: Array<{ grid: number | null; interp: number | null }> = [];
-      for (const riskPct of [0.5, 1.0]) {
+    for (const tradesPerMonth of o.rates) {
+      const perRisk: Array<{ risk: number; grid: number | null; interp: number | null }> = [];
+      for (const riskPct of o.risks) {
         const rs = mus.map((mu) => {
-          const r = simulateRow({ mu, sigma, tradesPerMonth, riskPct }, SEED + 500_000 + j);
+          const r = simulateRow({ mu, sigma, tradesPerMonth, riskPct }, o.seedBase + j);
           j += 1;
           fineRows.push(r);
           return r;
@@ -291,14 +318,15 @@ function runFine(): void {
         const gridIdx = mus.findIndex((_, k) => k > 0 && a[k] >= 0 && b[k] >= 0);
         const ia = cross(a);
         const ib = cross(b);
-        perRisk.push({ grid: gridIdx > 0 ? mus[gridIdx] : null, interp: ia === null || ib === null ? null : Math.max(ia, ib) });
+        perRisk.push({ risk: riskPct, grid: gridIdx > 0 ? mus[gridIdx] : null, interp: ia === null || ib === null ? null : Math.max(ia, ib) });
       }
       const grids = perRisk.map((x) => x.grid).filter((x): x is number => x !== null);
-      const interps = perRisk.map((x) => x.interp).filter((x): x is number => x !== null);
+      const withInterp = perRisk.filter((x): x is { risk: number; grid: number | null; interp: number } => x.interp !== null);
       const bpy = 12 * tradesPerMonth;
       const toSr = (mu: number) => Math.round((mu / sigma) * Math.sqrt(bpy) * 100) / 100;
       const g = grids.length ? Math.min(...grids) : null;
-      const it = interps.length ? Math.min(...interps) : null;
+      const best = withInterp.length ? withInterp.reduce((a, b) => (b.interp < a.interp ? b : a)) : null;
+      const it = best === null ? null : best.interp;
       thresholds.push({
         sigma,
         tradesPerMonth,
@@ -306,18 +334,56 @@ function runFine(): void {
         sr_grid: g === null ? null : toSr(g),
         mu_interpolated: it === null ? null : Math.round(it * 10000) / 10000,
         sr_interpolated: it === null ? null : toSr(it),
+        risk_pct_at_threshold: best === null ? null : best.risk,
       });
     }
   }
   writeFileSync(
-    "review/results/07a-challenge-fine.json",
-    JSON.stringify({ generated_by: "review/scripts/07a-challenge-sim.ts --fine", seed_base: SEED + 500_000, runs_per_row: RUNS, thresholds, rows: fineRows }, null, 1) + "\n",
+    o.outFile,
+    JSON.stringify({ generated_by: o.generatedBy, seed_base: o.seedBase, runs_per_row: RUNS, rates: o.rates, risks: o.risks, mus: o.mus, thresholds, rows: fineRows }, null, 1) + "\n",
   );
-  console.log(`fine rows ${fineRows.length} → review/results/07a-challenge-fine.json`);
+  console.log(`fine rows ${fineRows.length} → ${o.outFile}`);
+}
+
+/** 21 December (the operator's point 8): a portfolio on the daily unit, one bet a weekday (21.75 a month),
+ *  σ 1.0, at true SR 0, 0.3, 0.6, 1.0 and 1.5, over the risk grid; 20,000 runs a row, its own seeds. */
+function runTable(): void {
+  const srs = [0, 0.3, 0.6, 1.0, 1.5];
+  const risks = [0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0];
+  const rate = WEEKDAYS_PER_MONTH;
+  const out: RowResult[] = [];
+  let j = 0;
+  for (const sr of srs) {
+    const mu = sr / Math.sqrt(12 * rate);
+    for (const riskPct of risks) {
+      out.push(simulateRow({ mu, sigma: 1.0, tradesPerMonth: rate, riskPct }, SEED + 900_000 + j));
+      j += 1;
+    }
+  }
+  writeFileSync(
+    "review/results/07a-challenge-portfolio.json",
+    JSON.stringify({ generated_by: "review/scripts/07a-challenge-sim.ts --table", seed_base: SEED + 900_000, runs_per_row: RUNS, true_srs: srs, rows: out }, null, 1) + "\n",
+  );
+  console.log(`table rows ${out.length} → review/results/07a-challenge-portfolio.json`);
 }
 
 if (FINE) {
   runFine();
+  process.exit(0);
+}
+if (WGRID) {
+  runFine({
+    rates: [5, 8, 10, 12, 15, 21.75, 25, 40],
+    risks: [0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0],
+    mus: [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.12, 0.15, 0.2, 0.25, 0.3, 0.4],
+    seedBase: SEED + 700_000,
+    outFile: "review/results/07a-challenge-wgrid.json",
+    generatedBy: "review/scripts/07a-challenge-sim.ts --wgrid",
+  });
+  process.exit(0);
+}
+if (TABLE) {
+  runTable();
   process.exit(0);
 }
 

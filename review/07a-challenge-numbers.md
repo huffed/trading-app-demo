@@ -121,28 +121,30 @@ A rule is four numbers:
 - "Net" is payouts less fees, in dollars, averaged over runs.
 - "Net > 0" is the share of runs with a positive 24-month net.
 
+*21 December: the phase-target bug of §3's second review is fixed (`balance >= 1.1 * B0` compared against 110,000.00000000001, so a balance of exactly $110,000 did not pass phase 1). Every row was re-run on the same seeds; 57 of the 192 rows changed, almost all of them μ = 0. The no-edge rows rose: at 1% risk and 25 trades a month, +$4,206 became +$4,839. The tables and the figures below are the re-run's. Old values are in the history at `e1a35aa`.*
+
 ### σ = 1.0 (a 1:1-shaped rule)
 
 | μ (R) | Trades a month | Risk | P1 | P2 \| P1 | Funded | Months | Funded ≤ 12 m | Challenges bought in 24 m | Net 12 m ($) | Net 24 m ($) | Net > 0 at 24 m |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| **0 (no edge)** | 15 | 0.5% | 26% | 37% | 9% | 16 | 2% | 1.37 | −683 | −568 | 8% |
-| **0** | 15 | 1% | 47% | 64% | 30% | 8.8 | 26% | 2.79 | −11 | 1,984 | 41% |
-| **0** | 25 | 0.5% | 40% | 52% | 21% | 14.2 | 7% | 1.68 | −617 | 15 | 20% |
-| **0** | 25 | 1% | 46% | 65% | 30% | 5.5 | 45% | 4.15 | 829 | 4,206 | 53% |
-| **0** | 40 | 0.5% | 45% | 58% | 26% | 11 | 16% | 2.21 | −376 | 642 | 28% |
-| **0** | 40 | 1% | 46% | 64% | 29% | 3.5 | 65% | 6.26 | 2,141 | 6,372 | 63% |
+| **0 (no edge)** | 15 | 0.5% | 29% | 36% | 10% | 15.7 | 3% | 1.37 | −656 | −519 | 8% |
+| **0** | 15 | 1% | 50% | 63% | 32% | 7.8 | 30% | 2.89 | 171 | 2,384 | 45% |
+| **0** | 25 | 0.5% | 42% | 52% | 22% | 14.1 | 8% | 1.68 | −608 | 53 | 21% |
+| **0** | 25 | 1% | 48% | 64% | 31% | 4.6 | 48% | 4.27 | 1,252 | 4,839 | 59% |
+| **0** | 40 | 0.5% | 47% | 61% | 29% | 11 | 18% | 2.21 | −399 | 787 | 30% |
+| **0** | 40 | 1% | 45% | 67% | 30% | 3.3 | 71% | 6.43 | 2,560 | 7,473 | 69% |
 | 0.05 | 15 | 0.5% | 61% | 60% | 37% | 15.9 | 9% | 1.11 | −455 | 924 | 32% |
 | 0.05 | 15 | 1% | 73% | 81% | 59% | 7.7 | 51% | 2.05 | 2,124 | 8,523 | 74% |
 | 0.05 | 25 | 0.5% | 78% | 78% | 61% | 12.7 | 27% | 1.24 | 283 | 4,201 | 59% |
 | 0.05 | 25 | 1% | 77% | 83% | 64% | 5 | 75% | 2.78 | 5,887 | 17,091 | 88% |
-| 0.05 | 40 | 0.5% | 87% | 87% | 76% | 9.5 | 50% | 1.44 | 1,963 | 9,675 | 80% |
+| 0.05 | 40 | 0.5% | 87% | 87% | 76% | 9.5 | 50% | 1.44 | 1,961 | 9,667 | 80% |
 | 0.05 | 40 | 1% | 72% | 83% | 60% | 3 | 89% | 4 | 11,245 | 27,796 | 95% |
 | 0.10 | 15 | 0.5% | 88% | 80% | 70% | 15 | 19% | 1.03 | −167 | 4,006 | 65% |
 | 0.10 | 15 | 1% | 89% | 92% | 82% | 6.7 | 71% | 1.62 | 5,040 | 18,139 | 92% |
 | 0.10 | 25 | 0.5% | 97% | 95% | 92% | 10.2 | 56% | 1.07 | 2,080 | 12,592 | 91% |
 | 0.10 | 25 | 1% | 90% | 92% | 83% | 4.1 | 91% | 2.02 | 13,061 | 35,129 | 98% |
 | 0.10 | 40 | 0.5% | 98% | 99% | 97% | 6.7 | 84% | 1.15 | 7,267 | 25,787 | 99% |
-| 0.10 | 40 | 1% | 88% | 90% | 79% | 2.6 | 98% | 2.75 | 24,391 | 58,405 | 100% |
+| 0.10 | 40 | 1% | 88% | 90% | 80% | 2.6 | 98% | 2.75 | 24,399 | 58,434 | 100% |
 | 0.15 | 15 | 0.5% | 98% | 94% | 92% | 12.5 | 41% | 1.01 | 856 | 9,493 | 89% |
 | 0.15 | 15 | 1% | 96% | 97% | 93% | 5.6 | 88% | 1.36 | 9,603 | 29,893 | 99% |
 | 0.15 | 25 | 0.5% | 100% | 100% | 99% | 7.8 | 82% | 1.02 | 5,515 | 22,839 | 100% |
@@ -150,11 +152,11 @@ A rule is four numbers:
 | 0.15 | 40 | 0.5% | 100% | 100% | 100% | 4.9 | 98% | 1.04 | 14,989 | 43,822 | 100% |
 | 0.15 | 40 | 1% | 94% | 96% | 90% | 2.2 | 100% | 2.09 | 40,229 | 93,592 | 100% |
 | 0.20 | 15 | 0.5% | 100% | 99% | 99% | 9.8 | 66% | 1 | 2,507 | 16,032 | 99% |
-| 0.20 | 15 | 1% | 99% | 98% | 97% | 4.6 | 96% | 1.2 | 15,323 | 43,766 | 100% |
+| 0.20 | 15 | 1% | 98% | 98% | 97% | 4.7 | 96% | 1.19 | 15,257 | 43,815 | 100% |
 | 0.20 | 25 | 0.5% | 100% | 100% | 100% | 5.8 | 96% | 1 | 10,677 | 34,751 | 100% |
-| 0.20 | 25 | 1% | 98% | 99% | 97% | 2.8 | 100% | 1.31 | 32,252 | 79,126 | 100% |
+| 0.20 | 25 | 1% | 98% | 99% | 97% | 2.8 | 100% | 1.31 | 32,407 | 79,174 | 100% |
 | 0.20 | 40 | 0.5% | 100% | 100% | 100% | 3.7 | 100% | 1 | 23,661 | 62,230 | 100% |
-| 0.20 | 40 | 1% | 97% | 98% | 96% | 1.8 | 100% | 1.63 | 58,007 | 131,844 | 100% |
+| 0.20 | 40 | 1% | 97% | 98% | 95% | 1.8 | 100% | 1.63 | 57,771 | 131,716 | 100% |
 | 0.30 | 15 | 0.5% | 100% | 100% | 100% | 6.7 | 95% | 1 | 8,164 | 29,722 | 100% |
 | 0.30 | 15 | 1% | 100% | 100% | 99% | 3.3 | 100% | 1.05 | 27,940 | 71,140 | 100% |
 | 0.30 | 25 | 0.5% | 100% | 100% | 100% | 4 | 100% | 1 | 21,410 | 57,586 | 100% |
@@ -166,10 +168,10 @@ A rule is four numbers:
 
 | μ (R) | Trades a month | Funded, first attempt | Months | Funded ≤ 12 m | Challenges bought in 24 m | Net 24 m ($) | Net > 0 at 24 m |
 |---|---|---|---|---|---|---|---|
-| **0** | 5 | 29% | 8.6 | 25% | 2.66 | 1,687 | 37% |
-| **0** | 15 | 30% | 3.3 | 64% | 6 | 7,691 | 65% |
-| **0** | 25 | 28% | 1.9 | 80% | 9.29 | 12,306 | 74% |
-| **0** | 40 | 24% | 1.2 | 91% | 15.55 | 13,874 | 73% |
+| **0** | 5 | 29% | 8.6 | 25% | 2.66 | 1,704 | 37% |
+| **0** | 15 | 31% | 3.2 | 65% | 6.01 | 7,715 | 65% |
+| **0** | 25 | 27% | 1.9 | 81% | 9.31 | 12,403 | 73% |
+| **0** | 40 | 24% | 1.2 | 92% | 15.53 | 13,939 | 73% |
 | 0.10 | 15 | 49% | 3.3 | 82% | 4.68 | 19,676 | 88% |
 | 0.10 | 25 | 47% | 2 | 94% | 6.97 | 33,654 | 95% |
 | 0.15 | 15 | 60% | 3.3 | 89% | 3.97 | 29,365 | 96% |
@@ -180,22 +182,22 @@ A rule is four numbers:
 ### What the tables say
 
 1. **Luck is large, and it pays.**
-   - A rule with no edge, at 1% risk and 25 trades a month, is funded on its first attempt 30% of the time. On average it ends 24 months **ahead** by $4,206 on one $100K account, after buying 4.15 challenges.
-   - At σ = 1.75 the same is +$12,306 after 9.29 challenges.
+   - A rule with no edge, at 1% risk and 25 trades a month, is funded on its first attempt 31% of the time. On average it ends 24 months **ahead** by $4,839 on one $100K account, after buying 4.27 challenges.
+   - At σ = 1.75 the same is +$12,403 after 9.31 challenges.
    - The reason is FTMO's shape. A funded account can lose at most 10% before it ends, while every gain above $20 is paid out and the account starts again. A zero-edge rule is worth about 8% of the account to the trader over its life, plus the refund, by the arithmetic of a fair game stopped at the floor.
    - **So payouts, passes and months to funded are not evidence of an edge.** Only registered out-of-sample evidence is (§3, revised 16 December).
-   - The high-risk version of this, buying and blowing accounts one after another, is what FTMO forbids as "account rolling" (§1, practice 6). At 2% risk the no-edge rule buys from 3.4 challenges in 24 months (5 trades a month) to 27 (40 a month) (JSON).
+   - The high-risk version of this, buying and blowing accounts one after another, is what FTMO forbids as "account rolling" (§1, practice 6). At 2% risk the no-edge rule buys from 3.5 challenges in 24 months (5 trades a month) to 27 (40 a month) (JSON).
 2. **Below about 0.05R, risk decides the result, not the rule.**
    - At 0.5% risk a no-edge rule is rarely funded and loses its fee.
    - At 1% it is funded on the first attempt about 30% of the time.
-   - At 2% it is funded on the first attempt 16% to 28% of the time and lives on re-buys.
+   - At 2% it is funded on the first attempt 19% to 31% of the time and lives on re-buys.
 3. **An edge pays for itself quickly once it is there.**
    - At μ = 0.10, 25 trades a month and 1% risk: 83% funded on the first attempt, in a median of 4.1 months, and +$35,129 in 24 months.
    - At μ = 0.15: 92%, 3.4 months, +$55,464.
    - Trades a month matter as much as μ: at 40 a month, μ = 0.10 matches μ = 0.15 at 25.
 4. **1% risk is faster than 0.5% at every μ in the table, and ends 24 months further ahead,** but it costs first-attempt passes. For example, at μ = 0.10:
    - 83% against 92% at 25 trades a month;
-   - 79% against 97% at 40.
+   - 80% against 97% at 40.
 
    Re-buys make the difference up within the 24 months. The rows at 2% fail more on the daily limit at 40 trades a month. FTMO's own guidance is 1% to 1.5% a trade.
 5. **The five at their pace** (about 4 bets a month, σ about 1.74, hold-out mean about zero) sit near the row "μ 0, 5 a month": funded 29% on the first attempt. Swap is not in this file's model, and they hold overnight, so for them it is optimistic.
@@ -323,7 +325,7 @@ Simulated: `pnpm exec tsx review/scripts/07a-evidence-design.ts`, seed 20261216,
 
 **Whether it is acceptable: yes, in my view, on the operator's own costs.**
 - **A false kill** under the withdrawn lines was near certain for every edge of SR 1.5 or less, which are the edges published effects suggest.
-- **A false pass costs one fee and some months.** In §2's model a no-edge rule at 1% risk with re-buys even ends 24 months ahead on average (+$4,206 at 25 trades a month, σ 1.0), though re-buying blown accounts is close to what FTMO forbids as account rolling. So the money cost of a false pass is small. Its real cost is the months, and a belief in an edge that is not there. The decision is the operator's either way.
+- **A false pass costs one fee and some months.** In §2's model a no-edge rule at 1% risk with re-buys even ends 24 months ahead on average (+$4,839 at 25 trades a month, σ 1.0, after the fix of 21 December; +$4,206 before), though re-buying blown accounts is close to what FTMO forbids as account rolling. So the money cost of a false pass is small. Its real cost is the months, and a belief in an edge that is not there. The decision is the operator's either way.
 - **Two guards keep it that way:**
   - **The trial and hold-out ledgers count every direction that spent a hold-out.** The across-directions figure above is reported with every decision, for the count at that time.
   - **The edge check keeps running after a challenge starts.** A funded account's trades are recent evidence too. When their one-sided 90% upper bound falls below W, the rule stops.
@@ -348,7 +350,7 @@ Simulated: `pnpm exec tsx review/scripts/07a-evidence-design.ts`, seed 20261216,
 >   - Those years were searched by the authors. A no-edge effect chosen at t ≥ 2 over 18 years passes an 8-year hold-out test about 45–50% of the time (the reviewer's normal approximation, not simulated), not 5%.
 >   - **So for published effects the hold-out is not the proof this section says it is, and the no-edge rates below do not apply to them.**
 > - **Two Mediums, also open:**
->   - **The challenge model's phase target is checked in floating point.** `balance >= 1.1 * B0` fails at exactly $110,000. A σ 1.0, μ 0 rule therefore needs one extra win to pass phase 1, which biases the no-edge base, and so the σ 1.0 thresholds, low. This also touches §2's σ 1.0 μ 0 rows, the +$4,206 among them.
+>   - **The challenge model's phase target is checked in floating point.** `balance >= 1.1 * B0` fails at exactly $110,000. A σ 1.0, μ 0 rule therefore needs one extra win to pass phase 1, which biases the no-edge base, and so the σ 1.0 thresholds, low. This also touches §2's σ 1.0 μ 0 rows, the +$4,206 among them. *(Fixed on 21 December, and §2 re-run: +$4,839.)*
 >   - **At σ 1.75 the win size crosses 3.0R inside the fine grid,** which puts a step in the thresholds.
 > - **What stands:**
 >   - the forward test's figures (§2 below);
