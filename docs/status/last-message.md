@@ -1,6 +1,10 @@
-**#368 (D2) is green at `02f4278`, review-clean, and listed below.** Every check passed: the CI build and tests, the live-path fence, gitleaks and the added-file rules. GitHub reports it mergeable. Like #367, it is out of any merge until you answer question 7. Whichever of the two merges second gets its DEBT rows merged with the other's, which needs no review.
-
-B6a's last fixes are still being made.
+**B6a's third-review fixes are committed (`85632f7`), and their one review is running.**
+- **The at-reopen fill takes the one instant F23 gives on its fill data,** and the fixtures moved to those instants.
+- **A daily rule filling inside the next day's break** is recorded as a passing test, as D-80's check for B8, and as a question for the audit.
+- **`acrossSpread`** has off-step tests that the review's mutation now fails.
+- **The Lows are fixed:** DST tests on daily and H1 rules, and grid throws returned as refusals.
+- **Checks:** `make check` passed (188 files, 4695 passed, 32 expected fail), and the test values were checked against 07 again.
+- **A coincidence, disclosed:** two H1 grid opens in the tests fall on Prague midnight, which 07 gives as FTMO's day boundary. They are the grid's bar opens, not chosen values, and no test names that time.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -17,4 +21,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: B6a's last fixes and their review.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: B6a's review of `85632f7`; then, if it is clean, B6a is rebased onto `feat/bench` and pushed.
