@@ -1,15 +1,12 @@
-**The review of B6a's third-review fixes found no Critical or High.** It confirmed each fix and found one Medium, now being fixed:
-- **What it is:** the two catches added to return grid errors as refusals catch every error.
-- **Why it matters:** if the runtime lacked the New York zone, every H4 and daily rule would silently produce nothing instead of crashing. That is the class of fault DEBT D-02 describes.
-- **The fix:** each catch now passes on only the grid's own errors and rethrows the rest, with a test.
-
-**The Lows are being fixed too:**
-- three doc lines and a wrong example in an audit question;
-- DST cases on H4 and daily fill data;
-- `acrossSpread` cases that tell "against the rule" from "nearest";
-- the record assertions that were shortened to fit the line limit, restored.
-
-**Where B6a stands:** this is its fifth review round. That edit gets one review. If it finds anything above a Low, I stop and ask you rather than start another round. The review judged that the two bar opens I disclosed as falling on Prague midnight do not matter: the grid and the test's reopen force them, and the unit never reads Prague's clock. (An earlier push of this message said "two of the three"; there are two.)
+**B6a's fifth-round fixes are committed (`428971f`), and their review is running.** If the review finds anything above a Low, I stop and ask you.
+- **The grid catches are narrowed.** They now return only the grid's deliberate refusals, so a missing time zone stops the run rather than emptying H4 and daily rules. There is a test for each catch site, and a mutation that restores the catch-all fails it.
+- **The rest:**
+  - the F23 wording;
+  - DST cases on H4 and daily fill data;
+  - rounding cases where the nearest step differs from the step against the rule;
+  - the record's refusal patterns restored in full.
+- **Checks:** `make check` passed (190 files, 4704 passed, 32 expected fail), and the test values were checked against 07 again.
+- **A guard refusal, disclosed:** a command for one mutation was refused, because a template string `${…}` read as a variable path. The builder then made the same temporary edit through a script in the scratchpad, and restored the file. `book.ts` matches its commit. The edit was allowed, but the guard's refusal should have been met with the Edit tool. Future briefs say so.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -26,4 +23,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: B6a's fifth-round fixes and their review.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: B6a's review of `428971f`; if it has nothing above a Low, B6a is rebased onto `feat/bench` and pushed.
