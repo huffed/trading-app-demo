@@ -343,7 +343,7 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
 ## 2026-12-21 — the ARB pair paused, so all five; the record pinned; the forward test once more
 
 - **The operator's message:** the ARB pair's pause authorised as question 1 of 17 December put it. Read the state first and say what is expected (2 rows if both flat, 1 if one holds a position, no statement if both do); stop on any other count.
-- **State at 15:16:01 UTC:** both ARB algorithms active and flat, nothing opened since 4 December; no parity event since the read of 17 December at 13:45 UTC (391 scans each, all `signal_no_action`). Expected 2.
+- **State at 15:16:01 UTC:** both ARB algorithms active and flat, nothing opened since 4 December; no parity event since the read of 17 December at 13:45 UTC (390 scans each after the 13:45 scan, all `signal_no_action`). Expected 2.
 - **The statement** (decision 0012) returned 2 rows at 15:16:21.344203Z, both `paused`. Ledger row `2026-12-21T15:16:21Z`. No algorithm is now active.
 - **The next ticks:** the manage ticks at 15:20 and 15:25 UTC wrote `cron_idle`; the scan at 15:30:02Z wrote `cron_idle` (`{"cron": "scan", "active_algos": 0}`), and the manage tick at 15:30:02Z another; no `scan_overdue` row.
 - **The record pinned:** `review/inputs/paper-record-2026-12-21.json` with its manifest (sha256 `b6df460c…4ded`). One read-only query; the file is the query's own value, written by script from the saved result.
