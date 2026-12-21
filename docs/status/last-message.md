@@ -1,14 +1,15 @@
-**D2's fixes are committed (`eac48b4`), and their one review is running.**
-- **The cited file is restored.** Every kept text file was searched for shortened, glob, directory and descriptive citations; no other deleted file is cited.
-- **Your rule, applied as written:**
-  - of the six robustness files that only JSON pointed at, five go;
-  - one stays, because ROADMAP:204 quotes per-seed ranks that only it holds;
-  - the three files a fenced deploy script names by glob stay.
+**B6a's third review, the last the rules allow, found no Critical or High,** so B6a's review cap ends clean.
 
-  D-68 now reads 13 data files deleted, 57 kept, and 8 notes kept.
-- **Checks:** `make check` passed, and the closure check exits 0 at the new head.
+It found three Mediums. Under 0013 they are fixed, and that edit gets one review of its diff:
+- **A fill at the reopen** is accepted anywhere up to F23's limit, where the fill data gives exactly one instant. It becomes exact, and the fixtures move to the instants their data gives.
+- **A daily rule on daily fill data** still fills inside the next day's break. Refusing that needs the calendar, so D-80 gains the check for B8, and the clash between F23 and R2.5 on daily data goes to the audit as a question.
+- **The spread rounding at the fill** has no test that moves a price. Off-step cases are added for both sides.
 
-**B6a's `make check` is being re-run alone,** now that D2's check has ended. Its last review is running.
+The one-line Lows are fixed, and the DST tests are extended to daily and H1 rules.
+
+The fixes start once B6a's `make check` re-run, which is running alone on the same worktree, ends, so that no edit lands under it.
+
+D2's review is still running.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -24,4 +25,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: D2's review, then its push and PR; B6a's `make check` and last review.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: B6a's `make check`, then its last fixes and their review; D2's review.
