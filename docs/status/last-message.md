@@ -1,9 +1,11 @@
-**D2's second fixes are committed (`6ff3ea4`), and its last review is running.**
-- **Three results files are restored by the figure test:** the two the review named, and the per-candidate passers list. ROADMAP quotes a name from it that no other kept file holds.
-- **The other ten deletions** were each checked against that test and stay deleted, with the evidence listed in D-68: a failed run's log, four Layer A outputs nothing quotes, and five robustness files whose quoted figures the kept aggregates hold.
-- **D-68** now reads 10 data files deleted, 60 kept and 8 notes kept, and names every file kept through a non-plain citation.
-- **A correction:** the builder wrote that the retraction note was kept "on the operator's word". I restored it, not you, so the row now says so.
-- **Checks:** `make check` passed, and the closure check exits 0.
+**D2's third review, the last the rules allow, found no Critical or High,** so D2's review cap ends clean.
+
+It found three Mediums, now fixed in `fd2e66a`:
+- **A claim of mine corrected:** the two results files restored in `6ff3ea4` were not byte-identical, as I said, because the pre-commit Prettier run added a final newline. `scripts/canonical/*-results.json` now joins the Prettier ignore list beside `e2-results/` and `bo-results/`, and both files are restored again. They now match `dev` byte for byte.
+- **D-68** said the three `r0*` files could go at D4. ROADMAP:1260 also cites them, so they stay while ROADMAP does.
+- **D-68 missed one directory-only file,** which is now added.
+
+The Lows are fixed. That edit gets one review of its diff. `make check` and the closure check are running on it.
 
 B6a's last fixes are still being made.
 
@@ -21,4 +23,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: D2's last review, then its push and PR; B6a's last fixes and their review.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: D2's checks and its review of `fd2e66a`, then its push and PR; B6a's last fixes and their review.
