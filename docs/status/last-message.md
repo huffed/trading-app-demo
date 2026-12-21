@@ -1,12 +1,14 @@
-**B6a's fifth-round fixes are committed (`428971f`), and their review is running.** If the review finds anything above a Low, I stop and ask you.
-- **The grid catches are narrowed.** They now return only the grid's deliberate refusals, so a missing time zone stops the run rather than emptying H4 and daily rules. There is a test for each catch site, and a mutation that restores the catch-all fails it.
-- **The rest:**
-  - the F23 wording;
-  - DST cases on H4 and daily fill data;
-  - rounding cases where the nearest step differs from the step against the rule;
-  - the record's refusal patterns restored in full.
-- **Checks:** `make check` passed (190 files, 4704 passed, 32 expected fail), and the test values were checked against 07 again.
-- **A guard refusal, disclosed:** a command for one mutation was refused, because a template string `${…}` read as a variable path. The builder then made the same temporary edit through a script in the scratchpad, and restored the file. `book.ts` matches its commit. The edit was allowed, but the guard's refusal should have been met with the Edit tool. Future briefs say so.
+**B6a's review of `428971f` found nothing above a Low, so its reviews end here.** It confirmed that the narrowed catches return every refusal the grid throws on purpose and rethrow every environment fault, and it listed each throw and which way it goes.
+
+Its four Lows are fixed in `d2e15a1` as one-line changes, with no further review:
+- **A citation of mine corrected:** the logged-not-raised class is D-04, not D-02. I had written D-02 in the brief.
+- the doc claim is narrowed to a missing zone or a dropped part;
+- a grid test pins the `grid: ` prefix the catch relies on;
+- one sentence in `time-exit.ts` says "need not be".
+
+The engine and bench tests pass (1571), and the final `make check` is running.
+
+**Where B6a goes:** `feat/bench` is still at `e0ae22a`, so B6a sits directly on it. I am holding it off `feat/bench` until milestone 1's head is settled. Pushed now, it would join milestone 1, whose review and listing would then have to cover an M2 unit. It waits on its own branch, which loses no work. If you would rather it land now, say so.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -23,4 +25,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: B6a's review of `428971f`; if it has nothing above a Low, B6a is rebased onto `feat/bench` and pushed.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: B6a's final `make check`, then the branch pushed (not `feat/bench`); then M2's next unit.
