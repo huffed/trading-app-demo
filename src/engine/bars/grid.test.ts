@@ -184,7 +184,9 @@ describe.each(HOST_ZONES)("R3.1: bars around every DST change, host zone %s", (z
         const now = back + fromBack;
         const label = `${String(year)}, ${String(fromBack)} ms from the change`;
         if (answer === "refused") {
-          expect(() => latestClosedOpen(now, "H4"), label).toThrow(/one reading|occurs twice/);
+          expect(() => latestClosedOpen(now, "H4"), label).toThrow(
+            /^grid: .*(one reading|occurs twice)/
+          );
         } else {
           expect(latestClosedOpen(now, "H4"), label).toBe(back + answer * HOUR_MS);
         }

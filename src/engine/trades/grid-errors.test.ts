@@ -1,8 +1,8 @@
 /**
  * The grid's throws: a refusal by design ("grid: …", "zoned: not a wall time: …")
  * becomes a problem; anything else is rethrown, so a runtime without New York's
- * zone, or Intl failing, stops a run instead of reading every H4 and D bar as
- * refused (D-02). The grid module is wrapped for this file alone: each test may
+ * zone, or Intl dropping a part, stops a run instead of reading every H4 and D
+ * bar as refused (D-04). The grid module is wrapped for this file alone: each test may
  * make one of its functions throw a chosen error, and otherwise the real
  * function runs. These tests are about errors, not time, so they run under the
  * host's zone only.

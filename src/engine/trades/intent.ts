@@ -94,9 +94,9 @@ const GRID_REFUSALS = ["grid: ", "zoned: not a wall time: "] as const;
 
 /**
  * `error`'s message when it is one of the grid's refusals by design; anything
- * else is rethrown. A runtime without New York's zone, or Intl failing, must
- * stop a run, not read every H4 and D bar as refused (D-02's logged-not-raised
- * class).
+ * else is rethrown. A runtime without New York's zone, or Intl dropping a part,
+ * must stop a run, not read every H4 and D bar as refused (D-04's logged-not-
+ * raised class).
  */
 export function gridRefusalOrRethrow(error: unknown): string {
   if (error instanceof Error && GRID_REFUSALS.some((p) => error.message.startsWith(p))) {
