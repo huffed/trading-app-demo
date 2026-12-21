@@ -10,7 +10,7 @@
  * There is no intent to move a stop or take part of a position: 07 R1.1 lists
  * none, so a rule cannot express one.
  */
-import { type Timeframe } from "../bars/bar";
+import { type Timeframe, isTimeframe } from "../bars/bar";
 import { gridProblem } from "../bars/grid";
 import { timeExitProblem } from "./time-exit";
 
@@ -70,8 +70,22 @@ export const isPositiveFinite = (x: number): boolean => Number.isFinite(x) && x 
 
 /** Why `bar` is not a bar on the grid, or undefined. */
 export function barRefProblem(bar: BarRef): string | undefined {
+  if (!isTimeframe(bar.timeframe)) {
+    return `the timeframe "${String(bar.timeframe)}" is not one the grid knows`;
+  }
   const problem = gridProblem(bar.openTime, bar.timeframe);
   return problem === undefined ? undefined : `the ${bar.timeframe} bar ${problem}`;
+}
+
+// The checks below take the types' closed sets as plain strings, so a value from outside the
+// types (an untyped row) is refused rather than read as the other member.
+const SIDES: readonly string[] = ["long", "short"];
+const KINDS: readonly string[] = ["enter", "exit"];
+const TIME_EXIT_KINDS: readonly string[] = ["bars"];
+
+/** Why `side` is not "long" or "short", or undefined. */
+export function sideProblem(side: Side): string | undefined {
+  return SIDES.includes(side) ? undefined : `the side "${side}" is not long or short`;
 }
 
 function tickerProblem(ticker: string): string | undefined {
@@ -97,13 +111,21 @@ export function riskPercentProblem(riskPercent: number): string | undefined {
   return `the risk ${String(riskPercent)} % is not a percentage of the balance above 0 and at most 100`;
 }
 
-/** Why `intent` cannot be acted on, or undefined. */
+function timeExitKindProblem(timeExit: TimeExit): string | undefined {
+  if (!TIME_EXIT_KINDS.includes(timeExit.kind)) {
+    return `the time exit's kind "${timeExit.kind}" is not one of ${TIME_EXIT_KINDS.join(", ")}`;
+  }
+  return timeExitProblem(timeExit.bars);
+}
+
+/** Why `intent` cannot be acted on, or undefined. An exit intent has no side. */
 export function entryIntentProblem(intent: EntryIntent): string | undefined {
   return (
     tickerProblem(intent.ticker) ??
+    sideProblem(intent.side) ??
     barRefProblem(intent.decision) ??
     levelsProblem(intent) ??
-    (intent.timeExit === undefined ? undefined : timeExitProblem(intent.timeExit.bars)) ??
+    (intent.timeExit === undefined ? undefined : timeExitKindProblem(intent.timeExit)) ??
     riskPercentProblem(intent.riskPercent)
   );
 }
@@ -115,6 +137,9 @@ export function exitIntentProblem(intent: ExitIntent): string | undefined {
 
 /** Why `intent` cannot be acted on, or undefined. */
 export function intentProblem(intent: Intent): string | undefined {
+  if (!KINDS.includes(intent.kind)) {
+    return `the intent's kind "${intent.kind}" is not enter or exit`;
+  }
   switch (intent.kind) {
     case "enter":
       return entryIntentProblem(intent);

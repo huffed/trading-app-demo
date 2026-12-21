@@ -24,17 +24,26 @@ export function closingBook(side: Side): Book {
   return side === "long" ? "bid" : "ask";
 }
 
-/**
- * A quotient within a billionth of a whole number is that number: 2345.7 / 0.05
- * is 46913.99999999999 in floating point, which a bare floor makes 46913.
- * The same tolerance as the lot rounding's (B4).
- */
+/** The tolerance for `1 / step` being a whole number of steps per unit. */
 const TOLERANCE = 1e-9;
+
+/**
+ * How far a quotient may lie from a whole number and still be it: a
+ * billionth, or 8 units in the last place of the quotient where that is more.
+ * 2345.7 / 0.05 is 46913.99999999999 in floating point, which a bare floor
+ * makes 46913. Above 2^23 steps a double's spacing passes a billionth, so a
+ * fixed tolerance would no longer catch such a quotient. At 1e9 steps this is
+ * 1.8e-6 of a step, far below one, so it never moves a price by a step.
+ * B4's lot rounding keeps a fixed 1e-9, which suits counts of lots.
+ */
+function tolerance(quotient: number): number {
+  return Math.max(1e-9, Math.abs(quotient) * 8 * Number.EPSILON);
+}
 
 function wholeSteps(price: number, step: number, book: Book): number {
   const quotient = price / step;
   const nearest = Math.round(quotient);
-  if (Math.abs(quotient - nearest) <= TOLERANCE) return nearest;
+  if (Math.abs(quotient - nearest) <= tolerance(quotient)) return nearest;
   return book === "ask" ? Math.ceil(quotient) : Math.floor(quotient);
 }
 

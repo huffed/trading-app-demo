@@ -1,20 +1,25 @@
 /**
  * A closed trade built from its parts: the checks between them, the gross and
  * the net, and both R values (07 §13 F8, F9, F10, F14; R2.3, R2.9). Every
- * figure is a test value, worked by hand. Dates are in May 2025 (New York on
- * EDT, UTC−4). Run under three host zones: none of it reads the host's.
+ * figure is a test value, worked by hand; the trades are in testing.ts. Run
+ * under three host zones: none of it reads the host's.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { type EntryFill } from "./fill";
 import { type EntryIntent } from "./intent";
 import { type Exit, type TradeParts, tradeRecord } from "./record";
 import { lotsForRisk } from "./sizing";
-
-function iso(text: string): number {
-  const t = Date.parse(text);
-  if (Number.isNaN(t)) throw new Error(`not an ISO instant: ${text}`);
-  return t;
-}
+import {
+  iso,
+  longEntry,
+  longIntent,
+  market,
+  shortIntent,
+  tradeA,
+  tradeB,
+  tradeW,
+  weekend,
+  withExit,
+} from "./testing";
 
 const HOST_ZONES = [
   ["UTC", 0],
@@ -34,77 +39,6 @@ function underHostZone(zone: string, offsetJan2026: number): void {
   it("runs under the host zone it names", () => {
     expect(new Date(iso("2026-01-01T12:00:00Z")).getTimezoneOffset()).toBe(offsetJan2026);
   });
-}
-
-const market = {
-  riskPercent: 0.6,
-  balanceAtDecision: 40_000,
-  decisionClose: 2345.5,
-  closeSide: "mid",
-  spread: 0.4,
-  priceStep: 0.05,
-  contractSize: 50,
-} as const;
-
-// Trade A, a long. Decided at the close of Wednesday 14 May 2025's H4 bar at 05:00 New York
-// (09:00Z); fills at the next bar's open, 09:00 New York (13:00Z). Risk 240, reference 2,345.70,
-// distance 12.00, 0.4 lots (sizing.test.ts). It fills at 2,345.90, 0.20 above the reference.
-// Its target is taken at 23:40 New York (03:40Z on 15 May), after a rollover: a swap of −3.75 and
-// a commission of −1.25, test values the costs unit (B7) will compute.
-const longIntent: EntryIntent = {
-  kind: "enter",
-  ticker: "XAU/USD",
-  side: "long",
-  decision: { openTime: iso("2025-05-14T09:00:00Z"), timeframe: "H4" },
-  stop: 2333.7,
-  target: 2370.3,
-  timeExit: { kind: "bars", bars: 7 },
-  riskPercent: 0.6,
-};
-const longEntry: EntryFill = {
-  bar: { openTime: iso("2025-05-14T13:00:00Z"), timeframe: "H4" },
-  timing: "at-bar-open",
-  time: iso("2025-05-14T13:00:00Z"),
-  price: 2345.9,
-};
-const tradeA: TradeParts = {
-  intent: longIntent,
-  sizing: lotsForRisk({ ...market, side: "long", stop: 2333.7 }),
-  entry: longEntry,
-  lots: 0.4,
-  exit: { time: iso("2025-05-15T03:40:00Z"), price: 2370.3, reason: "target" },
-  commission: -1.25,
-  swap: -3.75,
-};
-
-// Trade B, a short. Decided at the close of the M30 bar at 10:00 New York (14:00Z); fills at
-// 10:30 New York (14:30Z) at the reference, the bid 2,345.30. Stop 2,353.30: distance 8.00,
-// 0.6 lots.
-const shortIntent: EntryIntent = {
-  kind: "enter",
-  ticker: "XAU/USD",
-  side: "short",
-  decision: { openTime: iso("2025-05-14T14:00:00Z"), timeframe: "M30" },
-  stop: 2353.3,
-  riskPercent: 0.6,
-};
-const tradeB: TradeParts = {
-  intent: shortIntent,
-  sizing: lotsForRisk({ ...market, side: "short", stop: 2353.3 }),
-  entry: {
-    bar: { openTime: iso("2025-05-14T14:30:00Z"), timeframe: "M30" },
-    timing: "at-bar-open",
-    time: iso("2025-05-14T14:30:00Z"),
-    price: 2345.3,
-  },
-  lots: 0.6,
-  exit: { time: iso("2025-05-14T16:00:00Z"), price: 2353.3, reason: "stop" },
-  commission: -0.9,
-  swap: 0,
-};
-
-function withExit(parts: TradeParts, exit: Partial<Exit>): TradeParts {
-  return { ...parts, exit: { ...parts.exit, ...exit } };
 }
 
 const REFUSALS = [
@@ -144,6 +78,49 @@ const REFUSALS = [
     "a short filled above its stop",
     { ...tradeB, entry: { ...tradeB.entry, price: 2353.8 } },
     /short fills below its stop/,
+  ],
+  // An entry that gapped past its target: 07 does not say what such an entry does.
+  [
+    "a long filled at its target",
+    { ...tradeA, entry: { ...longEntry, price: 2370.3 } },
+    /long fills below its target .* gapped past it/,
+  ],
+  [
+    "a long filled above its target",
+    { ...tradeA, entry: { ...longEntry, price: 2371.1 } },
+    /long fills below its target .* gapped past it/,
+  ],
+  [
+    "a short filled below its target",
+    {
+      ...tradeB,
+      intent: { ...shortIntent, target: 2340.1 },
+      entry: { ...tradeB.entry, price: 2339.9 },
+    },
+    /short fills above its target .* gapped past it/,
+  ],
+  [
+    "a long's target at the reference, decided as a loss",
+    { ...tradeA, intent: { ...longIntent, target: 2345.7 } },
+    /target must be above the reference/,
+  ],
+  [
+    "a fill at-bar-open when a closure holds F1's instant",
+    {
+      ...tradeW,
+      entry: {
+        bar: { openTime: iso("2025-05-16T21:00:00Z"), timeframe: "H4" },
+        timing: "at-bar-open",
+        time: iso("2025-05-16T21:00:00Z"),
+        price: 2346.1,
+      },
+    },
+    /falls in a closure/,
+  ],
+  [
+    "a fill at-reopen when no closure holds F1's instant",
+    { ...tradeW, closure: undefined },
+    /needs the closure that holds F1's instant/,
   ],
   ["zero lots", { ...tradeA, lots: 0 }, /0 lots is not a positive/],
   ["lots rounded up", { ...tradeA, lots: 0.45 }, /0.45 lots is above .* rounded up/],
@@ -259,6 +236,7 @@ describe.each(HOST_ZONES)("what a closed trade takes, host zone %s", (zone, offs
     const record = tradeRecord({
       intent,
       sizing,
+      closure: undefined,
       entry: { ...longEntry, price: 2345.7 },
       lots: 0.42,
       exit: { time: iso("2025-05-15T05:00:00Z"), price: 2350.1, reason: "time" },
@@ -268,6 +246,16 @@ describe.each(HOST_ZONES)("what a closed trade takes, host zone %s", (zone, offs
     expect(record.gross).toBeCloseTo(92.4, 9);
     expect(record.rFill).toBeCloseTo(0.4, 12);
     expect(record.rNom).toBeCloseTo(0.385, 12);
+  });
+
+  it("works a long filled at the reopen after a weekend closure", () => {
+    // Gross: (2,333.70 − 2,346.10) × 0.4 × 50 = −12.40 × 20 = −248, the risk at the fill: R_fill
+    // is −1. R_nom: −248 ÷ 240 = −1.0333…: the gap put the fill 0.40 further from the stop.
+    const record = tradeRecord(tradeW);
+    expect(record.rFill).toBe(-1);
+    expect(record.rNom).toBeCloseTo(-248 / 240, 12);
+    expect(record.closure).toEqual(weekend);
+    expect(Object.isFrozen(record.closure)).toBe(true);
   });
 
   it("takes a rule's exit, and a price exit in the fill bar at the fill's instant (F14)", () => {

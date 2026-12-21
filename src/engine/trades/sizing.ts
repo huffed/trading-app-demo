@@ -15,14 +15,27 @@
  *   the decision half-hour's spread, which is not an input.
  * - The distance is |reference − stop|, and the lots before rounding are the
  *   risk amount ÷ (distance × contract size).
+ * - The stop lies beyond the closing side at the same instant: below the bid
+ *   for a long (the mid close less half the spread, rounded down to the step),
+ *   above the ask for a short. A stop inside the spread would be taken at the
+ *   fill, and one a hair from the reference sizes without bound.
+ * - At the decision, a target lies beyond the reference: above the ask for a
+ *   long, below the bid for a short (`entryAtDecisionProblem`).
  *
  * Rounding to the lot step and the minimum (R2.9) is B4's `roundLotsDown`,
  * joined with this by sizing (B8), as is the margin check (F17). So the lots
  * here are unrounded, kept with the inputs that made them.
  */
 import { type PriceSide } from "../bars/bar";
-import { bookPrice, entryBook } from "./book";
-import { type Side, isPositiveFinite, riskPercentProblem } from "./intent";
+import { bookPrice, closingBook, entryBook } from "./book";
+import {
+  type EntryIntent,
+  type Side,
+  entryIntentProblem,
+  isPositiveFinite,
+  riskPercentProblem,
+  sideProblem,
+} from "./intent";
 
 export interface LotsForRiskInput {
   readonly side: Side;
@@ -47,8 +60,10 @@ export interface LotsForRiskInput {
 export interface LotsForRisk extends LotsForRiskInput {
   /** The planned risk: `riskPercent` of `balanceAtDecision`, in the profit currency. */
   readonly riskAmount: number;
-  /** The decision bar's close on the side that fills. */
+  /** The decision bar's close on the side that fills: the ask for a long, the bid for a short. */
   readonly reference: number;
+  /** The decision bar's close on the closing side, with the same spread: the bid for a long, the ask for a short. */
+  readonly closingReference: number;
   /** |reference − stop|, more than 0. */
   readonly distance: number;
   /** Before rounding to the lot step: riskAmount ÷ (distance × contractSize). */
@@ -66,6 +81,8 @@ export function referencePrice(input: LotsForRiskInput): number {
 }
 
 function inputProblem(input: LotsForRiskInput): string | undefined {
+  const side = sideProblem(input.side);
+  if (side !== undefined) return side;
   const positive = {
     stop: input.stop,
     "balance at the decision": input.balanceAtDecision,
@@ -96,17 +113,27 @@ function inputOf(input: LotsForRiskInput): LotsForRiskInput {
   };
 }
 
-function distanceProblem(side: Side, reference: number, stop: number): string | undefined {
+function stopProblem(
+  side: Side,
+  reference: number,
+  closing: number,
+  stop: number
+): string | undefined {
+  const long = side === "long";
   const where = `the stop ${String(stop)}, the reference ${String(reference)}`;
   if (stop === reference) return `the stop is at the reference, a zero distance (${where})`;
-  const below = stop < reference;
-  if (side === "long" ? below : !below) return undefined;
-  return `a ${side}'s stop must be ${side === "long" ? "below" : "above"} the reference (${where})`;
+  if (long ? stop > reference : stop < reference) {
+    return `a ${side}'s stop must be ${long ? "below" : "above"} the reference (${where})`;
+  }
+  if (long ? stop < closing : stop > closing) return undefined;
+  const book = long ? "bid" : "ask";
+  return `a ${side}'s stop must be ${long ? "below" : "above"} the ${book} at the reference's instant, ${String(closing)}; at ${String(stop)} it is inside the spread and taken at the fill`;
 }
 
 /**
  * The unrounded lots for `input` (F8). Refuses a stop at or beyond the
- * reference, a bid or ask close, and any input that is not a positive finite
+ * reference, or inside the spread at its instant; a bid or ask close; a side
+ * that is not long or short; and any input that is not a positive finite
  * number. Never returns NaN or Infinity.
  */
 export function lotsForRisk(input: LotsForRiskInput): LotsForRisk {
@@ -114,7 +141,13 @@ export function lotsForRisk(input: LotsForRiskInput): LotsForRisk {
   if (problem !== undefined) throw new Error(`trades: sizing: ${problem}`);
   const riskAmount = (input.balanceAtDecision * input.riskPercent) / 100;
   const reference = referencePrice(input);
-  const wrongSide = distanceProblem(input.side, reference, input.stop);
+  const closingReference = bookPrice(
+    input.decisionClose,
+    input.spread,
+    closingBook(input.side),
+    input.priceStep
+  );
+  const wrongSide = stopProblem(input.side, reference, closingReference, input.stop);
   if (wrongSide !== undefined) throw new Error(`trades: sizing: ${wrongSide}`);
   const distance = Math.abs(reference - input.stop);
   const lots = riskAmount / (distance * input.contractSize);
@@ -125,7 +158,14 @@ export function lotsForRisk(input: LotsForRiskInput): LotsForRisk {
       );
     }
   }
-  return Object.freeze({ ...inputOf(input), riskAmount, reference, distance, lots });
+  return Object.freeze({
+    ...inputOf(input),
+    riskAmount,
+    reference,
+    closingReference,
+    distance,
+    lots,
+  });
 }
 
 /**
@@ -135,10 +175,47 @@ export function lotsForRisk(input: LotsForRiskInput): LotsForRisk {
  */
 export function checkedLotsForRisk(sizing: LotsForRisk): LotsForRisk {
   const again = lotsForRisk(sizing);
-  const derived = ["riskAmount", "reference", "distance", "lots"] as const;
+  const derived = ["riskAmount", "reference", "closingReference", "distance", "lots"] as const;
   const differs = derived.find((key) => !Object.is(again[key], sizing[key]));
   if (differs === undefined) return again;
   throw new Error(
     `trades: sizing: its ${differs} ${String(sizing[differs])} is not ${String(again[differs])}, which its inputs give`
+  );
+}
+
+function agreementProblem(intent: EntryIntent, sizing: LotsForRisk): string | undefined {
+  const pairs = [
+    ["side", intent.side, sizing.side],
+    ["stop", intent.stop, sizing.stop],
+    ["risk percent", intent.riskPercent, sizing.riskPercent],
+  ] as const;
+  const differs = pairs.find(([, a, b]) => !Object.is(a, b));
+  if (differs === undefined) return undefined;
+  const [name, a, b] = differs;
+  return `the intent's ${name} is ${String(a)} and the sizing's ${String(b)}`;
+}
+
+function targetProblem(intent: EntryIntent, reference: number): string | undefined {
+  const { side, target } = intent;
+  if (target === undefined) return undefined;
+  const long = side === "long";
+  if (long ? target > reference : target < reference) return undefined;
+  return `a ${side}'s target must be ${long ? "above" : "below"} the reference (target ${String(target)}, reference ${String(reference)}): at or behind it, the target is a loss`;
+}
+
+/**
+ * Why `intent` cannot be entered with `sizing` at its decision, or undefined:
+ * the intent's own problems (intent.ts), a sizing for another side, stop or
+ * risk, and a target at or behind the reference. A runner calls it at the
+ * decision; `tradeRecord` calls it again.
+ */
+export function entryAtDecisionProblem(
+  intent: EntryIntent,
+  sizing: LotsForRisk
+): string | undefined {
+  return (
+    entryIntentProblem(intent) ??
+    agreementProblem(intent, sizing) ??
+    targetProblem(intent, sizing.reference)
   );
 }

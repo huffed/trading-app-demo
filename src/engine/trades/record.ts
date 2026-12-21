@@ -8,10 +8,10 @@
  * swap. A commission is a charge, zero or negative; a swap may be either.
  * Both are inputs here, worked out by the costs unit (B7).
  */
-import { type EntryFill, entryFillProblem } from "./fill";
-import { type EntryIntent, type Side, entryIntentProblem, isPositiveFinite } from "./intent";
+import { type Closure, type EntryFill, entryFillProblem } from "./fill";
+import { type EntryIntent, type Side, isPositiveFinite } from "./intent";
 import { rFill, rNom } from "./r";
-import { type LotsForRisk, checkedLotsForRisk } from "./sizing";
+import { type LotsForRisk, checkedLotsForRisk, entryAtDecisionProblem } from "./sizing";
 
 /**
  * Why a position closed. A closed set, so a new reason is a reviewed change to
@@ -41,6 +41,12 @@ export interface TradeParts {
   readonly intent: EntryIntent;
   /** The unrounded lots and their inputs: the balance at the decision, the reference and the planned risk. */
   readonly sizing: LotsForRisk;
+  /**
+   * The venue's closure that holds F1's instant (the decision bar's close), or
+   * undefined when the venue is open then. It comes from the venue's calendar
+   * (B4) once the runner is wired; the fill's timing is checked against it.
+   */
+  readonly closure: Closure | undefined;
   readonly entry: EntryFill;
   /** The lots held: `sizing.lots` rounded down to the lot step (R2.9), never up. */
   readonly lots: number;
@@ -67,23 +73,18 @@ const ROUNDED_DOWN_TOLERANCE = 1e-9;
 
 const direction = (side: Side): number => (side === "long" ? 1 : -1);
 
-function sizingProblem(intent: EntryIntent, sizing: LotsForRisk): string | undefined {
-  const pairs = [
-    ["side", intent.side, sizing.side],
-    ["stop", intent.stop, sizing.stop],
-    ["risk percent", intent.riskPercent, sizing.riskPercent],
-  ] as const;
-  const differs = pairs.find(([, a, b]) => !Object.is(a, b));
-  if (differs === undefined) return undefined;
-  const [name, a, b] = differs;
-  return `the intent's ${name} is ${String(a)} and the sizing's ${String(b)}`;
-}
-
+/**
+ * A fill at or beyond the stop, or at or beyond the target, is an entry that
+ * gapped past it. 07 does not say what such an entry does; it is refused here.
+ */
 function entrySideProblem(intent: EntryIntent, price: number): string | undefined {
-  const beyond = intent.side === "long" ? price > intent.stop : price < intent.stop;
-  if (beyond) return undefined;
-  const where = intent.side === "long" ? "above" : "below";
-  return `a ${intent.side} fills ${where} its stop (fill ${String(price)}, stop ${String(intent.stop)})`;
+  const { side, stop, target } = intent;
+  const long = side === "long";
+  if (!(long ? price > stop : price < stop)) {
+    return `a ${side} fills ${long ? "above" : "below"} its stop (fill ${String(price)}, stop ${String(stop)})`;
+  }
+  if (target === undefined || (long ? price < target : price > target)) return undefined;
+  return `a ${side} fills ${long ? "below" : "above"} its target (fill ${String(price)}, target ${String(target)}): an entry that gapped past it`;
 }
 
 function lotsProblem(lots: number, unrounded: number): string | undefined {
@@ -158,17 +159,19 @@ function frozenIntent(intent: EntryIntent): EntryIntent {
 
 /**
  * A closed trade from its parts. Refuses parts that do not agree: an intent
- * that cannot be acted on, a sizing that is not its inputs' or not the
- * intent's, a fill that is not F1's or is at or beyond the stop, lots above
- * the unrounded size, an exit before the fill or at a price its reason cannot
+ * that cannot be acted on at its decision (`entryAtDecisionProblem`), a sizing
+ * that is not its inputs', a fill whose timing does not agree with the closure
+ * (fill.ts) or that is at or beyond the stop or the target, lots above the
+ * unrounded size, an exit before the fill or at a price its reason cannot
  * give, a positive commission, and anything that is not finite.
  */
 export function tradeRecord(parts: TradeParts): TradeRecord {
-  const { intent, entry, lots, exit, commission, swap } = parts;
-  refuse(entryIntentProblem(intent));
+  const { intent, closure, entry, lots, exit, commission, swap } = parts;
   const sizing = checkedLotsForRisk(parts.sizing);
-  refuse(sizingProblem(intent, sizing));
-  refuse(entryFillProblem(intent.decision, entry) ?? entrySideProblem(intent, entry.price));
+  refuse(entryAtDecisionProblem(intent, sizing));
+  refuse(
+    entryFillProblem(intent.decision, entry, closure) ?? entrySideProblem(intent, entry.price)
+  );
   refuse(lotsProblem(lots, sizing.lots));
   refuse(exitProblem(intent, entry, exit));
   refuse(costsProblem(commission, swap));
@@ -180,6 +183,7 @@ export function tradeRecord(parts: TradeParts): TradeRecord {
   return Object.freeze({
     intent: frozenIntent(intent),
     sizing,
+    closure: closure === undefined ? undefined : Object.freeze({ ...closure }),
     entry: Object.freeze({ ...entry, bar: Object.freeze({ ...entry.bar }) }),
     lots,
     exit: Object.freeze({ ...exit }),

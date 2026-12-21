@@ -41,6 +41,27 @@ describe("a side's price from a mid and a spread (F3)", () => {
     expect(bookPrice(2345.3, 0.6, "ask", STEP)).toBe(2345.6);
   });
 
+  it("keeps a side on its step above 2^23 steps, where a billionth is under a double's spacing", () => {
+    // Step 0.005 at a price near 60,000: about 12,000,000 steps, above 2^23 = 8,388,608.
+    // 60,000.035 + 0.10 / 2 = 60,000.085, 12,000,017 steps; the quotient is 12000017.000000002,
+    // 2e-9 over, so a fixed tolerance of 1e-9 would take the ceiling, 60,000.090.
+    expect((60000.035 + 0.1 / 2) / 0.005 - 12000017).toBeGreaterThan(1e-9);
+    expect(bookPrice(60000.035, 0.1, "ask", 0.005)).toBe(60000.085);
+    // 60,000.14 − 0.05 = 60,000.09, 12,000,018 steps; the quotient is 12000017.999999998,
+    // so a fixed tolerance would take the floor, 60,000.085.
+    expect(12000018 - (60000.14 - 0.1 / 2) / 0.005).toBeGreaterThan(1e-9);
+    expect(bookPrice(60000.14, 0.1, "bid", 0.005)).toBe(60000.09);
+  });
+
+  it("still rounds by a whole step at 1e9 steps: the tolerance stays far below one", () => {
+    // Step 0.0001 at a price near 100,000: 1e9 steps. 99,999.99991 + 0.0002 / 2 = 100,000.00001,
+    // a tenth of a step over 1e9 steps: up to 100,000.0001. Down for the bid: 99,999.99981,
+    // a tenth over 999,999,998 steps, to 99,999.9998. A tolerance of 1e-9 of the quotient would
+    // be a whole step here, and would snap both to the nearer step.
+    expect(bookPrice(99999.99991, 0.0002, "ask", 0.0001)).toBe(100000.0001);
+    expect(bookPrice(99999.99991, 0.0002, "bid", 0.0001)).toBe(99999.9998);
+  });
+
   it("rounds the ask up and the bid down when the mid is off the step", () => {
     // 2345.53 + 0.20 = 2345.73, up to 2345.75; 2345.53 − 0.20 = 2345.33, down to 2345.30.
     expect(bookPrice(2345.53, 0.4, "ask", STEP)).toBe(2345.75);

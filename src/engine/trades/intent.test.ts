@@ -102,3 +102,38 @@ describe("an exit intent", () => {
     expect(intentProblem({ ...exit, decision: offGrid })).toMatch(/off the grid/);
   });
 });
+
+// An intent as an untyped row would carry it: through JSON, with no type to stop a bad field.
+function untypedEntry(value: object): EntryIntent {
+  return JSON.parse(JSON.stringify(value)) as EntryIntent;
+}
+
+function untypedExit(value: object): ExitIntent {
+  return JSON.parse(JSON.stringify(value)) as ExitIntent;
+}
+
+describe("values from outside the types, as an untyped row would carry them", () => {
+  it("refuses a side that is neither long nor short, rather than reading it as a short", () => {
+    const sideways = untypedEntry({ ...short, side: "sideways" });
+    expect(entryIntentProblem(sideways)).toMatch(/side "sideways" is not long or short/);
+  });
+
+  it("refuses a timeframe the grid does not know, rather than throwing", () => {
+    const decision = { openTime: H4_0500_NY, timeframe: "H3" };
+    expect(() => entryIntentProblem(untypedEntry({ ...long, decision }))).not.toThrow();
+    expect(entryIntentProblem(untypedEntry({ ...long, decision }))).toMatch(
+      /timeframe "H3" is not one the grid knows/
+    );
+    expect(exitIntentProblem(untypedExit({ ...exit, decision }))).toMatch(/"H3"/);
+  });
+
+  it("refuses an intent kind and a time-exit kind it does not know", () => {
+    expect(intentProblem(untypedEntry({ ...long, kind: "modify" }))).toMatch(
+      /kind "modify" is not enter or exit/
+    );
+    const wall = { kind: "wall", bars: 7 };
+    expect(entryIntentProblem(untypedEntry({ ...long, timeExit: wall }))).toMatch(
+      /time exit's kind "wall"/
+    );
+  });
+});

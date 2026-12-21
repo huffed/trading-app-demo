@@ -1,11 +1,13 @@
 /**
  * 07 §13 F1: a decision at a bar's close fills at the next bar's open on the
- * grid; a closure delays it to the reopen (R2.3, R2.5), which the type allows.
- * Dates are in May 2025, when New York is on EDT (UTC−4); every instant is
- * worked by hand. Run under three host zones: none of it reads the host's.
+ * grid; a closure at that instant delays it to the reopen (R2.3, R2.5), no later
+ * than the open of the first bar from the reopen (F23). Dates are in May 2025,
+ * when New York is on EDT (UTC−4); every instant is worked by hand. The closures
+ * are test values (16:57 to 18:14 New York), none of them a venue's hours. Run
+ * under three host zones: none of it reads the host's.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { type EntryFill, entryFillProblem, fillBarOf } from "./fill";
+import { type Closure, type EntryFill, entryFillProblem, fillBarOf } from "./fill";
 import { type BarRef } from "./intent";
 
 function iso(text: string): number {
@@ -46,15 +48,22 @@ const onTime: EntryFill = {
 };
 
 // Friday 16 May 2025: the H4 bar at 13:00 New York (17:00Z) closes at 17:00 New York (21:00Z),
-// the week's close. The grid's next H4 slot is Friday 21:00Z; the data's next bar is Sunday
-// 18 May's 17:00 New York (21:00Z) bar, after OANDA's weekend.
+// OANDA's weekly close; F1's instant is Friday 21:00Z. The weekend closure runs from 16:57 New
+// York on Friday (20:57Z) to 18:14 New York on Sunday 18 May (22:14Z). The first H4 bar from the
+// reopen opens at 21:00 New York on Sunday (01:00Z on Monday 19 May).
 const fridayH4: BarRef = { openTime: iso("2025-05-16T17:00:00Z"), timeframe: "H4" };
+const weekend: Closure = { start: iso("2025-05-16T20:57:00Z"), end: iso("2025-05-18T22:14:00Z") };
 const sundayH4: BarRef = { openTime: iso("2025-05-18T21:00:00Z"), timeframe: "H4" };
+const mondayH4: BarRef = { openTime: iso("2025-05-19T01:00:00Z"), timeframe: "H4" };
 
 // Wednesday 14 May 2025: the H4 bar at 13:00 New York (17:00Z) closes at 17:00 New York (21:00Z),
-// the start of the daily break. The next H4 bar runs from 21:00Z to 01:00Z on 15 May.
+// OANDA's daily close; F1's instant is 21:00Z. The daily closure runs from 16:57 to 18:14 New
+// York (20:57Z to 22:14Z). The H4 bar at 21:00Z holds the reopen; the first H4 bar from the
+// reopen opens at 01:00Z on 15 May (21:00 New York).
 const breakDecision: BarRef = { openTime: iso("2025-05-14T17:00:00Z"), timeframe: "H4" };
+const daily: Closure = { start: iso("2025-05-14T20:57:00Z"), end: iso("2025-05-14T22:14:00Z") };
 const breakBar: BarRef = { openTime: iso("2025-05-14T21:00:00Z"), timeframe: "H4" };
+const nextH4: BarRef = { openTime: iso("2025-05-15T01:00:00Z"), timeframe: "H4" };
 
 describe.each(HOST_ZONES)("F1: the bar an entry fills at, host zone %s", (zone, offset) => {
   underHostZone(zone, offset);
@@ -90,11 +99,11 @@ describe.each(HOST_ZONES)("F1: the bar an entry fills at, host zone %s", (zone, 
   });
 });
 
-describe.each(HOST_ZONES)("F1: an entry fill's timing, host zone %s", (zone, offset) => {
+describe.each(HOST_ZONES)("F1: a fill with the venue open, host zone %s", (zone, offset) => {
   underHostZone(zone, offset);
 
   it("takes a fill at the open of the bar F1 names", () => {
-    expect(entryFillProblem(decisionH4, onTime)).toBeUndefined();
+    expect(entryFillProblem(decisionH4, onTime, undefined)).toBeUndefined();
   });
 
   it.each([
@@ -112,59 +121,84 @@ describe.each(HOST_ZONES)("F1: an entry fill's timing, host zone %s", (zone, off
     ["at a time that is not whole milliseconds", { ...onTime, time: 0.5 }, /not an instant/],
     ["at a zero price", { ...onTime, price: 0 }, /fill price 0/],
     ["at a price that is not a number", { ...onTime, price: Number.NaN }, /fill price NaN/],
-  ] satisfies [string, EntryFill, RegExp][])(
-    "refuses a fill at-bar-open %s",
-    (_, fill, problem) => {
-      expect(entryFillProblem(decisionH4, fill)).toMatch(problem);
-    }
-  );
+    [
+      // A late fill on a Wednesday with no closure: the venue was open, so it is not a reopen.
+      "labelled at-reopen",
+      { ...onTime, timing: "at-reopen", time: fillH4.openTime + 60_000 },
+      /needs the closure that holds F1's instant/,
+    ],
+  ] satisfies [string, EntryFill, RegExp][])("refuses a fill %s", (_, fill, problem) => {
+    expect(entryFillProblem(decisionH4, fill, undefined)).toMatch(problem);
+  });
+});
 
-  it("takes a fill delayed by the weekend to the reopen's bar", () => {
-    // Due at Friday 21:00Z, inside the weekend; filled at Sunday's 21:00Z bar's open.
-    const atReopen: EntryFill = {
+describe.each(HOST_ZONES)("F1: a fill after a closure, host zone %s", (zone, offset) => {
+  underHostZone(zone, offset);
+
+  it.each([
+    ["at the reopen, with finer bars, in the bar that holds it", sundayH4, "2025-05-18T22:14:00Z"],
+    ["at the open of the first bar from the reopen (F23)", mondayH4, "2025-05-19T01:00:00Z"],
+  ] as const)("takes a weekend fill %s", (_, bar, time) => {
+    const fill: EntryFill = { bar, timing: "at-reopen", time: iso(time), price: 2345.9 };
+    expect(entryFillProblem(fridayH4, fill, weekend)).toBeUndefined();
+  });
+
+  it.each([
+    ["at the reopen, inside the bar F1 names", breakBar, "2025-05-14T22:14:00Z"],
+    ["at the open of the first bar from the reopen (F23)", nextH4, "2025-05-15T01:00:00Z"],
+  ] as const)("takes a daily fill %s", (_, bar, time) => {
+    const fill: EntryFill = { bar, timing: "at-reopen", time: iso(time), price: 2345.9 };
+    expect(entryFillProblem(breakDecision, fill, daily)).toBeUndefined();
+  });
+
+  it("refuses an at-bar-open fill at Friday 21:00Z, inside the weekend", () => {
+    const fridaySlot = fillBarOf(fridayH4);
+    const fill: EntryFill = {
+      bar: fridaySlot,
+      timing: "at-bar-open",
+      time: fridaySlot.openTime,
+      price: 2345.9,
+    };
+    expect(entryFillProblem(fridayH4, fill, weekend)).toMatch(/falls in a closure/);
+  });
+
+  it("refuses a weekend fill at Sunday 21:00Z, before the venue reopens at 22:14Z", () => {
+    const fill: EntryFill = {
       bar: sundayH4,
       timing: "at-reopen",
       time: sundayH4.openTime,
       price: 2345.9,
     };
-    expect(entryFillProblem(fridayH4, atReopen)).toBeUndefined();
-    // The same fill is not at the open of the bar F1 names.
-    expect(entryFillProblem(fridayH4, { ...atReopen, timing: "at-bar-open" })).toMatch(
-      /in the bar F1 names/
-    );
-  });
-
-  it("takes a fill delayed by the daily break, inside the bar F1 names", () => {
-    // Due at 21:00Z, inside the break; filled at a reopen of 22:20Z (18:20 New York, a test
-    // value, where B4's sessions would give the venue's), inside the 21:00Z bar.
-    const afterBreak: EntryFill = {
-      bar: breakBar,
-      timing: "at-reopen",
-      time: iso("2025-05-14T22:20:00Z"),
-      price: 2345.9,
-    };
-    expect(entryFillProblem(breakDecision, afterBreak)).toBeUndefined();
+    expect(entryFillProblem(fridayH4, fill, weekend)).toMatch(/at or after the reopen/);
   });
 
   it.each([
+    ["a minute before the reopen", breakBar, "2025-05-14T22:13:00Z", /at or after the reopen/],
+    // 01:20Z is inside the 01:00Z bar, after its open: finer bars never fill later than that open.
+    ["after the open of the first bar from the reopen", nextH4, "2025-05-15T01:20:00Z", /F23/],
+    ["in a bar that does not hold its instant", nextH4, "2025-05-14T22:14:00Z", /holds its/],
+  ] as const)("refuses a daily fill %s", (_, bar, time, problem) => {
+    const fill: EntryFill = { bar, timing: "at-reopen", time: iso(time), price: 2345.9 };
+    expect(entryFillProblem(breakDecision, fill, daily)).toMatch(problem);
+  });
+
+  it.each([
+    // 21:10Z to 22:14Z starts after F1's instant, 21:00Z.
     [
-      "at the open of the bar F1 names",
-      { bar: breakBar, time: breakBar.openTime },
-      /comes after the open of the bar F1 names/,
+      "that does not hold F1's instant",
+      "2025-05-14T21:10:00Z",
+      "2025-05-14T22:14:00Z",
+      /does not hold F1's instant/,
     ],
-    [
-      "in a bar before the one F1 names",
-      { bar: breakDecision, time: iso("2025-05-14T22:20:00Z") },
-      /in the bar F1 names or a later one/,
-    ],
-    [
-      // The 21:00Z bar closes at 01:00Z on 15 May (21:00 New York).
-      "at its bar's close",
-      { bar: breakBar, time: iso("2025-05-15T01:00:00Z") },
-      /inside its bar/,
-    ],
-  ] as const)("refuses a fill at-reopen %s", (_, where, problem) => {
-    const fill: EntryFill = { ...where, timing: "at-reopen", price: 2345.9 };
-    expect(entryFillProblem(breakDecision, fill)).toMatch(problem);
+    ["that ends where it starts", "2025-05-14T20:57:00Z", "2025-05-14T20:57:00Z", /not a span/],
+  ] as const)("refuses a closure %s", (_, start, end, problem) => {
+    const closure: Closure = { start: iso(start), end: iso(end) };
+    const fill: EntryFill = {
+      bar: breakBar,
+      timing: "at-reopen",
+      time: iso("2025-05-14T22:14:00Z"),
+      price: 2345.9,
+    };
+    expect(entryFillProblem(breakDecision, fill, closure)).toMatch(problem);
   });
 });
