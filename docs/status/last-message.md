@@ -1,14 +1,17 @@
-**B6a's review of `428971f` found nothing above a Low, so its reviews end here.** It confirmed that the narrowed catches return every refusal the grid throws on purpose and rethrow every environment fault, and it listed each throw and which way it goes.
+**B6a is done:** `d2e15a1`, with its final `make check` passing (190 files, 4704 passed, 32 expected fail). Its branch is pushed as `origin/feat/bench-b6a`. It is held off `feat/bench` until milestone 1's head is settled, so that milestone 1 holds no M2 unit.
 
-Its four Lows are fixed in `d2e15a1` as one-line changes, with no further review:
-- **A citation of mine corrected:** the logged-not-raised class is D-04, not D-02. I had written D-02 in the brief.
-- the doc claim is narrowed to a missing zone or a dropped part;
-- a grid test pins the `grid: ` prefix the catch relies on;
-- one sentence in `time-exit.ts` says "need not be".
-
-The engine and bench tests pass (1571), and the final `make check` is running.
-
-**Where B6a goes:** `feat/bench` is still at `e0ae22a`, so B6a sits directly on it. I am holding it off `feat/bench` until milestone 1's head is settled. Pushed now, it would join milestone 1, whose review and listing would then have to cover an M2 unit. It waits on its own branch, which loses no work. If you would rather it land now, say so.
+**M2's next unit, B7a, has started:** the price exits inside bars, on top of B6a (`src/engine/fills/`).
+- **The rules it implements, from 07:**
+  - the closing side (R2.1);
+  - the stop before the target in one bar (R2.2);
+  - gaps (R2.3, F5, F20);
+  - exits due inside a break (F12);
+  - slippage as a stated figure (R2.10);
+  - the widest spread for long bars (F2), and rounding against the rule (F3);
+  - a price exit before a time or rule exit (F13), and the fill bar's range (F14);
+  - bars that include closed minutes (F24).
+- **Plain values:** like B6a, it takes instrument values as plain numbers, so it does not wait on B4.
+- **The brief:** it carries the blinding and figure rules, and now also says that a guard refusal is met with the Edit tool or a stop, never a script.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -25,4 +28,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: B6a's final `make check`, then the branch pushed (not `feat/bench`); then M2's next unit.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: B7a is built, then reviewed.
