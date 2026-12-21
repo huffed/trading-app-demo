@@ -1,11 +1,18 @@
-**B6a's fixes are under way again.** The builder stopped when the login expired and has been restarted, so the work is unchanged: the three Mediums, the five one-line Lows and four DEBT rows, then one review of that diff.
+**D3's first part is committed (`84f8bd6`, not pushed), and its review is running.**
+- **What it deletes:** 37 files, about 5,100 lines net. These are the trades, performance and backtest pages, the M1, eligibility and search tabs of Reports, their components, hooks and actions, and three nav entries.
+- **Checks passed:**
+  - `make check`;
+  - `make backtest`: golden MATCH, 39 and 17 trades;
+  - the build, run as CI runs it;
+  - the closure check against `dev`: exit 0, it touches no file the five execute.
+- **The ESLint warning budget** ratchets from 166 to 161.
+- **What stays:**
+  - the closed middleware route lists, with the callback list kept the same as them (D-62);
+  - the tables;
+  - files only tests now read (D-64).
+- **The journal and validate pages stayed:** the Bash guard refuses removing a file under a `[param]` folder of `src/app`. Neither the builder nor I tried another route around it. Five files are affected (D-63), and question 8 asks you about them.
 
-**D3 has started:** deleting the dead pages' open half (X5) with the Reports tabs' imports, on `feat/e-d3-dead-pages` from `dev` `d3b0f36`.
-- The closed files stay, the middleware route entries among them, as do the tables and the live paths.
-- It needs nothing from you. It is listed when reviewed and merges only on "merge the queue".
-- D2 follows it. D1 comes last, because each command naming its file prompts you.
-
-**The ledger PR cannot start:** `../qt-window` does not exist, and that checkout is where the window's session was to leave its rows. Question 7 asks you about it.
+B6a's fixes are still being built.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -18,8 +25,9 @@ BLOCKED ON YOU
 5. May B4's test spec hold the three values its types allow only one of, which equal 07's description of FTMO's platform: the platform clock at New York plus seven hours, the rollover at 00:00 platform time, and a point equal to the price step?
 6. B4's third review, the last the rules allow, found two Highs in the closure check and none in B4's code: how shall I go on?
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
-   Recommended:
-   - If it ran, tell me where its rows are (the checkout's path, or the rows pasted), and I copy them unchanged into the ledger PR.
-   - If it did not, the ledger PR waits for the next window. D1 to D3 are still built and reviewed, but stay out of any merge until you say the sheet may be filled in again for a new `dev`.
+8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
+   Recommended: yes. Run this in your own terminal, not in a Claude session; it stages the deletions in D3's worktree and changes nothing else:
+   `cd ~/Documents/trading-app/wt/d3 && git --literal-pathspecs rm -q -- 'src/app/(dashboard)/journal/[entryId]/page.tsx' 'src/app/(dashboard)/algorithms/[algoId]/validate/actions.ts' 'src/app/(dashboard)/algorithms/[algoId]/validate/axis-mapper.ts' 'src/app/(dashboard)/algorithms/[algoId]/validate/page.tsx' 'src/app/(dashboard)/algorithms/[algoId]/validate/types.ts'`
+   I then delete the rest of the journal and the validate page in the same branch (their other files, components, hooks, nav entry and the detail page's Validate link). That commit gets one review. The guard stays as it is.
 
-Next action: yours, questions 6 and 7. Mine meanwhile: B6a's fixes and their review, then D3's review.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: D3's review, B6a's fixes and their review.
