@@ -1,8 +1,10 @@
 # VERDICT — the skeptical audit of QuantTrader
 
-**Date:** 2026-12-15 · **Branch:** `review/skeptical-audit-2026-10` · **Written from:** the audit's files 00 to 06b, `docs/MODERNISATION.md` and `docs/CODE_QUALITY.md` on `origin/dev` (`a7b8ac2`, then checked again at `5bd8470`, which adds #362 and #363 and changes nothing under `src/` or `scripts/`), and `docs/DEBT.md` there. Nothing new was run for this file. One read-only database read was made on 15 December at about 09:20 UTC, for the parity events and for the table counts in §3.
+**Date:** 2026-12-15 · **Branch:** `review/skeptical-audit-2026-10` · **Written from:** the audit's files 00 to 06b, `docs/MODERNISATION.md` and `docs/CODE_QUALITY.md` on `origin/dev` (`a7b8ac2`, then checked again at `5bd8470`, which adds #362 and #363 and changes nothing under `src/` or `scripts/`), and `docs/DEBT.md` there. Nothing new was run for this file. One read-only database read was made on 15 December at about 09:20 UTC, for the parity events and for the table counts in §3. *The dated additions of 15 to 21 December each say what they ran: database reads, two decision-0012 statements and the forward test's script.*
 
-**What this file releases.** `docs/MODERNISATION.md` Part 2 (P1 to P20) has waited for it since 6 November. §4 gives a recommendation for each row, and **the operator confirmed all twenty on 15 December** (§1). Deletions will be made from §3 and §4, so every count and citation in them was checked against its source. A skeptical reviewer re-checked them in a fresh context before this file was pushed (§10).
+**Where the cited files are.** Every path under `review/`, and the ledger rows of 2026-11-25, 2026-12-17 and 2026-12-21 in `docs/decisions/deploys.md`, are on the branch `review/skeptical-audit-2026-10`, not on `dev`, until they land there (07 §10).
+
+**What this file releases.** `docs/MODERNISATION.md` Part 2 (P1 to P20) has waited for it since 6 November. §4 gives a recommendation for each row, and **the operator confirmed all twenty on 15 December** (§1). Deletions will be made from §3 and §4, so every count and citation in them was checked against its source. A skeptical reviewer re-checked them in a fresh context before this file was pushed (§10). Those reviews cover the file as of `c56adf8`; the dated additions after it had their own review on 21 December (§10, addition).
 
 **Parity events since the last report:** none. Read at about 09:20 UTC on 15 December:
 - no watchlist row auto-paused;
@@ -36,7 +38,7 @@
 - **On 2007 to 2014 the five made nothing.** Mean R was **+0.004** over 638 trades (420 independent bets). The one-sided 95% lower bound was −0.19 and the 95% interval −0.23 to +0.26. If the in-sample 0.255 were the true mean, this test would have passed 92 times in 100. Formally the result is **not shown out of sample** (06b, T0).
 - **The patterns beat random entries in-sample, but not on 2007 to 2014.** In-sample, random entries under the same filter did worse (p = 0.003). On 2007 to 2014 they did as well as the patterns (p = 0.52) (06b, D1).
 - **The stack beat only one of the three alternatives in-sample** ("long while the bias is bullish"). On 2007 to 2014 it beat none: its Sharpe was 0.01, against 0.15 to 0.31 for the three (06b, D2).
-- **Paper trading since July** has 25 trades in 18 independent bets, at −0.34R a bet with the swap (06b, forward test). That is too few to say anything about an edge. Even if the backtest's 0.256 were true, a test at 25 bets would detect it 18 times in 100.
+- **Paper trading since July** has 25 trades in 18 independent bets, at −0.34R a bet with the swap (06b, forward test). That is too few to say anything about an edge. Even if the backtest's 0.256 were true, a test at 25 bets would detect it 18 times in 100. *At the pause of 21 December the record ended at 27 trades in 19 bets, at −0.38R a bet (§6, addition of 21 December).*
 - **The live engine is not the backtest.** It differs in:
   - the bias timing (A6);
   - the bar series (A9);
@@ -56,7 +58,7 @@ The hold-out's interval just reaches the in-sample 0.255, which is why the forma
 
 **What follows.**
 1. **No challenge on the five.** The operator accepted the round-1 table on 15 December.
-2. **The five keep trading on paper,** unchanged, as a parity record, until the point in §6. Nothing is tuned on them.
+2. **The five keep trading on paper,** unchanged, as a parity record, until the point in §6. Nothing is tuned on them. *(Superseded: all five were paused by 21 December; §1 and §6, additions.)*
 3. **The engine is rebuilt as one engine** that both the tests and the trading run. The findings support that plan (§5), with two changes of order (§8).
 4. **Deleted,** because nothing with evidence depends on them, each once nothing running uses it (§3, §7). Most go with the old engine, at or after the pause; a few unfenced ones can go after the verdict:
    - the LLM paths;
@@ -86,7 +88,7 @@ The operator answered all five on 15 December (second message). The answers are 
    - If waiting would hold a PR for long, the session asks the operator then.
 3. **The fence rule after the verdict.** Paths the running jobs execute stay closed until the five are paused. The pause comes before the first such PR merges, and the CI fence learns to require it (§6, §7).
    - **Answer: yes, as §7 has it,** including the executed files outside `live-paths.txt`, with a recorded pause as a condition CI checks. Dev-setup designs it.
-   - **This file does not land on `dev` before the fence has learned that rule.**
+   - **This file does not land on `dev` before the fence has learned that rule.** *(Superseded by the addition of 16 December below: the rule was not built, and the operator confirmed on 17 December that this file lands after the pause.)*
 4. **The delete list,** above all the table drops. They are production writes, each after a hashed export that is kept, because nightly backups are pruned after 30 days (§3).
    - **Answer: yes, as the plan.** Each deletion is its own PR with the three proofs of §9. Each table drop is approved as in answer 1.
 5. **Two "decide later" items that cost something now:**
@@ -98,7 +100,7 @@ The operator answered all five on 15 December (second message). The answers are 
 **Addition, 16 December (the operator's message of 16 December). Answer 2 is replaced.**
 - **The five stop taking new trades now.** Their two open positions close when the engine closes them; nobody closes them by hand. When the last one has closed, the operator authorises the pause statement (§6).
 - **The reason given:** keeping the record would cost a closed set of 169 files and a dozen globs, a new decision with its own CI job, and the workflows, `package.json` and `tsconfig.json` shut until the pause (dev-setup's proposal 1, `docs/status/2026-12-15-p1-fence-and-landing.md` on `origin/status/2026-11-18`). This file rates the record at "very little" as evidence (§6), and its parity lessons are already requirements in 07.
-- **Decision 0017 is not built.** Decision 0015 stands as it is. Until the pause, no PR touches a file the five execute (§7).
+- **Dev-setup's proposal 1 (a draft decision 0017, not adopted) is not built.** Decision 0015 stands as it is. Until the pause, no PR touches a file the five execute (§7).
 - **If the positions are still open** when dev-setup's first merge that needs a shared file is ready, the operator decides then whether to close them by command.
 - **The statement** that stops new entries: no single statement does exactly that, so none has been run, and the options went to the operator (§6, addition).
 
@@ -343,7 +345,7 @@ If dev-setup builds the new engine in new paths first (§8), that point comes la
 
     and everything stays off until `make resume` (`scripts/ops/kill-switch.sh:9-23`). It is built for emergencies, so using it as a routine end needs the operator's say and a `make resume` straight after. The algorithms stay paused through the resume.
 
-  A position closed at the pause is marked as such and left out of the forward test's statistics, since no backtest trade would end there. The two ARB positions have been open since 4 December.
+  A position closed at the pause is marked as such and left out of the forward test's statistics, since no backtest trade would end there. The two ARB positions have been open since 4 December. *(They closed at their stops on 16 December; §6, addition of 17 December.)*
 - **Pin the record:**
   - an export of the five's positions and activity events, hashed, under the same rules as the other pins;
   - the forward test reported once more on it, as information.
@@ -388,13 +390,13 @@ The old engine's record does not carry over to the new engine as the same series
 - `6a274578` (algorithm `1ebdce3d`) at 3,617.81, for −$440.72;
 - `d6673b0f` (`f4b56c3a`) at 3,619.78, for −$435.79;
 - the stop was 3,626.07, and each close logged a `stop_loss_hit` event, at 16:00:03Z and 16:00:05Z;
-- both filled below the stop, by $8.26 and $6.29. Which route closed them, and at which price source, was not read.
+- both filled below the stop, by $8.25 and $6.29 (corrected on 21 December from $8.26, which subtracted rounded prices). Which route closed them, and at which price source, was not read.
 
-**Since the read of 16 December at 09:45 UTC:** 108 scans for each algorithm, with only `signal_no_action` rows apart from the two stop events. There was no open, no halt and no auto-pause.
+**Since the read of 16 December at 09:45 UTC:** 107 scans for each algorithm after the 09:30 scan that read saw (corrected on 21 December from 108, which counted it), with only `signal_no_action` rows apart from the two stop events. There was no open, no halt and no auto-pause.
 
 **What reads `status`, checked before the statement** (code at `origin/dev` `4b9a6bd`):
 - **The heartbeat** counts active algorithms, and looks for stale ones, only among `status = 'active'` (`src/app/api/cron/heartbeat/route.ts:54-70`). Three fewer active algorithms means nothing goes stale.
-- **The dead-man's checks** read `last_manage_tick()`, `last_scan_tick()` and `last_alpha_decay_tick()`. These take any `manage_tick`, `scan_completed` or `alpha_decay_tick` row, plus a `cron_idle` row when no algorithm is active (migration 00046; the scan route at `route.ts:148-157`; the manage route at `:45-65`). The two ARB algorithms keep both crons writing.
+- **The dead-man's checks** read `last_manage_tick()`, `last_scan_tick()` and `last_alpha_decay_tick()`. The first two take any `manage_tick` or `scan_completed` row, plus a `cron_idle` row when no algorithm is active (migration 00046; the scan route at `route.ts:148-157`; the manage route at `:45-65`). `last_alpha_decay_tick()` takes `alpha_decay_tick` rows, which the alpha-decay route writes on every run, with or without an active algorithm (migration 00050; `src/app/api/cron/alpha-decay/route.ts:62`; corrected on 21 December). The two ARB algorithms keep both crons writing.
 - **`deploy.sh`** waits for a manage tick, a heartbeat tick with `"stale_count":0`, and a scan tick, each logging http=200 (`scripts/ops/deploy.sh:144-158`). Unchanged.
 - **The daily summary:**
   - its `held-by-kill-switch` count reads the kill switch's file, not `status` (`scripts/ops/ops-health.sh:44`);
@@ -425,7 +427,7 @@ None gets worse, so the statement was run.
 **State read at 15:16:01 UTC:**
 - the ARB pair `active`, `live_trading_enabled` false, **no open position**;
 - neither had opened a position since 4 December at 22:00 UTC, and both had closed at their stops on 16 December;
-- since the read of 17 December at 13:45 UTC: 391 scans each, every one `signal_no_action`; no open, close, halt, auto-pause, `scan_overdue` or error row; no watchlist row auto-paused;
+- since the read of 17 December at 13:45 UTC: 390 scans each after the 13:45 scan that read saw, every one `signal_no_action`; no open, close, halt, auto-pause, `scan_overdue` or error row; no watchlist row auto-paused;
 - the other three `paused` since 17 December.
 
 So I expected 2 rows.
@@ -455,7 +457,7 @@ So I expected 2 rows.
   - the 178,000 routine scan rows as daily counts and totals;
   - a sha256 over all 178,680 activity rows of the five, computed in the database (`2edd98c4b1bf…`), with its recipe, so the full set can be checked against a backup.
 - No position was closed at the pause, so none is left out of the statistics.
-- **What it answers that was not read before:** which route closed the positions. The scans' own counts record 27 opens and 3 closes. All 27 exits were stops or targets, and none `manual`, so the manage tick made the other 24 closes, including the ARB pair's on 16 December.
+- **What it answers that was not read before:** which route closed the positions. The scans' own counts record 27 opens and 3 closes. All 27 exits were stops or targets, and none `manual`, so the manage tick made the other 24 closes, unless one fell in a scan with a start row and no completion row. By the totals there are at least four such scans, on 52e911a6, 824b6e40 and 6cea13b6; they were not paired (the query timed out). On 16 December the ARB pair's started and completed counts are equal, so its two closes were the manage tick's.
 
 **The forward test, once more** (`pnpm exec tsx review/scripts/r1-forward.ts review/inputs/paper-record-2026-12-21.json review/results/r1-forward-2026-12-21.json`, exit 0). The script now re-hashes the pin against its manifest, and its run of 14 December still reproduces.
 - 27 trades, **19 bets**: one more than on 14 December, the ARB pair of 4 December, at −1.08 R with swap A.
@@ -515,12 +517,12 @@ They may change after the verdict, with the fence's marker in the PR title. Chan
 - **E1's formatting on unfenced paths that nothing running executes,** and E13;
 - **documentation.**
 
-**Recommended change to the tooling** (dev-setup designs it): the CI fence also requires a recorded pause of the five before a path in the closed list above can merge, including the executed unfenced files it names. As written, decision 0015 opens the fence as soon as this file reaches `dev`, which is earlier than this section allows. The pause is recorded the way dev-setup chooses, for example a ledger row in `docs/decisions/deploys.md` that the job reads. **The operator adopted this on 15 December, and this file does not land on `dev` before the fence has learned it.**
+**Recommended change to the tooling** (dev-setup designs it): the CI fence also requires a recorded pause of the five before a path in the closed list above can merge, including the executed unfenced files it names. As written, decision 0015 opens the fence as soon as this file reaches `dev`, which is earlier than this section allows. The pause is recorded the way dev-setup chooses, for example a ledger row in `docs/decisions/deploys.md` that the job reads. **The operator adopted this on 15 December, and this file does not land on `dev` before the fence has learned it.** *(Superseded by the addition of 16 December below: not built; this file lands after the pause instead.)*
 
 **The hook-level fence** (`QT_ALLOW_LIVE_EDITS`) stays as decisions 0004 and 0006 set it: lifted per session, by the operator only.
 
 **Addition, 16 December** (§1, addition):
-- **The CI change recommended above is not built.** Decision 0017 (dev-setup's proposal 1) is not built, and decision 0015 stands as it is.
+- **The CI change recommended above is not built.** Dev-setup's proposal 1 (a draft decision 0017, not adopted) is not built, and decision 0015 stands as it is.
 - **Until the pause the rule is plain:** no PR touches a file the five execute, which is the closed list above. It is held by dev-setup and by review, not by CI.
 - **This file's landing.** The condition of 15 December, that this file waits for the fence to learn the pause rule, cannot now be met. As 0015 stands, this file on `dev` lets a PR with the marker change a fenced file. That includes the executed fenced files, and only review would stop it.
   - **My reading:** this file lands on `dev` after the pause. Nothing dev-setup needs before then is fenced: new paths and unfenced deletions are open (above).
@@ -533,7 +535,10 @@ They may change after the verdict, with the fence's marker in the PR title. Chan
 
 **Addition, 21 December:**
 - **All five are paused** (§6, addition of 21 December; ledger row `2026-12-21T15:16:21Z`). By this section's own terms, the closed list above is no longer closed for the record's sake: nothing runs the five now.
-- **The crons still run the engine's routes.** The scan and manage routes write `cron_idle`, and `deploy.sh` still checks their ticks. A change to those routes is still checked at its deploy.
+- **A deploy no longer exercises the engine.** With no algorithm active, the scan route writes `cron_idle` and returns before the engine runs (`src/app/api/cron/scan-active-algorithms/route.ts:148-157`), and the manage tick finds no position and writes `cron_idle` (`src/app/api/cron/manage-positions/route.ts:45-65`; `src/lib/scan/manage.ts:192-199`).
+  - `deploy.sh` needs only `http=200` and `"stale_count":0` from the ticks (`scripts/ops/deploy.sh:144-158`). So it checks the routes' idle branches and nothing under them.
+  - A change that breaks the scan, the exit path or the flatten route still deploys clean, and would first show at `make unpause` or the kill switch. Its proof has to come from tests before the merge.
+  - *(Rewritten on 21 December after the review: the first version said a change to those routes is still checked at its deploy.)*
 - **Decision 0015's CI fence and the hook-level fence stand as they are.**
 - **This file now goes to `dev` alone,** as a docs PR (07 §10, item 1).
 
@@ -661,15 +666,22 @@ What was done about each finding:
 | L-7 | Page one and "For the planner" drifted from §7 | Both now say "once nothing running uses it" |
 | L-8 | Round 1 cannot run on `dev` after the deletions | §5 names `b4aac5a` on this branch as the commit that reproduces it |
 
+**Addition, 21 December: a review of the additions.** One skeptical review in a fresh context read the additions of 15 to 21 December against their evidence, and the file's fitness for `dev` (PR #369, at `1fe3e95`).
+- **Found:** no Critical or High. Two Mediums:
+  - lines that read as current state were stale now that the five are paused;
+  - §7 said a deploy still checks a change to the cron routes, which it no longer does.
+- **And seven Lows:** $8.25, not $8.26; 107 and 390 scans after the earlier reads, not 108 and 391; the alpha-decay check's mechanism; "decision 0017", which does not exist on `dev`; the caveat on the 24 closes; where the cited files are; and `CLAUDE.md` lines that go stale when this file lands (a follow-up for dev-setup, not this file).
+- **Done:** each fixed in the text, marked where it changes an earlier line. The fixes get one review of their diff (decision 0013).
+
 ---
 
 ## For the planner
 
 - **Verdict.** The five deployed algorithms are not shown out of sample. Read together with the selection and the placebo test, the evidence says to treat them as having no usable edge. No challenge is bought on them.
-- **Released.** `docs/MODERNISATION.md` Part 2. §4 gives each row a recommendation for the operator to confirm.
+- **Released.** `docs/MODERNISATION.md` Part 2. §4 gives each row a recommendation, and the operator confirmed all twenty on 15 December (§1).
 - **Rebuilt.** One engine for the bench and the trading (P2 supported, §5). The live engine, the backtesters, the risk layer and the feed are replaced.
 - **Deleted.** The LLM paths, the search machinery, the self-modifying paths, the news veto, the M1 gate, the dead pages and tables, and 52 of 62 research scripts (§3, P7).
-- **The five on paper.** They run unchanged, and are paused before the first PR that changes a file they execute merges. The record is pinned, and the parity list becomes requirements (§6).
-- **The fence.** Closed until the pause for everything the running jobs execute, including some unfenced files. Open at once for new paths, and for deletions of files nothing running uses. The pause comes before the first closed-list PR merges, and the CI fence should learn to require it (§6, §7).
+- **The five on paper.** All five were paused by 21 December at 15:16:21 UTC, before any PR that changes a file they execute merged. The record is pinned (`review/inputs/paper-record-2026-12-21.json`), and the parity list becomes requirements (§6).
+- **The fence.** The five are paused, so the closed list is no longer closed for the record's sake (§7, addition of 21 December). With this file on `dev`, decision 0015's CI fence lets a PR with the marker through; the hook-level fence is unchanged. The CI change to require a recorded pause was not adopted (§7, addition of 16 December). A deploy no longer exercises the engine, so a change to it needs its proof from tests (§7).
 - **Where the plan could change.** The bench's offline half first. The quote and spread logger now. Part 1 for kept areas only. A placebo rule on the new engine's paper record from day one (§8).
 - **Next files.** `review/07-bench-requirements.md`, `review/07a-challenge-numbers.md`, `review/08-research-queue.md`.
