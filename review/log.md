@@ -348,5 +348,5 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
 - **The next ticks:** the manage ticks at 15:20 and 15:25 UTC wrote `cron_idle`; the scan at 15:30:02Z wrote `cron_idle` (`{"cron": "scan", "active_algos": 0}`), and the manage tick at 15:30:02Z another; no `scan_overdue` row.
 - **The record pinned:** `review/inputs/paper-record-2026-12-21.json` with its manifest (sha256 `b6df460c…4ded`). One read-only query; the file is the query's own value, written by script from the saved result.
 - **The forward test** (`review/scripts/r1-forward.ts`, now taking its input and output as arguments and re-hashing a pin with a manifest; the 14 December run reproduces): 27 trades, 19 bets, −0.377 R per bet with swap A, p = 0.095, lower bound −1.27. It ends below its first checkpoint and decides nothing.
-- **From the pin:** the scans opened all 27 positions and closed 3; the manage tick closed the other 24.
+- **From the pin:** the scans opened all 27 positions and closed 3; the manage tick closed the other 24. No close falls on a day whose started scans outnumber its completed ones, and 15 of the 27 closes are at minutes the 15-minute scan never runs at (such as 01:10, 08:25 and 15:35).
 - **Not done:** pairing each scan's start and completion rows (the query timed out); the daily counts are in the pin.
