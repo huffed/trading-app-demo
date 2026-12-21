@@ -100,6 +100,39 @@ const REFUSALS = [
     /short fills above its target .* gapped past it/,
   ],
   [
+    "a short filled at its target",
+    {
+      ...tradeB,
+      intent: { ...shortIntent, target: 2340.1 },
+      entry: { ...tradeB.entry, price: 2340.1 },
+    },
+    /short fills above its target .* gapped past it/,
+  ],
+  // The closing side at the fill, a whole spread of 0.40 away, at or beyond the stop: taken at once.
+  // A long at 2,333.75: its bid 2,333.35 is through its stop, 2,333.70 (R_fill would be −8).
+  [
+    "a long whose bid at the fill is through its stop",
+    { ...tradeA, entry: { ...longEntry, price: 2333.75 } },
+    /long's bid at the fill, 2333.35, is at or beyond its stop, 2333.7/,
+  ],
+  // A long at 2,334.10: its bid 2,333.70 is at its stop.
+  [
+    "a long whose bid at the fill is at its stop",
+    { ...tradeA, entry: { ...longEntry, price: 2334.1 } },
+    /long's bid at the fill, 2333.7, is at or beyond its stop/,
+  ],
+  // A short at 2,352.90: its ask 2,353.30 is at its stop; at 2,353.00, the ask 2,353.40 is through it.
+  [
+    "a short whose ask at the fill is at its stop",
+    { ...tradeB, entry: { ...tradeB.entry, price: 2352.9 } },
+    /short's ask at the fill, 2353.3, is at or beyond its stop/,
+  ],
+  [
+    "a short whose ask at the fill is through its stop",
+    { ...tradeB, entry: { ...tradeB.entry, price: 2353 } },
+    /short's ask at the fill, 2353.4, is at or beyond its stop/,
+  ],
+  [
     "a long's target at the reference, decided as a loss",
     { ...tradeA, intent: { ...longIntent, target: 2345.7 } },
     /target must be above the reference/,
@@ -119,7 +152,7 @@ const REFUSALS = [
   ],
   [
     "a fill at-reopen when no closure holds F1's instant",
-    { ...tradeW, closure: undefined },
+    { ...tradeW, closureAtF1: undefined },
     /needs the closure that holds F1's instant/,
   ],
   ["zero lots", { ...tradeA, lots: 0 }, /0 lots is not a positive/],
@@ -236,7 +269,8 @@ describe.each(HOST_ZONES)("what a closed trade takes, host zone %s", (zone, offs
     const record = tradeRecord({
       intent,
       sizing,
-      closure: undefined,
+      closureAtF1: undefined,
+      fillBars: "H4",
       entry: { ...longEntry, price: 2345.7 },
       lots: 0.42,
       exit: { time: iso("2025-05-15T05:00:00Z"), price: 2350.1, reason: "time" },
@@ -248,14 +282,22 @@ describe.each(HOST_ZONES)("what a closed trade takes, host zone %s", (zone, offs
     expect(record.rNom).toBeCloseTo(0.385, 12);
   });
 
+  it("takes a fill whose closing side is one step short of the stop", () => {
+    // A long at 2,334.15: its bid 2,333.75 is one step of 0.05 above its stop, 2,333.70.
+    expect(tradeRecord({ ...tradeA, entry: { ...longEntry, price: 2334.15 } }).lots).toBe(0.4);
+    // A short at 2,352.85: its ask 2,353.25 is one step below its stop, 2,353.30.
+    const short = { ...tradeB, entry: { ...tradeB.entry, price: 2352.85 } };
+    expect(tradeRecord(short).lots).toBe(0.6);
+  });
+
   it("works a long filled at the reopen after a weekend closure", () => {
     // Gross: (2,333.70 − 2,346.10) × 0.4 × 50 = −12.40 × 20 = −248, the risk at the fill: R_fill
     // is −1. R_nom: −248 ÷ 240 = −1.0333…: the gap put the fill 0.40 further from the stop.
     const record = tradeRecord(tradeW);
     expect(record.rFill).toBe(-1);
     expect(record.rNom).toBeCloseTo(-248 / 240, 12);
-    expect(record.closure).toEqual(weekend);
-    expect(Object.isFrozen(record.closure)).toBe(true);
+    expect(record.closureAtF1).toEqual(weekend);
+    expect(Object.isFrozen(record.closureAtF1)).toBe(true);
   });
 
   it("takes a rule's exit, and a price exit in the fill bar at the fill's instant (F14)", () => {

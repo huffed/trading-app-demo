@@ -45,9 +45,15 @@ export interface EntryIntent {
   readonly side: Side;
   /** The bar at whose close the decision was taken. */
   readonly decision: BarRef;
-  /** The stop's price: below the reference for a long, above it for a short (sizing.ts). */
+  /**
+   * The stop's price. At the decision it lies beyond the closing side: below
+   * the bid for a long, above the ask for a short (sizing.ts).
+   */
   readonly stop: number;
-  /** The target's price: above the stop for a long, below it for a short. */
+  /**
+   * The target's price. At the decision it lies beyond the reference: above
+   * the ask for a long, below the bid for a short (`entryAtDecisionProblem`).
+   */
   readonly target?: number;
   readonly timeExit?: TimeExit;
   /**
@@ -68,10 +74,20 @@ export type Intent = EntryIntent | ExitIntent;
 
 export const isPositiveFinite = (x: number): boolean => Number.isFinite(x) && x > 0;
 
+/** The widest instant a Date holds, ±8.64e15 ms (100,000,000 days from the epoch). */
+const MAX_INSTANT = 8.64e15;
+
+/** A whole number of milliseconds a Date can hold, so it can be read on a clock and printed. */
+export const isInstant = (t: number): boolean =>
+  Number.isSafeInteger(t) && Math.abs(t) <= MAX_INSTANT;
+
 /** Why `bar` is not a bar on the grid, or undefined. */
 export function barRefProblem(bar: BarRef): string | undefined {
   if (!isTimeframe(bar.timeframe)) {
     return `the timeframe "${String(bar.timeframe)}" is not one the grid knows`;
+  }
+  if (!isInstant(bar.openTime)) {
+    return `the ${bar.timeframe} bar's open time ${String(bar.openTime)} is not an instant`;
   }
   const problem = gridProblem(bar.openTime, bar.timeframe);
   return problem === undefined ? undefined : `the ${bar.timeframe} bar ${problem}`;

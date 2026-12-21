@@ -4,7 +4,7 @@
  * New York is on EDT (UTC−4); the weekend closure, 16:57 New York on Friday to 18:14
  * on Sunday, is a test value, not a venue's hours. Nothing outside the tests imports it.
  */
-import { type Closure, type EntryFill } from "./fill";
+import { type ClosureAtF1, type EntryFill } from "./fill";
 import { type EntryIntent } from "./intent";
 import { type Exit, type TradeParts } from "./record";
 import { lotsForRisk } from "./sizing";
@@ -49,7 +49,8 @@ export const longEntry: EntryFill = {
 export const tradeA: TradeParts = {
   intent: longIntent,
   sizing: lotsForRisk({ ...market, side: "long", stop: 2333.7 }),
-  closure: undefined,
+  closureAtF1: undefined,
+  fillBars: "H4",
   entry: longEntry,
   lots: 0.4,
   exit: { time: iso("2025-05-15T03:40:00Z"), price: 2370.3, reason: "target" },
@@ -71,7 +72,8 @@ export const shortIntent: EntryIntent = {
 export const tradeB: TradeParts = {
   intent: shortIntent,
   sizing: lotsForRisk({ ...market, side: "short", stop: 2353.3 }),
-  closure: undefined,
+  closureAtF1: undefined,
+  fillBars: "M30",
   entry: {
     bar: { openTime: iso("2025-05-14T14:30:00Z"), timeframe: "M30" },
     timing: "at-bar-open",
@@ -85,17 +87,18 @@ export const tradeB: TradeParts = {
 };
 
 // Trade W, a long decided at the close of Friday 16 May's H4 bar at 13:00 New York (17:00Z).
-// F1's instant, Friday 21:00Z, is in the weekend closure, 20:57Z on Friday to 22:14Z on Sunday
-// 18 May. It fills at the reopen, 22:14Z, in Sunday's 21:00Z bar, at 2,346.10, 0.40 above the
-// reference after the gap.
-export const weekend: Closure = {
+// F1's instant, Friday 21:00Z, is in the weekend closure, 20:57Z on Friday, reopening at 22:14Z on
+// Sunday 18 May. On M5 fill data it fills at the reopen, 22:14Z, in Sunday's 21:00Z bar, at
+// 2,346.10, 0.40 above the reference after the gap.
+export const weekend: ClosureAtF1 = {
   start: iso("2025-05-16T20:57:00Z"),
-  end: iso("2025-05-18T22:14:00Z"),
+  reopen: iso("2025-05-18T22:14:00Z"),
 };
 export const tradeW: TradeParts = {
   ...tradeA,
   intent: { ...longIntent, decision: { openTime: iso("2025-05-16T17:00:00Z"), timeframe: "H4" } },
-  closure: weekend,
+  closureAtF1: weekend,
+  fillBars: "M5",
   entry: {
     bar: { openTime: iso("2025-05-18T21:00:00Z"), timeframe: "H4" },
     timing: "at-reopen",

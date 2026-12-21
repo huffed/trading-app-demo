@@ -167,3 +167,51 @@ describe("the bench's import boundary", () => {
     expect(importers.map((f) => relative(REPO, f))).toEqual([]);
   }, 60_000);
 });
+
+/** The engine's trade fixtures, as an import resolves to them (no extension). */
+const TRADE_FIXTURES = join(ENGINE, "trades", "testing");
+
+/** Whether `specifier`, imported by `file`, names the trade fixtures, relatively or through `@/`. */
+function namesTradeFixtures(file: string, specifier: string): boolean {
+  let target: string | undefined;
+  if (specifier.startsWith("@/")) target = join(REPO, "src", specifier.slice(2));
+  else if (specifier.startsWith(".")) target = resolve(dirname(file), specifier);
+  return target?.replace(/\.(ts|tsx|mts|cts|js|mjs|cjs)$/, "") === TRADE_FIXTURES;
+}
+
+describe("the engine's trade fixtures", () => {
+  // Like the check above, it reads every code file in the repo, so it gets the same time limit. The
+  // engine and the bench are read whole; elsewhere, a file that never says "testing" cannot import them.
+  it("are imported by test files only, anywhere in the repo", () => {
+    const rootFiles = readdirSync(REPO, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && CODE.test(entry.name))
+      .map((entry) => join(REPO, entry.name));
+    const files = [
+      ...rootFiles,
+      ...["src", "tests", "scripts"]
+        .flatMap((top) => filesUnder(join(REPO, top), OUTSIDE_SKIP))
+        .filter((file) => !inside(file, ENGINE) && !inside(file, BENCH)),
+      ...filesUnder(ENGINE, NO_SKIP),
+      ...filesUnder(BENCH, NO_SKIP),
+    ];
+    const importers = files.filter((file) => {
+      const source = readFileSync(file, "utf8");
+      if (!source.includes("testing")) return false;
+      return importsOf(source).some((specifier) => namesTradeFixtures(file, specifier));
+    });
+    const named = importers.map((f) => relative(REPO, f));
+    expect(named).toContain(join("src", "engine", "trades", "record.test.ts"));
+    expect(named.filter((f) => !f.endsWith(".test.ts"))).toEqual([]);
+  }, 60_000);
+
+  it("are found however an import names them", () => {
+    const from = join(ENGINE, "trades", "record.ts");
+    expect(namesTradeFixtures(from, "./testing")).toBe(true);
+    expect(namesTradeFixtures(from, "./testing.ts")).toBe(true);
+    expect(namesTradeFixtures(join(REPO, "src", "lib", "x.ts"), "@/engine/trades/testing")).toBe(
+      true
+    );
+    expect(namesTradeFixtures(from, "./sizing")).toBe(false);
+    expect(namesTradeFixtures(from, "vitest")).toBe(false);
+  });
+});

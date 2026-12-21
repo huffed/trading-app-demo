@@ -8,8 +8,10 @@
  * swap. A commission is a charge, zero or negative; a swap may be either.
  * Both are inputs here, worked out by the costs unit (B7).
  */
-import { type Closure, type EntryFill, entryFillProblem } from "./fill";
-import { type EntryIntent, type Side, isPositiveFinite } from "./intent";
+import { type Timeframe } from "../bars/bar";
+import { acrossSpread, entryBook } from "./book";
+import { type ClosureAtF1, type EntryFill, entryFillProblem } from "./fill";
+import { type EntryIntent, type Side, isInstant, isPositiveFinite } from "./intent";
 import { rFill, rNom } from "./r";
 import { type LotsForRisk, checkedLotsForRisk, entryAtDecisionProblem } from "./sizing";
 
@@ -42,11 +44,14 @@ export interface TradeParts {
   /** The unrounded lots and their inputs: the balance at the decision, the reference and the planned risk. */
   readonly sizing: LotsForRisk;
   /**
-   * The venue's closure that holds F1's instant (the decision bar's close), or
-   * undefined when the venue is open then. It comes from the venue's calendar
-   * (B4) once the runner is wired; the fill's timing is checked against it.
+   * The venue's closure at F1's instant (the decision bar's close), as far as
+   * its reopen, or undefined when the venue is open then (fill.ts). It comes
+   * from the venue's calendar (B4) once the runner is wired (D-80); the fill's
+   * timing is checked against it.
    */
-  readonly closure: Closure | undefined;
+  readonly closureAtF1: ClosureAtF1 | undefined;
+  /** The timeframe of the bars the fill is read from (F23): the rule's, or finer. */
+  readonly fillBars: Timeframe;
   readonly entry: EntryFill;
   /** The lots held: `sizing.lots` rounded down to the lot step (R2.9), never up. */
   readonly lots: number;
@@ -74,15 +79,32 @@ const ROUNDED_DOWN_TOLERANCE = 1e-9;
 const direction = (side: Side): number => (side === "long" ? 1 : -1);
 
 /**
- * A fill at or beyond the stop, or at or beyond the target, is an entry that
- * gapped past it. 07 does not say what such an entry does; it is refused here.
+ * A fill whose closing side is at or beyond the stop: the fill itself, or the
+ * other side of the book at the fill (the fill less the spread for a long,
+ * rounded down to the step, as the closing reference is; plus it for a short,
+ * rounded up). Either way the stop is taken at the fill: an entry that gapped
+ * past it. 07 does not say what such an entry does; it is refused here.
  */
-function entrySideProblem(intent: EntryIntent, price: number): string | undefined {
-  const { side, stop, target } = intent;
+function entryStopProblem(
+  intent: EntryIntent,
+  sizing: LotsForRisk,
+  price: number
+): string | undefined {
+  const { side, stop } = intent;
   const long = side === "long";
   if (!(long ? price > stop : price < stop)) {
     return `a ${side} fills ${long ? "above" : "below"} its stop (fill ${String(price)}, stop ${String(stop)})`;
   }
+  const closing = acrossSpread(price, sizing.spread, entryBook(side), sizing.priceStep);
+  if (long ? closing > stop : closing < stop) return undefined;
+  const book = long ? "bid" : "ask";
+  return `a ${side}'s ${book} at the fill, ${String(closing)}, is at or beyond its stop, ${String(stop)}: the stop is taken at the fill, an entry that gapped past it`;
+}
+
+/** A fill at or beyond the target is an entry that gapped past it; refused, as for the stop. */
+function entryTargetProblem(intent: EntryIntent, price: number): string | undefined {
+  const { side, target } = intent;
+  const long = side === "long";
   if (target === undefined || (long ? price < target : price > target)) return undefined;
   return `a ${side} fills ${long ? "below" : "above"} its target (fill ${String(price)}, target ${String(target)}): an entry that gapped past it`;
 }
@@ -123,9 +145,7 @@ function exitProblem(intent: EntryIntent, entry: EntryFill, exit: Exit): string 
   if (!(EXIT_REASONS as readonly string[]).includes(exit.reason)) {
     return `the exit reason "${exit.reason}" is not one of ${EXIT_REASONS.join(", ")}`;
   }
-  if (!Number.isSafeInteger(exit.time)) {
-    return `the exit time ${String(exit.time)} is not an instant in whole milliseconds`;
-  }
+  if (!isInstant(exit.time)) return `the exit time ${String(exit.time)} is not an instant`;
   if (!isPositiveFinite(exit.price)) {
     return `the exit price ${String(exit.price)} is not a positive finite price`;
   }
@@ -161,17 +181,18 @@ function frozenIntent(intent: EntryIntent): EntryIntent {
  * A closed trade from its parts. Refuses parts that do not agree: an intent
  * that cannot be acted on at its decision (`entryAtDecisionProblem`), a sizing
  * that is not its inputs', a fill whose timing does not agree with the closure
- * (fill.ts) or that is at or beyond the stop or the target, lots above the
- * unrounded size, an exit before the fill or at a price its reason cannot
- * give, a positive commission, and anything that is not finite.
+ * at F1's instant and the fill data (fill.ts), a fill whose own price or
+ * closing side is at or beyond the stop, or whose price is at or beyond the
+ * target, lots above the unrounded size, an exit before the fill or at a price
+ * its reason cannot give, a positive commission, and anything that is not
+ * finite.
  */
 export function tradeRecord(parts: TradeParts): TradeRecord {
-  const { intent, closure, entry, lots, exit, commission, swap } = parts;
+  const { intent, closureAtF1, fillBars, entry, lots, exit, commission, swap } = parts;
   const sizing = checkedLotsForRisk(parts.sizing);
   refuse(entryAtDecisionProblem(intent, sizing));
-  refuse(
-    entryFillProblem(intent.decision, entry, closure) ?? entrySideProblem(intent, entry.price)
-  );
+  refuse(entryFillProblem(intent.decision, entry, closureAtF1, fillBars));
+  refuse(entryStopProblem(intent, sizing, entry.price) ?? entryTargetProblem(intent, entry.price));
   refuse(lotsProblem(lots, sizing.lots));
   refuse(exitProblem(intent, entry, exit));
   refuse(costsProblem(commission, swap));
@@ -183,7 +204,8 @@ export function tradeRecord(parts: TradeParts): TradeRecord {
   return Object.freeze({
     intent: frozenIntent(intent),
     sizing,
-    closure: closure === undefined ? undefined : Object.freeze({ ...closure }),
+    closureAtF1: closureAtF1 === undefined ? undefined : Object.freeze({ ...closureAtF1 }),
+    fillBars,
     entry: Object.freeze({ ...entry, bar: Object.freeze({ ...entry.bar }) }),
     lots,
     exit: Object.freeze({ ...exit }),

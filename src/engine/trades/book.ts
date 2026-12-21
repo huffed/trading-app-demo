@@ -29,7 +29,8 @@ const TOLERANCE = 1e-9;
 
 /**
  * How far a quotient may lie from a whole number and still be it: a
- * billionth, or 8 units in the last place of the quotient where that is more.
+ * billionth, or 8·ε·|q| where that is more, which is 8 to 16 units in the last
+ * place of the quotient (a unit in the last place is ε·|q| to 2·ε·|q|).
  * 2345.7 / 0.05 is 46913.99999999999 in floating point, which a bare floor
  * makes 46913. Above 2^23 steps a double's spacing passes a billionth, so a
  * fixed tolerance would no longer catch such a quotient. At 1e9 steps this is
@@ -60,18 +61,37 @@ function priceOf(steps: number, step: number): number {
  * data (07 R2.8), never a measured one.
  */
 export function bookPrice(mid: number, spread: number, book: Book, priceStep: number): number {
-  const inputs = { mid, spread, "price step": priceStep };
+  refuseInputs({ mid, spread, "price step": priceStep });
+  const raw = book === "ask" ? mid + spread / 2 : mid - spread / 2;
+  return onStep(raw, book, priceStep, `from mid ${String(mid)} and spread ${String(spread)}`);
+}
+
+/**
+ * The other side of the book from `price`, which is on `book`'s side, a whole
+ * spread away and rounded against the rule (F3): from an ask, the bid below it
+ * rounded down; from a bid, the ask above it rounded up. Refuses inputs as
+ * `bookPrice` does.
+ */
+export function acrossSpread(price: number, spread: number, book: Book, priceStep: number): number {
+  refuseInputs({ price, spread, "price step": priceStep });
+  const other: Book = book === "ask" ? "bid" : "ask";
+  const raw = book === "ask" ? price - spread : price + spread;
+  return onStep(raw, other, priceStep, `across the spread ${String(spread)} from ${String(price)}`);
+}
+
+function refuseInputs(inputs: Readonly<Record<string, number>>): void {
   for (const [name, value] of Object.entries(inputs)) {
     if (!isPositiveFinite(value)) {
       throw new Error(`trades: the ${name} ${String(value)} is not a positive finite number`);
     }
   }
-  const raw = book === "ask" ? mid + spread / 2 : mid - spread / 2;
+}
+
+/** `raw` on `book`'s side of the step, rounded against the rule; refuses a price of zero or less. */
+function onStep(raw: number, book: Book, priceStep: number, how: string): number {
   const price = priceOf(wholeSteps(raw, priceStep, book), priceStep);
   if (!isPositiveFinite(price)) {
-    throw new Error(
-      `trades: the ${book} from mid ${String(mid)} and spread ${String(spread)} is not a positive price`
-    );
+    throw new Error(`trades: the ${book} ${how} is not a positive price`);
   }
   return price;
 }

@@ -1,6 +1,6 @@
 # Trades
 
-What a rule's decision and a closed trade are made of, and four definitions from 07 §13 (B18's findings): F1, F8, F9 and F10. Pure functions with hand-worked tests. No runner, fill engine, costs or lot rounding yet: those are later units, and each takes its inputs here as plain numbers.
+What a rule's decision and a closed trade are made of, and four definitions from 07 §13 (B18's findings), F1, F8, F9 and F10, with the findings that bear on them: F3 (rounding a side's price), F14 (the fill bar's own range) and F23 (a fill at the reopen). Pure functions with hand-worked tests. No runner, fill engine, costs or lot rounding yet: those are later units, and each takes its inputs here as plain numbers.
 
 ## The operator's two choices (17 December)
 
@@ -12,13 +12,13 @@ What a rule's decision and a closed trade are made of, and four definitions from
 | File | Holds | 07 |
 |---|---|---|
 | `intent.ts` | The entry intent (side, decision bar, stop, optional target, optional time exit of N bars, registered risk percent) and the exit intent; what each refuses | R1.1, R1.3 |
-| `fill.ts` | `fillBarOf`: the bar an intent decided at a bar's close fills at, the grid's next one; the closure at that instant, an input; the entry fill, at that bar's open or, after the closure, at the reopen | §13 F1, F23; R2.3, R2.5 |
+| `fill.ts` | `fillBarOf`: the bar an intent decided at a bar's close fills at, the grid's next one; `ClosureAtF1`, the venue's closure at that instant as far as its reopen, an input; the entry fill, at that bar's open or, after the reopen, no later than F23's limit on the fill data's bars | §13 F1, F23; R2.3, R2.5 |
 | `book.ts` | The side a fill takes: an entry on the side that fills, an exit on the closing side; a side's price from a mid and a spread, rounded against the rule to the step | R2.1; §13 F3 |
 | `sizing.ts` | `lotsForRisk`: risk to unrounded lots, kept with its inputs; `entryAtDecisionProblem`, the check a runner calls at the decision | §13 F8 |
 | `r.ts` | `rFill` and `rNom` | §13 F9 |
 | `time-exit.ts` | `timeExitBars`: which bars a time exit of N bars uses | §13 F10 |
 | `record.ts` | The closed set of exit reasons, and `tradeRecord`, which checks a trade's parts against each other and computes its gross, net and both R values | §13 F8, F9, F14; R2.3, R2.9 |
-| `testing.ts` | The record tests' hand-worked trades; nothing outside the tests imports it | — |
+| `testing.ts` | The record tests' hand-worked trades; only test files import it (`src/bench/boundary.test.ts`) | — |
 
 ## The intent
 
@@ -28,11 +28,18 @@ An entry intent has a stop, and **optionally** a target and a time exit. That de
 
 **F1, the fill.** A decision is taken at a bar's close. The entry fills at the next bar's open on the venue's grid (`src/engine/bars/grid.ts`), on the side that fills: a long buys at the ask, a short sells at the bid. An exit intent's fill bar is found the same way, on the closing side.
 - The fill's price is an input. The spread of its half-hour comes from the spread tables (B12).
-- **The closure is an input:** the venue's closure, `{start, end}`, that holds F1's instant (the decision bar's close), or none when the venue is open then. Here it is taken as given. Once the runner is wired, it comes from the venue's calendar (B4's sessions), which is what makes it true; B8 unifies the type with B4's.
-- **What `entryFillProblem` checks against it:**
+- **The closure is an input, `ClosureAtF1 {start, reopen}`,** or none when the venue is open at F1's instant (the decision bar's close):
+  - `start` is when the closure holding F1's instant began: B4's `closureAt(spec, F1).start`;
+  - `reopen` is when the venue is next open: B4's `nextOpen(spec, F1)`, past any closures that follow one another, such as a weekend into a holiday. **It is never `closureAt(spec, F1).end`,** which is only the first link of such a chain: a fill at the weekend's end would pass while the holiday still held.
+  - Here it is taken as given. Once the runner is wired, it comes from the venue's calendar (B4), which is what makes it true; B8 replaces the type with B4's and wires `nextOpen` (D-80).
+- **The fill data's timeframe is an input too:** the bars the fill is read from (F23). The registration names finer bars around the break where it has them, else the rule's own. It is never coarser than the rule's.
+- **What `entryFillProblem` checks:**
   - with no closure, only an `at-bar-open` fill passes: in F1's bar, at its open;
-  - with a closure, the closure must hold F1's instant, and only an `at-reopen` fill passes. Its time is at or after the closure's end (the reopen), and at or before the open of the first bar of the rule's timeframe that starts at or after the reopen (F23: without finer bars the fill takes that bar's open; finer bars fill earlier, never later). Its bar is the grid bar that holds its time, and is bar 1 of a time exit.
-- It does not check that the closure is the venue's: a caller that passes none when the venue was closed, or a made-up one, is believed.
+  - with a closure, it must hold F1's instant (`start` at or before it, `reopen` after it), and only an `at-reopen` fill passes. Its time is at or after the reopen, and at or before the open of the first bar of the fill data's timeframe that starts at or after the reopen (F23: without finer bars the fill takes that bar's open; finer bars fill earlier, never later). Its bar is the rule's grid bar that holds its time, and is bar 1 of a time exit.
+  - Every instant is bounded to what a Date holds (±8.64e15 ms), so a refusal can always be printed.
+- **What it does not check:**
+  - that the closure is the venue's: a caller that passes none when the venue was closed, or a made-up one, is believed (D-80);
+  - that F23's limit falls while the venue is open. On fill data as coarse as the rule's D or H4 bars, the first bar from the reopen can open hours later, or the next day inside that day's closure. F23 says the bench pins 5-minute bars or finer around the break; a registration on coarser fill data takes that delay.
 
 **F8, risk to lots.**
 - Risk amount = the registered percentage × the balance at the decision.
@@ -50,18 +57,22 @@ An entry intent has a stop, and **optionally** a target and a time exit. That de
 - R is not rounded. A zero denominator is refused.
 
 **F10, a time exit.** The fill bar is bar 1. "Exit after N bars" means flat at bar N's close, filled at bar N+1's open on the closing side. N is a whole number of 1 or more.
-- Bars are the data's bars, counted by index in the rule's closed series (`src/engine/bars/closed.ts`), so a weekend or holiday counts for nothing. F10 does not say which across a closure; this is the reading under which the fill bar is a bar of the data when a closure delays the fill. The audit's planned time-exit cases are where it is confirmed.
+- Bars are the data's bars, counted by index in the rule's closed series (`src/engine/bars/closed.ts`), so a weekend or holiday counts for nothing. F10 does not say which across a closure; this is the reading under which the fill bar is a bar of the data when a closure delays the fill: the rule's bar that holds the fill's instant. The audit's planned time-exit cases are where it is confirmed.
 
-**The trade record.** `tradeRecord` takes the intent, the sizing, the closure at F1's instant, the fill, the lots held, the exit, the commission and the swap. It holds them and adds the gross, the net, R_fill and R_nom.
+**The trade record.** `tradeRecord` takes the intent, the sizing, the closure at F1's instant (`closureAtF1`), the fill data's timeframe (`fillBars`), the fill, the lots held, the exit, the commission and the swap. It holds them and adds the gross, the net, R_fill and R_nom.
 - The ticker, side, decision bar, stop, target and time exit are the intent's; the balance at the decision, the reference and the planned risk are the sizing's; the fill bar, time and price are the fill's.
 - Money is in the profit currency, each amount a cash flow to the account: net = gross + commission + swap. A commission is zero or negative; a swap either. Both come from the costs unit (B7).
 - **Exit reasons, a closed set:** `stop` (at its level, or beyond it when gapped through), `target` (at the target, never better), `time` (the intent's time exit), `rule` (the rule's exit intent). The account's halts, a rule's personal daily stop, a pause that flattens and the end of a run's data are added by the units that settle how each closes a position (D-01: one list, never a free string).
 - **It refuses:**
   - an intent that fails `entryAtDecisionProblem`, and a sizing that is not its own inputs';
-  - a fill whose timing does not agree with the closure, as `entryFillProblem` checks it (above);
-  - **an entry that gapped past its stop or its target:** a long filled at or below its stop, or at or above its target, and the mirror for a short. 07 does not say what such an entry does (taken at once, skipped, or recorded at a loss), so it is refused here; **a question for the audit;**
+  - a fill whose timing does not agree with the closure and the fill data, as `entryFillProblem` checks it (above);
+  - **an entry that gapped past its stop or its target:**
+    - a long filled at or below its stop, or whose bid at the fill is at or below it: the fill price less the spread of the fill's half-hour (`sizing.spread`), rounded down to the step as the closing reference is. Its stop is taken at the fill, and R_fill would be many times R_nom (a long at 2,333.75 with its stop at 2,333.70 and a spread of 0.40, 0.4 lots of 50, stopped at once at its bid of 2,333.35 with no costs: −0.40 × 20 = −8 on 1 at risk at the fill, R_fill −8, against 240 planned, R_nom −0.033);
+    - a long filled at or above its target;
+    - the mirror of each for a short: its ask at the fill (the fill plus the spread, rounded up) at or above its stop, and a fill at or below its target.
+    - 07 does not say what such an entry does (taken at once, skipped, or recorded at a loss), so it is refused here; **a question for the audit;**
   - lots above the unrounded size (rounded up, which R2.9 forbids);
   - an exit before the fill, or at a price its reason cannot give;
   - a positive commission, and anything that is not finite.
 - **It checks only that the lots are not rounded up.** That they are the unrounded size rounded down to the lot step, and at or above the minimum, is B8's check once the lot step is an input (R2.9, F18): a size cut below its lot step passes here.
-- It does not check when a time or rule exit happens (D-58).
+- It does not check when a time or rule exit happens, nor that an exit falls outside a closure (D-58).

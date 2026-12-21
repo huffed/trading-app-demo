@@ -7,7 +7,8 @@
  * series (closed.ts), not as grid slots: a weekend or a holiday holds no bar
  * and counts for nothing. F10 does not say which across a closure. This reading
  * is the one under which the fill bar is a bar of the data when a closure
- * delays the fill to the reopen (R2.3): it is then the bar holding the reopen,
+ * delays the fill (R2.3): it is then the rule's bar that holds the fill's
+ * instant (fill.ts), at or after the reopen and no later than F23's limit,
  * which the grid's slot after the decision bar is not. The audit's planned
  * time-exit cases (F10's T09 and T10) are where it is confirmed.
  *
