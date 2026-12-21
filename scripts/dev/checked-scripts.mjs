@@ -6,11 +6,11 @@
  * under scripts/ that is not listed below. They are linted, type-checked and
  * formatted like src/.
  *
- * Research one-offs (superseded experiments and stress runs) are excluded from
- * ESLint and from `make env-check` by this list; tsc still type-checks them and
- * Prettier formats them when they change. docs/DEBT.md D-20 carries the target
- * date (2027-01-31) by which each is either brought under the same checks or
- * moved to scripts/archive/. Adding a script here needs a DEBT.md line.
+ * RESEARCH_SCRIPTS, the research one-offs excluded by name, has been empty since
+ * Phase E step D2 deleted its 33 scripts (VERDICT P7; docs/DEBT.md D-20). An
+ * entry would be skipped by ESLint (eslint.config.mjs spreads the list into its
+ * ignores) and by `make env-check` (env-names-check.mjs, via livePathScriptFiles);
+ * tsc and Prettier never read it. Adding a script here needs a DEBT.md line.
  *
  * Rule (operator, 2026-10-29): a script whose output feeds a decision — a
  * baseline, a verdict, a roadmap gate — is live-path by definition and must not
