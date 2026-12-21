@@ -1,10 +1,15 @@
-**B6a's third-review fixes are committed (`85632f7`), and their one review is running.**
-- **The at-reopen fill takes the one instant F23 gives on its fill data,** and the fixtures moved to those instants.
-- **A daily rule filling inside the next day's break** is recorded as a passing test, as D-80's check for B8, and as a question for the audit.
-- **`acrossSpread`** has off-step tests that the review's mutation now fails.
-- **The Lows are fixed:** DST tests on daily and H1 rules, and grid throws returned as refusals.
-- **Checks:** `make check` passed (188 files, 4695 passed, 32 expected fail), and the test values were checked against 07 again.
-- **A coincidence, disclosed:** two H1 grid opens in the tests fall on Prague midnight, which 07 gives as FTMO's day boundary. They are the grid's bar opens, not chosen values, and no test names that time.
+**The review of B6a's third-review fixes found no Critical or High.** It confirmed each fix and found one Medium, now being fixed:
+- **What it is:** the two catches added to return grid errors as refusals catch every error.
+- **Why it matters:** if the runtime lacked the New York zone, every H4 and daily rule would silently produce nothing instead of crashing. That is the class of fault DEBT D-02 describes.
+- **The fix:** each catch now passes on only the grid's own errors and rethrows the rest, with a test.
+
+**The Lows are being fixed too:**
+- three doc lines and a wrong example in an audit question;
+- DST cases on H4 and daily fill data;
+- `acrossSpread` cases that tell "against the rule" from "nearest";
+- the record assertions that were shortened to fit the line limit, restored.
+
+**Where B6a stands:** this is its fifth review round. That edit gets one review. If it finds anything above a Low, I stop and ask you rather than start another round. Two of the three Prague-midnight bar opens I disclosed were judged not to matter: the grid and the test's reopen force them, and the unit never reads Prague's clock.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -21,4 +26,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: B6a's review of `85632f7`; then, if it is clean, B6a is rebased onto `feat/bench` and pushed.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: B6a's fifth-round fixes and their review.
