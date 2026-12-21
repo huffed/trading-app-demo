@@ -19,7 +19,7 @@ Written 2026-10-28 on branch `tooling/dev-setup` (off `dev` @ `3ee22e2`). Read-o
 
 ## 2. Framework and major dependencies (`package.json`)
 
-Next.js 16.2.4 (App Router, `src/`), React 19.2.4, Supabase (`@supabase/ssr` 0.10, `supabase-js` 2.104), TanStack Query 5, Zustand 5, Zod 4, Tailwind 4 + shadcn/ui base-nova (Base UI, **not Radix**), lucide-react, Recharts 3 **and** klinecharts 9.8 **and** lightweight-charts 4 (three charting libraries), `@anthropic-ai/sdk` 0.92 (dormant LLM-trader), `groq-sdk` 1.1, `protobufjs` 8 (dormant cTrader), PapaParse. Dev: Vitest 4.1.5, ESLint 9 + `eslint-config-next` + `eslint-plugin-import-x`, Prettier 3.8, TypeScript 5. `knip`/`depcheck` flag `long` and `@vitest/expect` as unused (verify before removal — see `DEBT.md`).
+Next.js 16.2.4 (App Router, `src/`), React 19.2.4, Supabase (`@supabase/ssr` 0.10, `supabase-js` 2.104), TanStack Query 5, Zustand 5, Zod 4, Tailwind 4 + shadcn/ui base-nova (Base UI, **not Radix**), lucide-react, Recharts 3 **and** klinecharts 9.8 (two charting libraries in use; `lightweight-charts` 4 is still in `package.json` but has had no importer since deletion step D3, `DEBT.md` D-64), `@anthropic-ai/sdk` 0.92 (dormant LLM-trader), `groq-sdk` 1.1, `protobufjs` 8 (dormant cTrader), PapaParse. Dev: Vitest 4.1.5, ESLint 9 + `eslint-config-next` + `eslint-plugin-import-x`, Prettier 3.8, TypeScript 5. `knip`/`depcheck` flag `long` and `@vitest/expect` as unused (verify before removal — see `DEBT.md`).
 
 ## 3. How the engine runs
 

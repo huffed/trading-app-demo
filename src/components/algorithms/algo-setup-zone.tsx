@@ -12,7 +12,7 @@
  * `trades` table not paper_positions, RankingCard was degenerate for
  * single-ticker watchlists, and the standalone BacktestResultsDisplay
  * duplicated the in-line summary shown by PortfolioBacktestCard. The
- * PortfolioBacktestCard itself went with the backtest page (Phase E D3).
+ * PortfolioBacktestCard itself went with the backtest page (deletion step D3).
  */
 import { useState } from "react";
 import { ChevronDown, ChevronUp, Settings2 } from "lucide-react";
