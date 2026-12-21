@@ -19,6 +19,7 @@ import {
   tradeW,
   weekend,
   withExit,
+  withPrice,
 } from "./testing";
 
 const HOST_ZONES = [
@@ -69,27 +70,15 @@ const REFUSALS = [
     },
     /in the bar F1 names/,
   ],
-  [
-    "a long filled at its stop",
-    { ...tradeA, entry: { ...longEntry, price: 2333.7 } },
-    /long fills above its stop/,
-  ],
-  [
-    "a short filled above its stop",
-    { ...tradeB, entry: { ...tradeB.entry, price: 2353.8 } },
-    /short fills below its stop/,
-  ],
+  ["a long filled at its stop", withPrice(tradeA, 2333.7), /long fills above its stop/],
+  ["a short filled above its stop", withPrice(tradeB, 2353.8), /short fills below its stop/],
   // An entry that gapped past its target: 07 does not say what such an entry does.
   [
     "a long filled at its target",
-    { ...tradeA, entry: { ...longEntry, price: 2370.3 } },
-    /long fills below its target .* gapped past it/,
+    withPrice(tradeA, 2370.3),
+    /long fills below its target .* gapped/,
   ],
-  [
-    "a long filled above its target",
-    { ...tradeA, entry: { ...longEntry, price: 2371.1 } },
-    /long fills below its target .* gapped past it/,
-  ],
+  ["a long filled above its target", withPrice(tradeA, 2371.1), /long fills below its target/],
   [
     "a short filled below its target",
     {
@@ -109,29 +98,17 @@ const REFUSALS = [
     /short fills above its target .* gapped past it/,
   ],
   // The closing side at the fill, a whole spread of 0.40 away, at or beyond the stop: taken at once.
-  // A long at 2,333.75: its bid 2,333.35 is through its stop, 2,333.70 (R_fill would be −8).
-  [
-    "a long whose bid at the fill is through its stop",
-    { ...tradeA, entry: { ...longEntry, price: 2333.75 } },
-    /long's bid at the fill, 2333.35, is at or beyond its stop, 2333.7/,
-  ],
-  // A long at 2,334.10: its bid 2,333.70 is at its stop.
-  [
-    "a long whose bid at the fill is at its stop",
-    { ...tradeA, entry: { ...longEntry, price: 2334.1 } },
-    /long's bid at the fill, 2333.7, is at or beyond its stop/,
-  ],
-  // A short at 2,352.90: its ask 2,353.30 is at its stop; at 2,353.00, the ask 2,353.40 is through it.
-  [
-    "a short whose ask at the fill is at its stop",
-    { ...tradeB, entry: { ...tradeB.entry, price: 2352.9 } },
-    /short's ask at the fill, 2353.3, is at or beyond its stop/,
-  ],
-  [
-    "a short whose ask at the fill is through its stop",
-    { ...tradeB, entry: { ...tradeB.entry, price: 2353 } },
-    /short's ask at the fill, 2353.4, is at or beyond its stop/,
-  ],
+  // A long at 2,333.75: its bid 2,333.35 is through its stop, 2,333.70 (R_fill would be −8). A long
+  // at 2,334.10: its bid 2,333.70 is at its stop. A short at 2,352.90: its ask 2,353.30 is at its
+  // stop, 2,353.30; at 2,353.00, the ask 2,353.40 is through it.
+  ["a long's bid through its stop", withPrice(tradeA, 2333.75), /long's bid at the fill, 2333.35,/],
+  ["a long's bid at its stop", withPrice(tradeA, 2334.1), /long's bid at the fill, 2333.7,/],
+  ["a short's ask at its stop", withPrice(tradeB, 2352.9), /short's ask at the fill, 2353.3,/],
+  ["a short's ask through its stop", withPrice(tradeB, 2353), /short's ask at the fill, 2353.4,/],
+  // Off the step, the rounding decides. A long at 2,334.12: 2,334.12 − 0.40 = 2,333.72, rounded down
+  // to 2,333.70, at its stop. A short at 2,352.88: 2,353.28, rounded up to 2,353.30, at its stop.
+  ["a long's bid, down to its stop", withPrice(tradeA, 2334.12), /long's bid at the fill, 2333.7,/],
+  ["a short's ask, up to its stop", withPrice(tradeB, 2352.88), /short's ask at the fill, 2353.3,/],
   [
     "a long's target at the reference, decided as a loss",
     { ...tradeA, intent: { ...longIntent, target: 2345.7 } },
@@ -288,9 +265,14 @@ describe.each(HOST_ZONES)("what a closed trade takes, host zone %s", (zone, offs
     // A short at 2,352.85: its ask 2,353.25 is one step below its stop, 2,353.30.
     const short = { ...tradeB, entry: { ...tradeB.entry, price: 2352.85 } };
     expect(tradeRecord(short).lots).toBe(0.6);
+    // Off the step: a long at 2,334.16 has its bid at 2,333.76, down to 2,333.75; a short at
+    // 2,352.84 has its ask at 2,353.24, up to 2,353.25. Each is a step clear of its stop.
+    expect(tradeRecord({ ...tradeA, entry: { ...longEntry, price: 2334.16 } }).lots).toBe(0.4);
+    const offStep = { ...tradeB, entry: { ...tradeB.entry, price: 2352.84 } };
+    expect(tradeRecord(offStep).lots).toBe(0.6);
   });
 
-  it("works a long filled at the reopen after a weekend closure", () => {
+  it("works a long filled at the M5 instant after a weekend closure", () => {
     // Gross: (2,333.70 − 2,346.10) × 0.4 × 50 = −12.40 × 20 = −248, the risk at the fill: R_fill
     // is −1. R_nom: −248 ÷ 240 = −1.0333…: the gap put the fill 0.40 further from the stop.
     const record = tradeRecord(tradeW);

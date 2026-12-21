@@ -88,8 +88,8 @@ export const tradeB: TradeParts = {
 
 // Trade W, a long decided at the close of Friday 16 May's H4 bar at 13:00 New York (17:00Z).
 // F1's instant, Friday 21:00Z, is in the weekend closure, 20:57Z on Friday, reopening at 22:14Z on
-// Sunday 18 May. On M5 fill data it fills at the reopen, 22:14Z, in Sunday's 21:00Z bar, at
-// 2,346.10, 0.40 above the reference after the gap.
+// Sunday 18 May. On M5 fill data it fills at the first M5 open from the reopen, 22:15Z (F23), in
+// Sunday's 21:00Z bar, at 2,346.10, 0.40 above the reference after the gap.
 export const weekend: ClosureAtF1 = {
   start: iso("2025-05-16T20:57:00Z"),
   reopen: iso("2025-05-18T22:14:00Z"),
@@ -102,7 +102,7 @@ export const tradeW: TradeParts = {
   entry: {
     bar: { openTime: iso("2025-05-18T21:00:00Z"), timeframe: "H4" },
     timing: "at-reopen",
-    time: iso("2025-05-18T22:14:00Z"),
+    time: iso("2025-05-18T22:15:00Z"),
     price: 2346.1,
   },
   exit: { time: iso("2025-05-19T05:20:00Z"), price: 2333.7, reason: "stop" },
@@ -112,4 +112,9 @@ export const tradeW: TradeParts = {
 
 export function withExit(parts: TradeParts, exit: Partial<Exit>): TradeParts {
   return { ...parts, exit: { ...parts.exit, ...exit } };
+}
+
+/** `parts` filled at `price` instead, everything else kept. */
+export function withPrice(parts: TradeParts, price: number): TradeParts {
+  return { ...parts, entry: { ...parts.entry, price } };
 }

@@ -4,7 +4,7 @@
  * here is a test value of 0.05.
  */
 import { describe, expect, it } from "vitest";
-import { bookPrice, closingBook, entryBook } from "./book";
+import { acrossSpread, bookPrice, closingBook, entryBook } from "./book";
 
 const STEP = 0.05;
 
@@ -88,5 +88,41 @@ describe("a side's price from a mid and a spread (F3)", () => {
   it("refuses a bid that comes to zero or less", () => {
     // 0.10 − 0.40 / 2 = −0.10.
     expect(() => bookPrice(0.1, 0.4, "bid", STEP)).toThrow(/bid .* is not a positive price/);
+  });
+});
+
+describe("the other side of the book at a fill, a whole spread away (F3)", () => {
+  it("finds a long's bid below its ask, rounded down to the step", () => {
+    // 2,334.12 − 0.40 = 2,333.72, off the 0.05 step: down to 2,333.70, not up to 2,333.75.
+    expect(acrossSpread(2334.12, 0.4, "ask", STEP)).toBe(2333.7);
+    // 2,334.16 − 0.40 = 2,333.76: down to 2,333.75.
+    expect(acrossSpread(2334.16, 0.4, "ask", STEP)).toBe(2333.75);
+  });
+
+  it("finds a short's ask above its bid, rounded up to the step", () => {
+    // 2,352.88 + 0.40 = 2,353.28: up to 2,353.30, not down to 2,353.25.
+    expect(acrossSpread(2352.88, 0.4, "bid", STEP)).toBe(2353.3);
+    // 2,352.84 + 0.40 = 2,353.24: up to 2,353.25.
+    expect(acrossSpread(2352.84, 0.4, "bid", STEP)).toBe(2353.25);
+  });
+
+  it("keeps a side that lands on the step", () => {
+    // 2,334.10 − 0.40 = 2,333.70, 46,674 steps; 2,352.90 + 0.40 = 2,353.30, 47,066 steps.
+    expect(acrossSpread(2334.1, 0.4, "ask", STEP)).toBe(2333.7);
+    expect(acrossSpread(2352.9, 0.4, "bid", STEP)).toBe(2353.3);
+  });
+
+  it.each([
+    ["a zero spread", 2334.12, 0, STEP, /spread 0 is not/],
+    ["a zero price", 0, 0.4, STEP, /price 0 is not/],
+    ["a price that is not a number", Number.NaN, 0.4, STEP, /price NaN is not/],
+    ["a zero step", 2334.12, 0.4, 0, /price step 0 is not/],
+  ])("refuses %s", (_, price, spread, step, problem) => {
+    expect(() => acrossSpread(price, spread, "ask", step)).toThrow(problem);
+  });
+
+  it("refuses a bid that comes to zero or less", () => {
+    // 0.30 − 0.40 = −0.10.
+    expect(() => acrossSpread(0.3, 0.4, "ask", STEP)).toThrow(/bid .* is not a positive price/);
   });
 });

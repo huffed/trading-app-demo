@@ -30,7 +30,8 @@ const TOLERANCE = 1e-9;
 /**
  * How far a quotient may lie from a whole number and still be it: a
  * billionth, or 8·ε·|q| where that is more, which is 8 to 16 units in the last
- * place of the quotient (a unit in the last place is ε·|q| to 2·ε·|q|).
+ * place of the quotient (a unit in the last place is above ε·|q|/2 and at most
+ * ε·|q|).
  * 2345.7 / 0.05 is 46913.99999999999 in floating point, which a bare floor
  * makes 46913. Above 2^23 steps a double's spacing passes a billionth, so a
  * fixed tolerance would no longer catch such a quotient. At 1e9 steps this is

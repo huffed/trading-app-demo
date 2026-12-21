@@ -15,13 +15,19 @@
  *
  * What is checked:
  * - with no closure, the fill is "at-bar-open": in F1's bar, at its open;
- * - with one, it holds F1's instant and the fill is "at-reopen": at or after
- *   the reopen, and at or before the open of the first bar of the fill data's
- *   timeframe that starts at or after the reopen (F23: the bars the fill is
- *   read from, finer bars around the break where the registration names them,
- *   else the rule's own; finer bars fill earlier, never later). Its bar is the
- *   rule's grid bar that holds its instant.
+ * - with one, it holds F1's instant and the fill is "at-reopen", at one
+ *   instant: the open of the first bar of the fill data's timeframe that
+ *   starts at or after the reopen (F23). The fill data are the bars the fill is
+ *   read from: finer bars around the break where the registration names them,
+ *   else the rule's own. On M1 data a reopen on the minute is that instant
+ *   itself; on M5 data a reopen at 18:14 fills at 18:15. Its bar is the rule's
+ *   grid bar that holds the instant.
  * - The fill data's timeframe is never coarser than the rule's.
+ *
+ * Not checked: that the venue is open at that instant. On coarse fill data
+ * (D, or H4 around the daily break) the first bar from the reopen can open
+ * inside the next closure, which R2.5 forbids; refusing it needs the calendar
+ * (B4's `isOpen`), which B8 wires (D-80).
  */
 import { TIMEFRAMES, type Timeframe, isTimeframe } from "../bars/bar";
 import { closeTime, latestClosedOpen } from "../bars/grid";
@@ -121,12 +127,12 @@ function atReopenProblem(
     return "F1's instant falls in a closure, so the fill is at-reopen, not at-bar-open";
   }
   if (fill.time < closure.reopen) {
-    return `a fill at-reopen is at or after the reopen, ${iso(closure.reopen)}, not ${iso(fill.time)}`;
+    return `a fill at-reopen cannot come before the reopen, ${iso(closure.reopen)}; it is at ${iso(fill.time)}`;
   }
-  const latest = firstOpenAtOrAfter(closure.reopen, fillBars);
-  if (typeof latest === "string") return latest;
-  if (fill.time > latest) {
-    return `a fill at-reopen is at or before ${iso(latest)}, the open of the first ${fillBars} bar from the reopen (F23), not ${iso(fill.time)}`;
+  const due = firstOpenAtOrAfter(closure.reopen, fillBars);
+  if (typeof due === "string") return due;
+  if (fill.time !== due) {
+    return `a fill at-reopen is at ${iso(due)}, the open of the first ${fillBars} bar at or after the reopen (F23), not ${iso(fill.time)}`;
   }
   const holds =
     fill.bar.openTime <= fill.time && fill.time < closeTime(fill.bar.openTime, fill.bar.timeframe);
@@ -153,8 +159,10 @@ function fillBarsProblem(fillBars: Timeframe, rule: Timeframe): string | undefin
 
 /** The fill's own fields, its bar and the decision bar's agreement, before its timing. */
 function fieldsProblem(decision: BarRef, fill: EntryFill): string | undefined {
-  const problem = barRefProblem(decision) ?? barRefProblem(fill.bar);
-  if (problem !== undefined) return problem;
+  const decisionProblem = barRefProblem(decision);
+  if (decisionProblem !== undefined) return `the decision bar: ${decisionProblem}`;
+  const fillBarProblem = barRefProblem(fill.bar);
+  if (fillBarProblem !== undefined) return `the fill bar: ${fillBarProblem}`;
   if (fill.bar.timeframe !== decision.timeframe) {
     return `the fill bar is ${fill.bar.timeframe} and the decision bar ${decision.timeframe}`;
   }
@@ -172,7 +180,8 @@ function fieldsProblem(decision: BarRef, fill: EntryFill): string | undefined {
  * Why `fill` cannot be the fill of an entry decided at `decision`'s close, or
  * undefined. `closure` is the venue's closure at F1's instant, as far as its
  * reopen, or undefined when the venue is open then; `fillBars` is the
- * timeframe of the bars the fill is read from (F23).
+ * timeframe of the bars the fill is read from, which sets the one instant an
+ * at-reopen fill takes (F23).
  */
 export function entryFillProblem(
   decision: BarRef,

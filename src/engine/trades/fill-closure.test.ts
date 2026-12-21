@@ -1,13 +1,14 @@
 /**
  * 07 §13 F1 with a closure at F1's instant (R2.3, R2.5): the fill waits for
- * the reopen, which is `nextOpen`'s answer past a chain of closures, and comes
- * no later than the open of the first bar of the fill data's timeframe from
- * the reopen (F23). Every instant is worked by hand. The closures are test
- * values, 16:57 to 18:14 New York, none of them a venue's hours. Run under
- * three host zones: none of it reads the host's.
+ * the reopen, which is `nextOpen`'s answer past a chain of closures, and takes
+ * one instant, the open of the first bar of the fill data's timeframe at or
+ * after the reopen (F23). Every instant is worked by hand. The closures are
+ * test values, 16:57 to 18:14 New York, none of them a venue's hours. Run
+ * under three host zones: none of it reads the host's.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type Timeframe } from "../bars/bar";
+import { closeTime } from "../bars/grid";
 import { type ClosureAtF1, type EntryFill, entryFillProblem, fillBarOf } from "./fill";
 import { type BarRef } from "./intent";
 
@@ -37,6 +38,7 @@ function underHostZone(zone: string, offsetJan2026: number): void {
   });
 }
 
+const HOUR_MS = 3_600_000;
 const bar = (open: string, timeframe: Timeframe): BarRef => ({ openTime: iso(open), timeframe });
 const at = (b: BarRef, time: string): EntryFill => ({
   bar: b,
@@ -50,41 +52,29 @@ const closure = (start: string, reopen: string): ClosureAtF1 => ({
 });
 
 // May 2025, New York on EDT (UTC−4). Friday 16 May's H4 bar at 13:00 New York (17:00Z) closes at
-// 17:00 New York (21:00Z), F1's instant. The weekend closure runs from 16:57 New York on Friday
-// (20:57Z) to 18:14 on Sunday 18 May (22:14Z).
+// 21:00Z, F1's instant. The weekend closure runs from 16:57 New York on Friday (20:57Z) to the
+// reopen at 18:14 on Sunday 18 May (22:14Z).
 const fridayH4 = bar("2025-05-16T17:00:00Z", "H4");
 const weekend = closure("2025-05-16T20:57:00Z", "2025-05-18T22:14:00Z");
-const sundayH4 = bar("2025-05-18T21:00:00Z", "H4"); // 17:00 New York, holds the reopen
-const mondayH4 = bar("2025-05-19T01:00:00Z", "H4"); // 21:00 New York, the first H4 open after it
+const sundayH4 = bar("2025-05-18T21:00:00Z", "H4"); // holds 22:14Z and 22:15Z
+const mondayH4 = bar("2025-05-19T01:00:00Z", "H4"); // the first H4 open at or after the reopen
 
 // Wednesday 14 May: the H4 bar at 13:00 New York (17:00Z) closes at 21:00Z, F1's instant. The daily
-// closure runs from 20:57Z to 22:14Z (16:57 to 18:14 New York).
+// closure runs from 20:57Z to the reopen at 22:14Z (16:57 to 18:14 New York).
 const breakDecision = bar("2025-05-14T17:00:00Z", "H4");
 const daily = closure("2025-05-14T20:57:00Z", "2025-05-14T22:14:00Z");
 const breakBar = bar("2025-05-14T21:00:00Z", "H4");
 const nextH4 = bar("2025-05-15T01:00:00Z", "H4");
 
-describe.each(HOST_ZONES)("F23: the latest fill after a reopen, host zone %s", (zone, offset) => {
+describe.each(HOST_ZONES)("F23: the one instant a fill takes, host zone %s", (zone, offset) => {
   underHostZone(zone, offset);
 
   it.each([
-    // With only H4 data, the first H4 open from Sunday's 22:14Z reopen is Monday 01:00Z.
-    ["H4 data, at the reopen", fridayH4, weekend, at(sundayH4, "2025-05-18T22:14:00Z"), "H4"],
-    [
-      "H4 data, at the first H4 open",
-      fridayH4,
-      weekend,
-      at(mondayH4, "2025-05-19T01:00:00Z"),
-      "H4",
-    ],
-    // With M5 data, the first M5 open from 22:14Z is 22:15Z.
-    [
-      "M5 data, at the first M5 open",
-      fridayH4,
-      weekend,
-      at(sundayH4, "2025-05-18T22:15:00Z"),
-      "M5",
-    ],
+    // The first open at or after Sunday's 22:14Z reopen: H4 Monday 01:00Z, M5 22:15Z, and on M1
+    // the reopen itself, 22:14Z, which is a minute's open.
+    ["the weekend, H4 data", fridayH4, weekend, at(mondayH4, "2025-05-19T01:00:00Z"), "H4"],
+    ["the weekend, M5 data", fridayH4, weekend, at(sundayH4, "2025-05-18T22:15:00Z"), "M5"],
+    ["the weekend, M1 data", fridayH4, weekend, at(sundayH4, "2025-05-18T22:14:00Z"), "M1"],
     ["the daily closure, H4 data", breakDecision, daily, at(nextH4, "2025-05-15T01:00:00Z"), "H4"],
     [
       "the daily closure, M5 data",
@@ -93,44 +83,71 @@ describe.each(HOST_ZONES)("F23: the latest fill after a reopen, host zone %s", (
       at(breakBar, "2025-05-14T22:15:00Z"),
       "M5",
     ],
-  ] as const)("takes %s", (_, decision, closed, fill, fillBars) => {
+    [
+      "the daily closure, M1 data",
+      breakDecision,
+      daily,
+      at(breakBar, "2025-05-14T22:14:00Z"),
+      "M1",
+    ],
+  ] as const)("takes a fill after %s", (_, decision, closed, fill, fillBars) => {
     expect(entryFillProblem(decision, fill, closed, fillBars)).toBeUndefined();
   });
 
-  it("limits the fill by the fill data's bars, not the rule's: M5 data refuses Monday 01:00Z", () => {
-    const fill = at(mondayH4, "2025-05-19T01:00:00Z");
-    expect(entryFillProblem(fridayH4, fill, weekend, "M5")).toMatch(/first M5 bar .* \(F23\)/);
-    const daily0100 = at(nextH4, "2025-05-15T01:00:00Z");
-    expect(entryFillProblem(breakDecision, daily0100, daily, "M5")).toMatch(/first M5 bar/);
+  it.each([
+    // On M5 data the fill is 22:15Z: the reopen itself is too early, a bar later too late.
+    ["at the reopen itself, on M5 data", at(breakBar, "2025-05-14T22:14:00Z"), "M5"],
+    ["a bar later, on M5 data", at(breakBar, "2025-05-14T22:20:00Z"), "M5"],
+    // On the rule's own H4 data the fill is Thursday 01:00Z: not 22:15Z, not 01:20Z inside that bar.
+    ["before its instant, on H4 data", at(breakBar, "2025-05-14T22:15:00Z"), "H4"],
+    ["after its instant, on H4 data", at(nextH4, "2025-05-15T01:20:00Z"), "H4"],
+    // On H4 data Thursday 01:00Z is the instant; on M5 data it is hours late.
+    ["at the H4 instant, on M5 data", at(nextH4, "2025-05-15T01:00:00Z"), "M5"],
+  ] as const)("refuses a daily fill %s", (_, fill, fillBars) => {
+    expect(entryFillProblem(breakDecision, fill, daily, fillBars)).toMatch(
+      new RegExp(`the first ${fillBars} bar at or after the reopen \\(F23\\)`)
+    );
   });
 
   it("works a D rule across the daily closure, on M5 data", () => {
     // D Tuesday 13 May 17:00 New York (21:00Z) closes Wednesday 21:00Z, F1's instant, in the closure.
+    // The M5 instant is 22:15Z, inside Wednesday's D bar.
     const decision = bar("2025-05-13T21:00:00Z", "D");
     const wednesdayD = bar("2025-05-14T21:00:00Z", "D");
-    expect(entryFillProblem(decision, at(wednesdayD, "2025-05-14T22:14:00Z"), daily, "M5")).toBe(
-      undefined
-    );
-    // The next D open, Thursday 21:00Z, is the D grid's first open from the reopen; on M5 data it is
-    // a day late, and inside Thursday's own closure.
+    const fill = at(wednesdayD, "2025-05-14T22:15:00Z");
+    expect(entryFillProblem(decision, fill, daily, "M5")).toBeUndefined();
     const thursdayD = bar("2025-05-15T21:00:00Z", "D");
-    const late = at(thursdayD, "2025-05-15T21:00:00Z");
-    expect(entryFillProblem(decision, late, daily, "M5")).toMatch(/first M5 bar/);
+    expect(entryFillProblem(decision, at(thursdayD, "2025-05-15T21:00:00Z"), daily, "M5")).toMatch(
+      /first M5 bar/
+    );
+  });
+
+  it("takes a D fill on D data at Thursday 21:00Z, inside Thursday's closure: B8 will refuse it (D-80)", () => {
+    // On D data the first open from Wednesday's 22:14Z reopen is Thursday's D open, 21:00Z, inside
+    // Thursday's own closure (20:57Z to 22:14Z here), where R2.5 says nothing fills. Refusing it
+    // needs the calendar; today the fill is taken. When B8 checks isOpen at the fill, this flips.
+    const decision = bar("2025-05-13T21:00:00Z", "D");
+    const thursdayD = bar("2025-05-15T21:00:00Z", "D");
+    const fill = at(thursdayD, "2025-05-15T21:00:00Z");
+    expect(entryFillProblem(decision, fill, daily, "D")).toBeUndefined();
   });
 
   it("works an H1 rule across the daily closure, on M15 and on H1 data", () => {
-    // H1 16:00 New York (20:00Z) closes at 21:00Z, F1's instant. The H1 bar at 22:00Z holds the reopen.
+    // H1 16:00 New York (20:00Z) closes at 21:00Z, F1's instant. M15: the instant is 22:15Z, in the
+    // H1 bar at 22:00Z. H1: it is 23:00Z, the H1 bar at 23:00Z.
     const decision = bar("2025-05-14T20:00:00Z", "H1");
-    const h1 = bar("2025-05-14T22:00:00Z", "H1");
-    // M15: the first open from 22:14Z is 22:15Z. H1: it is 23:00Z.
-    expect(entryFillProblem(decision, at(h1, "2025-05-14T22:15:00Z"), daily, "M15")).toBe(
+    const h1At22 = bar("2025-05-14T22:00:00Z", "H1");
+    const h1At23 = bar("2025-05-14T23:00:00Z", "H1");
+    expect(entryFillProblem(decision, at(h1At22, "2025-05-14T22:15:00Z"), daily, "M15")).toBe(
       undefined
     );
-    expect(entryFillProblem(decision, at(h1, "2025-05-14T22:40:00Z"), daily, "M15")).toMatch(
-      /first M15 bar/
+    expect(entryFillProblem(decision, at(h1At23, "2025-05-14T23:00:00Z"), daily, "H1")).toBe(
+      undefined
     );
-    expect(entryFillProblem(decision, at(h1, "2025-05-14T22:40:00Z"), daily, "H1")).toBe(undefined);
-    expect(entryFillProblem(decision, at(h1, "2025-05-14T22:40:00Z"), daily, "H4")).toMatch(
+    expect(entryFillProblem(decision, at(h1At22, "2025-05-14T22:15:00Z"), daily, "H1")).toMatch(
+      /first H1 bar/
+    );
+    expect(entryFillProblem(decision, at(h1At23, "2025-05-14T23:00:00Z"), daily, "H4")).toMatch(
       /H4, is coarser than the rule's, H1/
     );
   });
@@ -145,13 +162,13 @@ describe.each(HOST_ZONES)("the reopen past a chain of closures, host zone %s", (
   const mondayEvening = bar("2025-05-19T21:00:00Z", "H4");
 
   it("refuses a fill at the weekend's end while the holiday still holds", () => {
-    expect(entryFillProblem(fridayH4, at(sundayH4, "2025-05-18T22:14:00Z"), chain, "M5")).toMatch(
-      /at or after the reopen, 2025-05-19T22:14:00.000Z/
+    expect(entryFillProblem(fridayH4, at(sundayH4, "2025-05-18T22:15:00Z"), chain, "M5")).toMatch(
+      /cannot come before the reopen, 2025-05-19T22:14:00.000Z/
     );
   });
 
-  it("takes the fill at the reopen after the holiday", () => {
-    expect(entryFillProblem(fridayH4, at(mondayEvening, "2025-05-19T22:14:00Z"), chain, "M5")).toBe(
+  it("takes the fill at the M5 instant after the holiday", () => {
+    expect(entryFillProblem(fridayH4, at(mondayEvening, "2025-05-19T22:15:00Z"), chain, "M5")).toBe(
       undefined
     );
   });
@@ -160,35 +177,65 @@ describe.each(HOST_ZONES)("the reopen past a chain of closures, host zone %s", (
 describe.each(HOST_ZONES)("a closure across a US clock change, host zone %s", (zone, offset) => {
   underHostZone(zone, offset);
 
-  it("spring, 9 March 2025: the reopen at 18:14 EDT is 22:14Z, not 23:14Z", () => {
-    // Friday 7 March, EST (UTC−5): H4 13:00 New York is 18:00Z, F1's instant 22:00Z; the closure
-    // starts at 16:57 EST (21:57Z). Sunday 9 March, EDT (UTC−4): the reopen 18:14 is 22:14Z, the
-    // H4 bar 17:00 EDT is 21:00Z, and the first M5 open from the reopen is 22:15Z.
-    const decision = bar("2025-03-07T18:00:00Z", "H4");
-    const spring = closure("2025-03-07T21:57:00Z", "2025-03-09T22:14:00Z");
-    const sunday = bar("2025-03-09T21:00:00Z", "H4");
-    expect(entryFillProblem(decision, at(sunday, "2025-03-09T22:14:00Z"), spring, "M5")).toBe(
+  // Spring, 9 March 2025. Friday 7 March is on EST (UTC−5): F1's instant at 17:00 EST is 22:00Z and
+  // the closure starts at 16:57 EST (21:57Z). Sunday 9 March is on EDT (UTC−4): the reopen at 18:14
+  // EDT is 22:14Z and the M5 or M15 instant 22:15Z. 23:15Z would be 18:15 on a clock that did not move.
+  const spring = closure("2025-03-07T21:57:00Z", "2025-03-09T22:14:00Z");
+
+  it("spring, an H4 rule: the fill is at 22:15Z, not 23:15Z", () => {
+    const decision = bar("2025-03-07T18:00:00Z", "H4"); // 13:00 EST
+    const sunday = bar("2025-03-09T21:00:00Z", "H4"); // 17:00 EDT
+    expect(entryFillProblem(decision, at(sunday, "2025-03-09T22:15:00Z"), spring, "M5")).toBe(
       undefined
     );
-    // 23:14Z is 18:14 on a clock that did not move: an hour past the M5 limit.
-    expect(entryFillProblem(decision, at(sunday, "2025-03-09T23:14:00Z"), spring, "M5")).toMatch(
+    expect(entryFillProblem(decision, at(sunday, "2025-03-09T23:15:00Z"), spring, "M5")).toMatch(
       /F23/
     );
   });
 
-  it("fall, 2 November 2025: the reopen at 18:14 EST is 23:14Z, not 22:14Z", () => {
+  it("spring, a D rule: Saturday's slot is 23 hours and Sunday's D bar opens at 21:00Z", () => {
+    // D Thursday 6 March 17:00 EST (22:00Z) closes Friday 22:00Z, F1's instant. Saturday's slot
+    // opens 22:00Z and closes at 17:00 EDT on Sunday, 21:00Z: 23 hours. Sunday's D bar, which holds
+    // the 22:15Z fill, opens at 21:00Z; a D bar at 22:00Z on Sunday is off the grid.
+    const decision = bar("2025-03-06T22:00:00Z", "D");
+    expect(fillBarOf(decision).openTime).toBe(iso("2025-03-07T22:00:00Z"));
+    const saturday = iso("2025-03-08T22:00:00Z");
+    expect(closeTime(saturday, "D") - saturday).toBe(23 * HOUR_MS);
+    const sundayD = bar("2025-03-09T21:00:00Z", "D");
+    expect(entryFillProblem(decision, at(sundayD, "2025-03-09T22:15:00Z"), spring, "M5")).toBe(
+      undefined
+    );
+    const wrongD = bar("2025-03-09T22:00:00Z", "D");
+    expect(entryFillProblem(decision, at(wrongD, "2025-03-09T22:15:00Z"), spring, "M5")).toMatch(
+      /the fill bar: .*off the grid/
+    );
+  });
+
+  it("spring, an H1 rule on M15 data: the fill is at 22:15Z, in the H1 bar at 22:00Z", () => {
+    const decision = bar("2025-03-07T21:00:00Z", "H1"); // 16:00 EST, closing at F1's instant
+    const sunday = bar("2025-03-09T22:00:00Z", "H1");
+    expect(entryFillProblem(decision, at(sunday, "2025-03-09T22:15:00Z"), spring, "M15")).toBe(
+      undefined
+    );
+    const clockUnmoved = bar("2025-03-09T23:00:00Z", "H1");
+    expect(
+      entryFillProblem(decision, at(clockUnmoved, "2025-03-09T23:15:00Z"), spring, "M15")
+    ).toMatch(/first M15 bar/);
+  });
+
+  it("fall, 2 November 2025, an H4 rule: the fill is at 23:15Z, not 22:15Z", () => {
     // Friday 31 October, EDT (UTC−4): H4 13:00 New York is 17:00Z, F1's instant 21:00Z; the closure
-    // starts at 20:57Z. Sunday 2 November, EST (UTC−5): the reopen 18:14 is 23:14Z, and the H4 bar
-    // 17:00 EST is 22:00Z.
+    // starts at 20:57Z. Sunday 2 November, EST (UTC−5): the reopen at 18:14 is 23:14Z, the M5
+    // instant 23:15Z, in the H4 bar at 17:00 EST, 22:00Z.
     const decision = bar("2025-10-31T17:00:00Z", "H4");
     const fall = closure("2025-10-31T20:57:00Z", "2025-11-02T23:14:00Z");
     const sunday = bar("2025-11-02T22:00:00Z", "H4");
-    expect(entryFillProblem(decision, at(sunday, "2025-11-02T23:14:00Z"), fall, "M5")).toBe(
+    expect(entryFillProblem(decision, at(sunday, "2025-11-02T23:15:00Z"), fall, "M5")).toBe(
       undefined
     );
-    // 22:14Z is 18:14 on a clock that did not move: an hour before the reopen.
-    expect(entryFillProblem(decision, at(sunday, "2025-11-02T22:14:00Z"), fall, "M5")).toMatch(
-      /at or after the reopen/
+    // 22:15Z is 18:15 on a clock that did not move: before the reopen.
+    expect(entryFillProblem(decision, at(sunday, "2025-11-02T22:15:00Z"), fall, "M5")).toMatch(
+      /cannot come before the reopen/
     );
   });
 });
@@ -196,7 +243,7 @@ describe.each(HOST_ZONES)("a closure across a US clock change, host zone %s", (z
 describe.each(HOST_ZONES)("a closure's edges and refusals, host zone %s", (zone, offset) => {
   underHostZone(zone, offset);
 
-  const fill = at(breakBar, "2025-05-14T22:14:00Z");
+  const fill = at(breakBar, "2025-05-14T22:15:00Z");
 
   it("takes a closure that starts at F1's instant", () => {
     const fromF1 = closure("2025-05-14T21:00:00Z", "2025-05-14T22:14:00Z");
@@ -223,11 +270,11 @@ describe.each(HOST_ZONES)("a closure's edges and refusals, host zone %s", (zone,
   });
 
   it.each([
-    ["a minute before the reopen", at(breakBar, "2025-05-14T22:13:00Z"), /at or after the reopen/],
-    ["in a later bar that does not hold it", at(nextH4, "2025-05-14T22:14:00Z"), /holds its/],
-    ["in a bar before F1's bar", at(breakDecision, "2025-05-14T22:14:00Z"), /holds its/],
+    ["a minute before the reopen", at(breakBar, "2025-05-14T22:13:00Z"), /cannot come before/],
+    ["in a later bar that does not hold it", at(nextH4, "2025-05-14T22:15:00Z"), /holds its/],
+    ["in a bar before F1's bar", at(breakDecision, "2025-05-14T22:15:00Z"), /holds its/],
   ] as const)("refuses a fill %s", (_, refused, problem) => {
-    expect(entryFillProblem(breakDecision, refused, daily, "H4")).toMatch(problem);
+    expect(entryFillProblem(breakDecision, refused, daily, "M5")).toMatch(problem);
   });
 
   it("refuses an at-bar-open fill at Friday 21:00Z, inside the weekend", () => {
@@ -237,8 +284,8 @@ describe.each(HOST_ZONES)("a closure's edges and refusals, host zone %s", (zone,
   });
 
   it("refuses a weekend fill at Sunday 21:00Z, before the reopen at 22:14Z", () => {
-    expect(entryFillProblem(fridayH4, at(sundayH4, "2025-05-18T21:00:00Z"), weekend, "H4")).toMatch(
-      /at or after the reopen/
+    expect(entryFillProblem(fridayH4, at(sundayH4, "2025-05-18T21:00:00Z"), weekend, "M5")).toMatch(
+      /cannot come before the reopen/
     );
   });
 });

@@ -180,9 +180,11 @@ function namesTradeFixtures(file: string, specifier: string): boolean {
 }
 
 describe("the engine's trade fixtures", () => {
-  // Like the check above, it reads every code file in the repo, so it gets the same time limit. The
-  // engine and the bench are read whole; elsewhere, a file that never says "testing" cannot import them.
-  it("are imported by test files only, anywhere in the repo", () => {
+  // Like the check above, it reads many files, so it gets the same time limit. It reads the engine
+  // and the bench whole; the root's code files; and src/, tests/ and scripts/ less the folders the
+  // check above skips (node_modules, .next, .git, archive, ad-hoc, coverage). Outside the engine and
+  // the bench, a file that never says "testing" cannot import the fixtures.
+  it("are imported by test files only, in the engine, the bench, the root, src, tests and scripts (less archive, ad-hoc and coverage)", () => {
     const rootFiles = readdirSync(REPO, { withFileTypes: true })
       .filter((entry) => entry.isFile() && CODE.test(entry.name))
       .map((entry) => join(REPO, entry.name));

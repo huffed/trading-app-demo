@@ -12,7 +12,7 @@ What a rule's decision and a closed trade are made of, and four definitions from
 | File | Holds | 07 |
 |---|---|---|
 | `intent.ts` | The entry intent (side, decision bar, stop, optional target, optional time exit of N bars, registered risk percent) and the exit intent; what each refuses | R1.1, R1.3 |
-| `fill.ts` | `fillBarOf`: the bar an intent decided at a bar's close fills at, the grid's next one; `ClosureAtF1`, the venue's closure at that instant as far as its reopen, an input; the entry fill, at that bar's open or, after the reopen, no later than F23's limit on the fill data's bars | §13 F1, F23; R2.3, R2.5 |
+| `fill.ts` | `fillBarOf`: the bar an intent decided at a bar's close fills at, the grid's next one; `ClosureAtF1`, the venue's closure at that instant as far as its reopen, an input; the entry fill, at that bar's open or, after a closure, at F23's one instant on the fill data's bars | §13 F1, F23; R2.3, R2.5 |
 | `book.ts` | The side a fill takes: an entry on the side that fills, an exit on the closing side; a side's price from a mid and a spread, rounded against the rule to the step | R2.1; §13 F3 |
 | `sizing.ts` | `lotsForRisk`: risk to unrounded lots, kept with its inputs; `entryAtDecisionProblem`, the check a runner calls at the decision | §13 F8 |
 | `r.ts` | `rFill` and `rNom` | §13 F9 |
@@ -32,14 +32,14 @@ An entry intent has a stop, and **optionally** a target and a time exit. That de
   - `start` is when the closure holding F1's instant began: B4's `closureAt(spec, F1).start`;
   - `reopen` is when the venue is next open: B4's `nextOpen(spec, F1)`, past any closures that follow one another, such as a weekend into a holiday. **It is never `closureAt(spec, F1).end`,** which is only the first link of such a chain: a fill at the weekend's end would pass while the holiday still held.
   - Here it is taken as given. Once the runner is wired, it comes from the venue's calendar (B4), which is what makes it true; B8 replaces the type with B4's and wires `nextOpen` (D-80).
-- **The fill data's timeframe is an input too:** the bars the fill is read from (F23). The registration names finer bars around the break where it has them, else the rule's own. It is never coarser than the rule's.
+- **The fill data's timeframe is an input too (`fillBars`):** the bars the fill is read from (F23). The registration names finer bars around the break where it has them, else the rule's own. It is never coarser than the rule's, and after a closure it sets the one instant the fill takes.
 - **What `entryFillProblem` checks:**
   - with no closure, only an `at-bar-open` fill passes: in F1's bar, at its open;
-  - with a closure, it must hold F1's instant (`start` at or before it, `reopen` after it), and only an `at-reopen` fill passes. Its time is at or after the reopen, and at or before the open of the first bar of the fill data's timeframe that starts at or after the reopen (F23: without finer bars the fill takes that bar's open; finer bars fill earlier, never later). Its bar is the rule's grid bar that holds its time, and is bar 1 of a time exit.
+  - with a closure, it must hold F1's instant (`start` at or before it, `reopen` after it), and only an `at-reopen` fill passes, **at one instant:** the open of the first bar of the fill data's timeframe that starts at or after the reopen (F23, "the open of the first bar starting at or after" the reopen). On M1 data a reopen on the minute is that instant itself; on M5 data a reopen at 18:14 fills at 18:15; on the rule's own H4 data it fills at the next H4 open. A fill at the reopen, or a bar later, on data that puts the instant elsewhere, is refused. Its bar is the rule's grid bar that holds the instant, and is bar 1 of a time exit.
   - Every instant is bounded to what a Date holds (±8.64e15 ms), so a refusal can always be printed.
 - **What it does not check:**
   - that the closure is the venue's: a caller that passes none when the venue was closed, or a made-up one, is believed (D-80);
-  - that F23's limit falls while the venue is open. On fill data as coarse as the rule's D or H4 bars, the first bar from the reopen can open hours later, or the next day inside that day's closure. F23 says the bench pins 5-minute bars or finer around the break; a registration on coarser fill data takes that delay.
+  - that F23's instant falls while the venue is open. On fill data as coarse as the rule's D or H4 bars, the first bar from the reopen can open hours later, or the next day inside that day's closure: a D rule on D data, decided on Tuesday, fills at Thursday's D open, inside Thursday's break. F23 says the bench pins 5-minute bars or finer around the break. Refusing a fill whose instant is not open needs the calendar (B4's `isOpen`), which B8 wires (D-80); a test records today's behaviour (`fill-closure.test.ts`, "B8 will refuse it").
 
 **F8, risk to lots.**
 - Risk amount = the registered percentage × the balance at the decision.
@@ -71,8 +71,14 @@ An entry intent has a stop, and **optionally** a target and a time exit. That de
     - a long filled at or above its target;
     - the mirror of each for a short: its ask at the fill (the fill plus the spread, rounded up) at or above its stop, and a fill at or below its target.
     - 07 does not say what such an entry does (taken at once, skipped, or recorded at a loss), so it is refused here; **a question for the audit;**
+    - the stop is checked on the closing side, but the target on the side that fills. So a short filled at its target is refused as gapped past it, though its ask, a spread above, has not reached the target; a long filled at its target likewise, though its bid has not. The behaviour is kept; **part of the same question for the audit.**
   - lots above the unrounded size (rounded up, which R2.9 forbids);
   - an exit before the fill, or at a price its reason cannot give;
   - a positive commission, and anything that is not finite.
 - **It checks only that the lots are not rounded up.** That they are the unrounded size rounded down to the lot step, and at or above the minimum, is B8's check once the lot step is an input (R2.9, F18): a size cut below its lot step passes here.
 - It does not check when a time or rule exit happens, nor that an exit falls outside a closure (D-58).
+
+## Questions for the audit
+
+- **An entry that gapped past its stop or its target** (the trade record, above): taken at once, skipped, or recorded at a loss? And should the target be checked on the closing side, as the stop is?
+- **F23 against R2.5 on coarse fill data.** F23 fills a delayed entry at the open of the first bar starting at or after the reopen. R2.5 says nothing fills inside a break. On D fill data, or H4 around the daily break, F23's bar can open inside the next closure. Which wins: the next open after it, the venue's next reopen, or a registration that must name finer bars around every closure?

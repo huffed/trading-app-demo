@@ -50,7 +50,12 @@ export interface TradeParts {
    * timing is checked against it.
    */
   readonly closureAtF1: ClosureAtF1 | undefined;
-  /** The timeframe of the bars the fill is read from (F23): the rule's, or finer. */
+  /**
+   * The timeframe of the bars the fill is read from: the rule's, or finer bars
+   * around the break that the registration names. After a closure it sets the
+   * one instant the fill takes, the open of its first bar at or after the
+   * reopen (F23, fill.ts).
+   */
   readonly fillBars: Timeframe;
   readonly entry: EntryFill;
   /** The lots held: `sizing.lots` rounded down to the lot step (R2.9), never up. */

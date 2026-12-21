@@ -81,6 +81,19 @@ const MAX_INSTANT = 8.64e15;
 export const isInstant = (t: number): boolean =>
   Number.isSafeInteger(t) && Math.abs(t) <= MAX_INSTANT;
 
+/**
+ * `gridProblem`, with a throw from below it returned as the problem: the wall
+ * clock reads only the years 1900 to 2199 (zoned.ts), so an H4 or D bar
+ * outside them, though inside a Date's range, would otherwise throw.
+ */
+function gridProblemOrThrown(openTime: number, timeframe: Timeframe): string | undefined {
+  try {
+    return gridProblem(openTime, timeframe);
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+}
+
 /** Why `bar` is not a bar on the grid, or undefined. */
 export function barRefProblem(bar: BarRef): string | undefined {
   if (!isTimeframe(bar.timeframe)) {
@@ -89,7 +102,7 @@ export function barRefProblem(bar: BarRef): string | undefined {
   if (!isInstant(bar.openTime)) {
     return `the ${bar.timeframe} bar's open time ${String(bar.openTime)} is not an instant`;
   }
-  const problem = gridProblem(bar.openTime, bar.timeframe);
+  const problem = gridProblemOrThrown(bar.openTime, bar.timeframe);
   return problem === undefined ? undefined : `the ${bar.timeframe} bar ${problem}`;
 }
 

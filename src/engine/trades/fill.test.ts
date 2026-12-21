@@ -133,6 +133,17 @@ describe.each(HOST_ZONES)("F1: a fill with the venue open, host zone %s", (zone,
     );
   });
 
+  it("names the bar whose timeframe the grid does not know: the decision bar or the fill bar", () => {
+    const h3Decision = untypedBar({ openTime: decisionH4.openTime, timeframe: "H3" });
+    expect(entryFillProblem(h3Decision, onTime, undefined, "H4")).toMatch(
+      /^the decision bar: the timeframe "H3"/
+    );
+    const h3Fill = { ...onTime, bar: untypedBar({ openTime: fillH4.openTime, timeframe: "H3" }) };
+    expect(entryFillProblem(decisionH4, h3Fill, undefined, "H4")).toMatch(
+      /^the fill bar: the timeframe "H3"/
+    );
+  });
+
   it("refuses fill data coarser than the rule's bars, or on a timeframe the grid does not know", () => {
     const m30: BarRef = { openTime: iso("2025-05-14T14:00:00Z"), timeframe: "M30" };
     const m30Fill: EntryFill = {

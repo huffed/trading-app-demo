@@ -4,8 +4,10 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  type BarRef,
   type EntryIntent,
   type ExitIntent,
+  barRefProblem,
   entryIntentProblem,
   exitIntentProblem,
   intentProblem,
@@ -125,6 +127,18 @@ describe("values from outside the types, as an untyped row would carry them", ()
       /timeframe "H3" is not one the grid knows/
     );
     expect(exitIntentProblem(untypedExit({ ...exit, decision }))).toMatch(/"H3"/);
+  });
+
+  it("refuses a bar outside the wall clock's years 1900 to 2199, rather than throwing", () => {
+    // Inside a Date's range (±8.64e15 ms), but outside the years zoned.ts reads: an H4 bar on
+    // Friday 3 January 2200 and a D bar on Friday 3 January 1890, each at 22:00Z.
+    const h4In2200: BarRef = { openTime: Date.UTC(2200, 0, 3, 22), timeframe: "H4" };
+    const dIn1890: BarRef = { openTime: Date.UTC(1890, 0, 3, 22), timeframe: "D" };
+    for (const bar of [h4In2200, dIn1890]) {
+      expect(() => barRefProblem(bar)).not.toThrow();
+      expect(barRefProblem(bar)).toMatch(/not a wall time/);
+    }
+    expect(entryIntentProblem({ ...long, decision: h4In2200 })).toMatch(/not a wall time/);
   });
 
   it("refuses an intent kind and a time-exit kind it does not know", () => {
