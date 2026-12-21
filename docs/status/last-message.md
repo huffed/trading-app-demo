@@ -1,13 +1,12 @@
-**B6a's third review, the last the rules allow, found no Critical or High,** so B6a's review cap ends clean.
+**B6a's `make check` passes at `05c0249`, re-run alone:** 188 files, 4653 passed, 32 expected fail. The earlier failure was load, as I thought, not the diff.
 
-It found three Mediums. Under 0013 they are fixed, and that edit gets one review of its diff:
-- **A fill at the reopen** is accepted anywhere up to F23's limit, where the fill data gives exactly one instant. It becomes exact, and the fixtures move to the instants their data gives.
-- **A daily rule on daily fill data** still fills inside the next day's break. Refusing that needs the calendar, so D-80 gains the check for B8, and the clash between F23 and R2.5 on daily data goes to the audit as a question.
-- **The spread rounding at the fill** has no test that moves a price. Off-step cases are added for both sides.
+The third review's three Mediums and six Lows are now being fixed on top of it:
+- the at-reopen fill becomes exact;
+- D-80 gains B8's open-venue check, with the F23 and R2.5 conflict on daily data put to the audit;
+- `acrossSpread` gets off-step tests that a mutation must fail;
+- daily and H1 rules get DST tests.
 
-The one-line Lows are fixed, and the DST tests are extended to daily and H1 rules.
-
-The fixes start once B6a's `make check` re-run, which is running alone on the same worktree, ends, so that no edit lands under it.
+That edit gets one review.
 
 D2's review is still running.
 
@@ -25,4 +24,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: B6a's `make check`, then its last fixes and their review; D2's review.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: B6a's last fixes and their review, D2's review.
