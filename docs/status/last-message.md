@@ -9,7 +9,7 @@
 - `acrossSpread` cases that tell "against the rule" from "nearest";
 - the record assertions that were shortened to fit the line limit, restored.
 
-**Where B6a stands:** this is its fifth review round. That edit gets one review. If it finds anything above a Low, I stop and ask you rather than start another round. Two of the three Prague-midnight bar opens I disclosed were judged not to matter: the grid and the test's reopen force them, and the unit never reads Prague's clock.
+**Where B6a stands:** this is its fifth review round. That edit gets one review. If it finds anything above a Low, I stop and ask you rather than start another round. The review judged that the two bar opens I disclosed as falling on Prague midnight do not matter: the grid and the test's reopen force them, and the unit never reads Prague's clock. (An earlier push of this message said "two of the three"; there are two.)
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
