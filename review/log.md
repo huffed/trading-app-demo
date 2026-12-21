@@ -339,3 +339,14 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
   - **H3 (predates today):** gold's hold-out lies inside the published samples of all four drafts.
   - The recommendations on W and the leg are withdrawn in 07a. The Lows are fixed.
   - Under decision 0013 there is no third review. The redesign of the legs for published effects goes to the operator first.
+
+## 2026-12-21 — the ARB pair paused, so all five; the record pinned; the forward test once more
+
+- **The operator's message:** the ARB pair's pause authorised as question 1 of 17 December put it. Read the state first and say what is expected (2 rows if both flat, 1 if one holds a position, no statement if both do); stop on any other count.
+- **State at 15:16:01 UTC:** both ARB algorithms active and flat, nothing opened since 4 December; no parity event since the read of 17 December at 13:45 UTC (391 scans each, all `signal_no_action`). Expected 2.
+- **The statement** (decision 0012) returned 2 rows at 15:16:21.344203Z, both `paused`. Ledger row `2026-12-21T15:16:21Z`. No algorithm is now active.
+- **The next ticks:** the manage ticks at 15:20 and 15:25 UTC wrote `cron_idle`; the scan at 15:30:02Z wrote `cron_idle` (`{"cron": "scan", "active_algos": 0}`), and the manage tick at 15:30:02Z another; no `scan_overdue` row.
+- **The record pinned:** `review/inputs/paper-record-2026-12-21.json` with its manifest (sha256 `b6df460c…4ded`). One read-only query; the file is the query's own value, written by script from the saved result.
+- **The forward test** (`review/scripts/r1-forward.ts`, now taking its input and output as arguments and re-hashing a pin with a manifest; the 14 December run reproduces): 27 trades, 19 bets, −0.377 R per bet with swap A, p = 0.095, lower bound −1.27. It ends below its first checkpoint and decides nothing.
+- **From the pin:** the scans opened all 27 positions and closed 3; the manage tick closed the other 24.
+- **Not done:** pairing each scan's start and completion rows (the query timed out); the daily counts are in the pin.

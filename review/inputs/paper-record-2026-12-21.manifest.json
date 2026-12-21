@@ -1,0 +1,22 @@
+{
+  "file": "review/inputs/paper-record-2026-12-21.json",
+  "bytes": 173285,
+  "sha256": "b6df460ce70a89d4ecb43ff9b104f2d490720038c9943141ed6f463f156f4ded",
+  "source": "Supabase (production), read-only query through the Supabase MCP",
+  "fetched_at_utc": "2026-12-21T15:18:47.842929+00:00",
+  "fetched_by": "the audit session, after the decision-0012 pause of the ARB pair (docs/decisions/deploys.md, 2026-12-21T15:16:21Z)",
+  "stored_as": "the query's single jsonb value, keys sorted, indent 1, with a 'source' field and the digest's recipe added",
+  "contents": {
+    "algorithms": 5,
+    "positions": 27,
+    "positions_open": 0,
+    "realized_pnl_usd": -6656.39,
+    "trade_events": 81,
+    "error_rows": 15,
+    "scan_overdue_rows": 575,
+    "activity_rows_digested": 178680,
+    "activity_digest_sha256": "2edd98c4b1bf561a74c8cf241095845d4705c4f00302119fe0a7f2d0244358b6"
+  },
+  "read_for": "review/VERDICT.md §6: the record pinned at the full pause, and the forward test reported once more on it",
+  "omitted": "user_id; the bodies of the 15 error rows (OANDA 520 HTML pages, about 193 KB each) and of the routine scan rows, which stay in the database and its nightly backups and are covered by the digest"
+}

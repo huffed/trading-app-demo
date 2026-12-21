@@ -164,6 +164,7 @@ At 24 months: 1 of 7 complete start years funded, 4 failed, 2 still running.
 - **Evidence of an edge:** the one-sided 98.75% lower bound of the paper mean is −1.27.
 - **Power** to see the backtest's 0.256 is 0.18 at 25 bets; 80% needs about 279 bets.
 - **State:** reported, not judged. The record keeps running as parity evidence.
+- *21 December, at the pause of all five:* on the pinned record of that day (`review/inputs/paper-record-2026-12-21.json`, 27 trades), 19 bets, −0.377 R per bet with swap A, a probability of 0.095 under the backtest, and a lower bound of −1.27 (`review/results/r1-forward-2026-12-21.json`). The record ends below the first checkpoint, so the forward test decides nothing (VERDICT §6, addition of 21 December).
 
 ## The hold-out ledger and the trial ledger
 

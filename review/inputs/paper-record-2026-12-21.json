@@ -1,0 +1,8195 @@
+{
+ "algorithms": [
+  {
+   "created_at": "2026-06-29T16:37:30.929891+00:00",
+   "id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "last_scanned_at": "2026-12-21T15:15:09.729+00:00",
+   "live_trading_enabled": false,
+   "name": "Deploy: XAU/USD ARB+DailyBias 4h | r085 v1",
+   "status": "paused",
+   "updated_at": "2026-12-21T15:16:21.344203+00:00"
+  },
+  {
+   "created_at": "2026-06-29T17:12:56.751511+00:00",
+   "id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "last_scanned_at": "2026-12-17T12:15:19.627+00:00",
+   "live_trading_enabled": false,
+   "name": "Deploy: XAU/USD Engulfing+DailyBias 4h | r080 v1",
+   "status": "paused",
+   "updated_at": "2026-12-17T12:27:33.227697+00:00"
+  },
+  {
+   "created_at": "2026-06-29T17:12:57.181451+00:00",
+   "id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "last_scanned_at": "2026-12-21T15:15:06.649+00:00",
+   "live_trading_enabled": false,
+   "name": "Deploy: XAU/USD ARB25+DailyBias 4h | r080 v1",
+   "status": "paused",
+   "updated_at": "2026-12-21T15:16:21.344203+00:00"
+  },
+  {
+   "created_at": "2026-07-10T23:08:55.347829+00:00",
+   "id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "last_scanned_at": "2026-12-17T12:15:05.485+00:00",
+   "live_trading_enabled": false,
+   "name": "Deploy: XAU/USD OutsideBar+DailyBias 4h | rr3_lb3 r066 v2",
+   "status": "paused",
+   "updated_at": "2026-12-17T12:27:33.227697+00:00"
+  },
+  {
+   "created_at": "2026-07-20T09:38:28.322353+00:00",
+   "id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "last_scanned_at": "2026-12-17T12:15:06.875+00:00",
+   "live_trading_enabled": false,
+   "name": "Deploy: XAU/USD Engulfing25+DailyBias 4h | r042 v1",
+   "status": "paused",
+   "updated_at": "2026-12-17T12:27:33.227697+00:00"
+  }
+ ],
+ "all_events_digest": {
+  "recipe": "sha256 over the UTF-8 bytes of string_agg(id || '|' || (created_at at time zone 'UTC')::text || '|' || coalesce(algorithm_id::text,'') || '|' || coalesce(position_id::text,'') || '|' || event_type || '|' || coalesce(ticker,'') || '|' || coalesce(details::text,''), E'\\n' order by created_at, id), over activity_log rows whose algorithm_id is one of the five and created_at <= read_at",
+  "rows": 178680,
+  "sha256": "2edd98c4b1bf561a74c8cf241095845d4705c4f00302119fe0a7f2d0244358b6"
+ },
+ "errors": [
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-08-21T23:15:04.076384+00:00",
+   "details_chars": 192914,
+   "details_sha256": "938f295267978cce029cc809c11c558f1b53b858032f644bde6a22de14fd89ff",
+   "error_head": "No intraday data for XAU/USD at 4h. oanda: OANDA request failed: 520 <!DOCTYPE html>\n<html>\n<he",
+   "id": "88a6f874-a070-449f-866a-323dc723abf3",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-08-21T23:15:06.257824+00:00",
+   "details_chars": 192914,
+   "details_sha256": "63306a0b087af62f147ca97716cd62f243dca80d5b43e188dcdfb62a38c676c2",
+   "error_head": "No intraday data for XAU/USD at 4h. oanda: OANDA request failed: 520 <!DOCTYPE html>\n<html>\n<he",
+   "id": "8a9c8310-3ddc-49e8-9916-cadb4f4f7d41",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "created_at": "2026-08-21T23:15:09.191592+00:00",
+   "details_chars": 192914,
+   "details_sha256": "7a8419e3ec99ff8c082a0eefa3905fe1626405e1cbb20095b59f22f53519f61e",
+   "error_head": "No intraday data for XAU/USD at 4h. oanda: OANDA request failed: 520 <!DOCTYPE html>\n<html>\n<he",
+   "id": "ab64dbba-75d9-4986-bd98-d79092e7e663",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "created_at": "2026-08-21T23:15:11.416379+00:00",
+   "details_chars": 192914,
+   "details_sha256": "99c04c609442746d40abbc9052d4833d4d18b6cac5cc8c876fe7601b1cee6b46",
+   "error_head": "No intraday data for XAU/USD at 4h. oanda: OANDA request failed: 520 <!DOCTYPE html>\n<html>\n<he",
+   "id": "cb4ef0f9-9277-4454-93b6-0bd27afb9cda",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-08-21T23:15:13.333846+00:00",
+   "details_chars": 192914,
+   "details_sha256": "039707af8d98a48619ebd42502221e084c9b4ec33fd2f8e6022fa299c69ad07a",
+   "error_head": "No intraday data for XAU/USD at 4h. oanda: OANDA request failed: 520 <!DOCTYPE html>\n<html>\n<he",
+   "id": "55d68522-abb9-4f02-8d89-ae3caa47d449",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-08-21T23:30:03.578419+00:00",
+   "details_chars": 192914,
+   "details_sha256": "f677f1d861fef61b20019f2f55a0bd94d10d0a5298fd1e615458c1564f3ce8fc",
+   "error_head": "No intraday data for XAU/USD at 4h. oanda: OANDA request failed: 520 <!DOCTYPE html>\n<html>\n<he",
+   "id": "99867829-bbfb-4154-874f-58c76fbbb64e",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-08-21T23:30:05.384323+00:00",
+   "details_chars": 192914,
+   "details_sha256": "b8e100e72e4c15f8c3a673fb00426a02d97e458f154f1d7f8d5e687c8482ad1e",
+   "error_head": "No intraday data for XAU/USD at 4h. oanda: OANDA request failed: 520 <!DOCTYPE html>\n<html>\n<he",
+   "id": "0943bc9b-4744-4a52-916d-76d8bb8ee9bf",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "created_at": "2026-08-21T23:30:07.173813+00:00",
+   "details_chars": 192914,
+   "details_sha256": "71132dc6f382663d75eb2e06a7b8d641219165bfbf341f22365ed492e2f62027",
+   "error_head": "No intraday data for XAU/USD at 4h. oanda: OANDA request failed: 520 <!DOCTYPE html>\n<html>\n<he",
+   "id": "b34d6e6d-de2e-4847-8be2-b70d8ba946dc",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "created_at": "2026-08-21T23:30:08.987673+00:00",
+   "details_chars": 192914,
+   "details_sha256": "4fb66df0ea0a3989d3a9f0a2b579082e93eeff991aa5b2a9b003bca9e41211e5",
+   "error_head": "No intraday data for XAU/USD at 4h. oanda: OANDA request failed: 520 <!DOCTYPE html>\n<html>\n<he",
+   "id": "98857c1c-5d22-4d9c-9089-e3feeb12f5f8",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-08-21T23:30:10.635576+00:00",
+   "details_chars": 192914,
+   "details_sha256": "8f66fa9d89464682896b10dcf4743be929fa8191de2670590a6ade388e8bf954",
+   "error_head": "No intraday data for XAU/USD at 4h. oanda: OANDA request failed: 520 <!DOCTYPE html>\n<html>\n<he",
+   "id": "841abfb2-eca0-4744-b507-bf075d4fcb74",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-08-21T23:45:03.125098+00:00",
+   "details_chars": 192914,
+   "details_sha256": "ca4ef05990255b4eb4720010aa6e6a68fdcfcf7235c8f964043d01346171b18a",
+   "error_head": "No intraday data for XAU/USD at 4h. oanda: OANDA request failed: 520 <!DOCTYPE html>\n<html>\n<he",
+   "id": "fee6e015-af9a-46bd-b011-fcf1e2d84505",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-08-21T23:45:04.838981+00:00",
+   "details_chars": 192914,
+   "details_sha256": "d6783fb049bb3ed6032e236d092b94908ca09a1d02caa332832ef51809c10734",
+   "error_head": "No intraday data for XAU/USD at 4h. oanda: OANDA request failed: 520 <!DOCTYPE html>\n<html>\n<he",
+   "id": "93660b40-18e8-4e9f-9dfe-42936c24ef56",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "created_at": "2026-08-21T23:45:06.199569+00:00",
+   "details_chars": 192914,
+   "details_sha256": "2842b4afa2f3b093feaf6a6e2e6d8d30482a3f569283e39f4bdc393f149ba7fa",
+   "error_head": "No intraday data for XAU/USD at 4h. oanda: OANDA request failed: 520 <!DOCTYPE html>\n<html>\n<he",
+   "id": "c3c45b1a-34b7-44a6-b0be-74e16b530089",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "created_at": "2026-08-21T23:45:07.781142+00:00",
+   "details_chars": 192914,
+   "details_sha256": "69396df7b1d5f33c540c3081e0d3613be414f3e69814bf9bb5e8f5ba76f4a0f0",
+   "error_head": "No intraday data for XAU/USD at 4h. oanda: OANDA request failed: 520 <!DOCTYPE html>\n<html>\n<he",
+   "id": "6f39ea20-d9f1-45ff-bb81-a1742425cc7d",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-08-21T23:45:09.603007+00:00",
+   "details_chars": 192914,
+   "details_sha256": "de48140d64fd2c99d3c7065998f8d5347e8aa4e0a9ed5ddfd4756dffa7dc8c11",
+   "error_head": "No intraday data for XAU/USD at 4h. oanda: OANDA request failed: 520 <!DOCTYPE html>\n<html>\n<he",
+   "id": "800ba291-11b2-4f47-9911-51793ce2ef21",
+   "ticker": "XAU/USD"
+  }
+ ],
+ "events": [
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-08-10T15:00:50.007819+00:00",
+   "details": {
+    "atr_current": 19.240336096206786,
+    "atr_threshold": 17.899679430694004,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "c7e38306-945e-4346-891e-c84c1d9065d1",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-08-10T15:00:50.420504+00:00",
+   "details": {
+    "entry_price": 4344.80361,
+    "notional_value": 54927.89631979723,
+    "quantity": 12.642204631154142,
+    "stop_loss_price": 4311.581556390379,
+    "take_profit_price": 4444.469770828862
+   },
+   "event_type": "position_opened",
+   "id": "80685a2f-5644-43e0-9b52-28a17efddc7e",
+   "position_id": "76841666-a2a9-45fe-8058-5e4332fa14ce",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-08-13T13:00:10.440727+00:00",
+   "details": {
+    "atr_current": 37.386548248514195,
+    "atr_threshold": 30.964355009694366,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "89759622-138f-43ef-9427-4591408b3b50",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-08-13T13:00:10.740736+00:00",
+   "details": {
+    "entry_price": 4400.24641,
+    "notional_value": 46417.19159142199,
+    "quantity": 10.548770970174372,
+    "stop_loss_price": 4360.431345175149,
+    "take_profit_price": 4499.784072062127
+   },
+   "event_type": "position_opened",
+   "id": "baf356c8-43c0-4b8d-aec4-f8debf896a5a",
+   "position_id": "3540caba-1886-469b-9bee-f4d1f7201119",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-08-13T13:01:01.256261+00:00",
+   "details": {
+    "atr_current": 37.386548248514195,
+    "atr_threshold": 30.964355009694366,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "db171aa6-86c4-4ef8-a498-245a159122dd",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-08-13T13:01:01.431213+00:00",
+   "details": {
+    "entry_price": 4399.8592,
+    "notional_value": 46868.917221315576,
+    "quantity": 10.65236751696863,
+    "stop_loss_price": 4360.431345175149,
+    "take_profit_price": 4518.142764474554
+   },
+   "event_type": "position_opened",
+   "id": "fc21ac5b-c3e5-4fb6-abc2-53923288e8a8",
+   "position_id": "d24de0ad-05e5-498b-880b-9289e6afea0c",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-08-13T15:35:05.400672+00:00",
+   "details": {
+    "exit_price": 4358.6279,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -439.21096080238294,
+    "stagnant_bars_open": 0,
+    "stagnant_current_r": 0,
+    "stagnant_max_bars": 0,
+    "stagnant_mfe_r": 0
+   },
+   "event_type": "stop_loss_hit",
+   "id": "fdf62811-88ab-418d-9e7c-5db08ca5380f",
+   "position_id": "d24de0ad-05e5-498b-880b-9289e6afea0c",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-08-13T15:35:13.723295+00:00",
+   "details": {
+    "exit_price": 4359.38794,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -431.0066422217418,
+    "stagnant_bars_open": 0,
+    "stagnant_current_r": 0,
+    "stagnant_max_bars": 0,
+    "stagnant_mfe_r": 0
+   },
+   "event_type": "stop_loss_hit",
+   "id": "6449b964-1de4-4de5-8fd6-108256b498d2",
+   "position_id": "3540caba-1886-469b-9bee-f4d1f7201119",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-08-14T08:00:34.46962+00:00",
+   "details": {
+    "atr_current": 33.029589596439635,
+    "atr_threshold": 17.899679430694004,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "a6bcb224-64e8-415a-8917-756e3117301c",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-08-14T08:00:35.514178+00:00",
+   "details": {
+    "entry_price": 4344.04865,
+    "notional_value": 49662.73133971892,
+    "quantity": 11.432360763206214,
+    "stop_loss_price": 4307.310831040357,
+    "take_profit_price": 4435.893197399108
+   },
+   "event_type": "position_opened",
+   "id": "764c8d02-30c2-4c17-a903-48252f251567",
+   "position_id": "ca77061a-37fc-45d0-ab7a-2cd8395d8431",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-08-18T13:00:14.467546+00:00",
+   "details": {
+    "atr_current": 31.770680563375112,
+    "atr_threshold": 30.964355009694366,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "81d61ef5-9952-4ef8-b718-c6b4fc2d9668",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-08-18T13:00:14.584629+00:00",
+   "details": {
+    "entry_price": 4394.44542,
+    "notional_value": 91065.40836583008,
+    "quantity": 20.72284433238679,
+    "stop_loss_price": 4374.177931943662,
+    "take_profit_price": 4455.247884169014
+   },
+   "event_type": "position_opened",
+   "id": "e7477bf4-6d84-448c-90c7-5a6063eef31f",
+   "position_id": "4edb44c5-b5fc-49af-a65f-9db08823a37e",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-08-18T15:05:10.770872+00:00",
+   "details": {
+    "exit_price": 4373.30534,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -438.0825870142059,
+    "stagnant_bars_open": 0,
+    "stagnant_current_r": 0,
+    "stagnant_max_bars": 0,
+    "stagnant_mfe_r": 0
+   },
+   "event_type": "stop_loss_hit",
+   "id": "48781016-7fe1-43d3-8112-da3fc9463dcf",
+   "position_id": "4edb44c5-b5fc-49af-a65f-9db08823a37e",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-08-19T08:30:14.261065+00:00",
+   "details": {
+    "atr_current": 33.19507451506017,
+    "atr_threshold": 30.964355009694366,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "09c83d80-c5c6-48cf-ae7a-50e435cf2c59",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-08-19T08:30:14.366005+00:00",
+   "details": {
+    "entry_price": 4359.76806,
+    "notional_value": 47675.56777741721,
+    "quantity": 10.935344981956954,
+    "stop_loss_price": 4321.360492548494,
+    "take_profit_price": 4474.990762354519
+   },
+   "event_type": "position_opened",
+   "id": "43e22d0c-3cac-4fd2-a043-78c90d248035",
+   "position_id": "1b9334b8-e65a-4ae8-8957-c721437ca780",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-08-19T13:00:16.381213+00:00",
+   "details": {
+    "exit_price": 4438.72342,
+    "exit_reason": "take_profit",
+    "realized_pnl": 1082.356125813579,
+    "stagnant_bars_open": 19,
+    "stagnant_current_r": 2.5810282887006135,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 2.679019952385249
+   },
+   "event_type": "take_profit_hit",
+   "id": "4fc5dd15-c4f3-4eb8-9c76-3026a46cec12",
+   "position_id": "ca77061a-37fc-45d0-ab7a-2cd8395d8431",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-08-19T13:15:10.984891+00:00",
+   "details": {
+    "exit_price": 4458.31476,
+    "exit_reason": "take_profit",
+    "realized_pnl": 1435.0311862176359,
+    "stagnant_bars_open": 41,
+    "stagnant_current_r": 2.8314441697474844,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 3.1613455096461727
+   },
+   "event_type": "take_profit_hit",
+   "id": "7aaeb1b4-a3bc-495f-8ebe-3638ad22cb81",
+   "position_id": "76841666-a2a9-45fe-8058-5e4332fa14ce",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-08-19T14:17:21.241048+00:00",
+   "details": {
+    "exit_price": 4475.27411,
+    "exit_reason": "take_profit",
+    "realized_pnl": 1263.0985042531686,
+    "stagnant_bars_open": 1,
+    "stagnant_current_r": 2.059540482481081,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 2.1532720108978642
+   },
+   "event_type": "take_profit_hit",
+   "id": "2501c78c-36c2-49ee-9075-e861f2a80819",
+   "position_id": "1b9334b8-e65a-4ae8-8957-c721437ca780",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-08-21T01:30:15.631486+00:00",
+   "details": {
+    "atr_current": 33.12260797905435,
+    "atr_threshold": 17.825023892477976,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "f3464dac-ae53-4740-a86b-1cd924db6ea3",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-08-21T01:30:15.763358+00:00",
+   "details": {
+    "entry_price": 4530.01133,
+    "notional_value": 23215.29638568273,
+    "quantity": 5.12477667151502,
+    "stop_loss_price": 4448.056539202094,
+    "take_profit_price": 4734.898306994764
+   },
+   "event_type": "position_opened",
+   "id": "abf32ccc-72d5-4a09-a4f5-685408353ae2",
+   "position_id": "897c9ff3-0e6e-45a0-97e6-52d8d4a950ae",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-08-21T05:00:04.898399+00:00",
+   "details": {
+    "atr_current": 37.73444715348535,
+    "atr_threshold": 30.964355009694366,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "e3de8a00-84bb-427e-9866-ec0113d300b3",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-08-21T05:00:05.000448+00:00",
+   "details": {
+    "entry_price": 4541.11984,
+    "notional_value": 25247.38419816807,
+    "quantity": 5.559726474465397,
+    "stop_loss_price": 4465.5765552846515,
+    "take_profit_price": 4767.749694146046
+   },
+   "event_type": "position_opened",
+   "id": "cc40b7e6-b769-4256-b0c4-f1971b5e9c01",
+   "position_id": "28a0b50c-50f4-4828-9fa8-440ef42b90cd",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-08-21T05:00:13.739329+00:00",
+   "details": {
+    "atr_current": 37.73444715348535,
+    "atr_threshold": 30.964355009694366,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "9107a5b6-63d1-41c6-a45b-c9088066dec0",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-08-21T05:00:13.852807+00:00",
+   "details": {
+    "entry_price": 4540.91363,
+    "notional_value": 20301.69900312407,
+    "quantity": 4.470840156262578,
+    "stop_loss_price": 4446.971555284651,
+    "take_profit_price": 4822.739854146046
+   },
+   "event_type": "position_opened",
+   "id": "2ef35275-8427-4764-b9e7-3fe95037b57b",
+   "position_id": "7ad50aa4-ceca-41aa-a8e2-01f616dec234",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-08-28T21:00:08.164089+00:00",
+   "details": {
+    "exit_price": 4454.99,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -478.8583516894716,
+    "stagnant_bars_open": 33,
+    "stagnant_current_r": -1.1401389325939746,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 2.0648448182755064
+   },
+   "event_type": "stop_loss_hit",
+   "id": "726d8e95-7763-40ed-b88a-ffac05d214c6",
+   "position_id": "28a0b50c-50f4-4828-9fa8-440ef42b90cd",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-08-31T01:10:04.117261+00:00",
+   "details": {
+    "exit_price": 4445.43232,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -433.44853734783754,
+    "stagnant_bars_open": 35,
+    "stagnant_current_r": -0.8993535250642525,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 2.0388517666043384
+   },
+   "event_type": "stop_loss_hit",
+   "id": "e1b5f544-19eb-4493-9a8f-d6655b909fde",
+   "position_id": "897c9ff3-0e6e-45a0-97e6-52d8d4a950ae",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-08-31T01:10:06.23799+00:00",
+   "details": {
+    "exit_price": 4442.86476,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -438.3608252721675,
+    "stagnant_bars_open": 34,
+    "stagnant_current_r": -0.9006468108818091,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 1.6626348787087173
+   },
+   "event_type": "stop_loss_hit",
+   "id": "9d02af8c-9aa2-45b7-b81c-01796efe599f",
+   "position_id": "7ad50aa4-ceca-41aa-a8e2-01f616dec234",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-08-31T21:00:09.518565+00:00",
+   "details": {
+    "atr_current": 41.20923548241421,
+    "atr_threshold": 30.964355009694366,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "b70466c3-c8cd-4cf5-8ced-8bafee413aca",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-08-31T21:00:09.639918+00:00",
+   "details": {
+    "entry_price": 4448.39858,
+    "notional_value": 33366.264279677926,
+    "quantity": 7.50073620419102,
+    "stop_loss_price": 4392.404076451759,
+    "take_profit_price": 4588.384838870605
+   },
+   "event_type": "position_opened",
+   "id": "5bde60a0-3695-4dd4-8227-4987e5e766c1",
+   "position_id": "49c70524-29ca-489b-a522-bf0e62ce1940",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-08-31T21:00:20.322447+00:00",
+   "details": {
+    "atr_current": 41.20923548241421,
+    "atr_threshold": 30.964355009694366,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "88cf81a0-235f-4ffd-93a4-01d62336d7d7",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-08-31T21:00:20.583911+00:00",
+   "details": {
+    "entry_price": 4448.39858,
+    "notional_value": 33366.264279677926,
+    "quantity": 7.50073620419102,
+    "stop_loss_price": 4392.404076451759,
+    "take_profit_price": 4616.382090644725
+   },
+   "event_type": "position_opened",
+   "id": "d0da9d8d-84c3-4bc2-a222-c8b86b623c93",
+   "position_id": "f672968a-0137-4c6d-a228-a1c0fe45ab0c",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-09-01T08:25:03.92691+00:00",
+   "details": {
+    "exit_price": 4387.31189,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -458.1951472771942,
+    "stagnant_bars_open": 1,
+    "stagnant_current_r": -0.38545890457632737,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 0.23754867276464162
+   },
+   "event_type": "stop_loss_hit",
+   "id": "602909c0-c140-4823-a6e5-172e17be0d0b",
+   "position_id": "f672968a-0137-4c6d-a228-a1c0fe45ab0c",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-09-01T08:25:07.4359+00:00",
+   "details": {
+    "exit_price": 4387.31189,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -458.1951472771942,
+    "stagnant_bars_open": 1,
+    "stagnant_current_r": -0.38545890457632737,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 0.23754867276464162
+   },
+   "event_type": "stop_loss_hit",
+   "id": "ce3fbd10-e298-40af-87b2-7afbcf5f5b79",
+   "position_id": "49c70524-29ca-489b-a522-bf0e62ce1940",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "created_at": "2026-09-03T21:00:11.012337+00:00",
+   "details": {
+    "atr_current": 40.85990052848849,
+    "atr_threshold": 30.964355009694366,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "e74e6b9f-544f-44e9-a9fa-f78631f2ea67",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "created_at": "2026-09-03T21:00:11.144062+00:00",
+   "details": {
+    "entry_price": 4473.2722,
+    "notional_value": 31426.46490324673,
+    "quantity": 7.025386226942937,
+    "stop_loss_price": 4413.489009947151,
+    "take_profit_price": 4622.730175132124
+   },
+   "event_type": "position_opened",
+   "id": "a4de6188-bae1-486d-95fd-4ddb20735d8f",
+   "position_id": "eba6941b-df2f-458b-be02-b13083361931",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "created_at": "2026-09-03T21:00:15.498422+00:00",
+   "details": {
+    "atr_current": 40.85990052848849,
+    "atr_threshold": 30.964355009694366,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "7f7ca2e4-1c82-4956-bc51-2f566a40686c",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "created_at": "2026-09-03T21:00:15.649309+00:00",
+   "details": {
+    "entry_price": 4472.87203,
+    "notional_value": 31635.411114626448,
+    "quantity": 7.072728864685727,
+    "stop_loss_price": 4413.489009947151,
+    "take_profit_price": 4651.021090158549
+   },
+   "event_type": "position_opened",
+   "id": "07f39786-24f4-43d9-ae4c-5ac3701bac7e",
+   "position_id": "ff8c3f35-287a-457f-9fac-1df9afd02333",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-09-04T09:00:10.731865+00:00",
+   "details": {
+    "atr_current": 37.35622866657776,
+    "atr_threshold": 30.964355009694366,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "c09be6ea-0419-4b58-b4b8-26f6d5acd0cf",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-09-04T09:00:10.880017+00:00",
+   "details": {
+    "entry_price": 4478.0798,
+    "notional_value": 86830.87710605479,
+    "quantity": 19.390203163877246,
+    "stop_loss_price": 4456.419377133342,
+    "take_profit_price": 4543.061068599975
+   },
+   "event_type": "position_opened",
+   "id": "209f6c0b-24db-4104-992b-6cd42d1c6059",
+   "position_id": "d11a067c-7e4a-456b-8533-140e082e6205",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "created_at": "2026-09-04T12:35:03.945443+00:00",
+   "details": {
+    "exit_price": 4398.69799,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -524.6128737183593,
+    "stagnant_bars_open": 2,
+    "stagnant_current_r": 0.0858489513578589,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 0.30350376225325143
+   },
+   "event_type": "stop_loss_hit",
+   "id": "ab35cf12-0171-42d8-9074-a58fc4989a63",
+   "position_id": "ff8c3f35-287a-457f-9fac-1df9afd02333",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-09-04T12:35:05.727508+00:00",
+   "details": {
+    "exit_price": 4407.22785,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -1373.8337050568766,
+    "stagnant_bars_open": 0,
+    "stagnant_current_r": 0,
+    "stagnant_max_bars": 0,
+    "stagnant_mfe_r": 0
+   },
+   "event_type": "stop_loss_hit",
+   "id": "db8acd3b-db4d-45cb-a531-34839fba39dd",
+   "position_id": "d11a067c-7e4a-456b-8533-140e082e6205",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "created_at": "2026-09-04T12:35:17.056064+00:00",
+   "details": {
+    "exit_price": 4407.61636,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -461.25763405437164,
+    "stagnant_bars_open": 3,
+    "stagnant_current_r": -1.258420467919056,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 0.6831537421120449
+   },
+   "event_type": "stop_loss_hit",
+   "id": "2b387676-b131-480d-aef8-300bc924ead9",
+   "position_id": "eba6941b-df2f-458b-be02-b13083361931",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-11-05T14:15:25.704191+00:00",
+   "details": {
+    "atr_current": 37.445106042215734,
+    "atr_threshold": 26.994073505808064,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "074b49b3-b724-4234-8c97-c162c55187c0",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-11-05T14:15:25.962524+00:00",
+   "details": {
+    "entry_price": 4124.05147,
+    "notional_value": 24756.34018764084,
+    "quantity": 6.00291736602425,
+    "stop_loss_price": 4054.0854893957785,
+    "take_profit_price": 4333.949411812666
+   },
+   "event_type": "position_opened",
+   "id": "c9cbe176-8a99-4c03-a635-820e0af16cd6",
+   "position_id": "9948484c-9b5e-4f9e-9659-926d5b3272ff",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-11-06T03:10:03.190829+00:00",
+   "details": {
+    "exit_price": 4053.34198,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -424.4632254637192,
+    "stagnant_bars_open": 2,
+    "stagnant_current_r": -0.9308305184544263,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 0.1704904283050875
+   },
+   "event_type": "stop_loss_hit",
+   "id": "fa5bb334-404e-4a68-aef5-190f88f550af",
+   "position_id": "9948484c-9b5e-4f9e-9659-926d5b3272ff",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-11-06T10:00:11.997255+00:00",
+   "details": {
+    "atr_current": 39.728135956618516,
+    "atr_threshold": 26.994073505808064,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "d4ac109e-b6b9-47ee-8300-589699ca4982",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-11-06T10:00:12.197848+00:00",
+   "details": {
+    "entry_price": 4072.15865,
+    "notional_value": 42379.99271035881,
+    "quantity": 10.407254813207931,
+    "stop_loss_price": 4031.802186404338,
+    "take_profit_price": 4173.0498089891535
+   },
+   "event_type": "position_opened",
+   "id": "484a4f49-fe7f-4838-a951-a19463ef5080",
+   "position_id": "4532acf0-c851-46d6-a887-5c137c97954e",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-11-06T10:00:32.305495+00:00",
+   "details": {
+    "atr_current": 39.728135956618516,
+    "atr_threshold": 26.994073505808064,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "070674e3-f9f2-49fc-b76a-d9b5eb08f5d6",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-11-06T10:00:32.454662+00:00",
+   "details": {
+    "entry_price": 4072.65619,
+    "notional_value": 41868.98343499513,
+    "quantity": 10.28051018345232,
+    "stop_loss_price": 4031.802186404338,
+    "take_profit_price": 4195.218200786986
+   },
+   "event_type": "position_opened",
+   "id": "9fde445f-7fc8-4838-9d4f-dd14b9282e37",
+   "position_id": "174fc2ea-61bc-4ac9-9d99-698bda5b0fa2",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-11-09T02:00:08.454455+00:00",
+   "details": {
+    "atr_current": 40.755770149338346,
+    "atr_threshold": 26.994073505808064,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "9d74cf91-4ae9-47d6-8cf9-8a23f4c56e0b",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-11-09T02:00:08.628554+00:00",
+   "details": {
+    "entry_price": 4122.86127,
+    "notional_value": 17831.922121142434,
+    "quantity": 4.325132705991447,
+    "stop_loss_price": 4025.754422985066,
+    "take_profit_price": 4414.181811044803
+   },
+   "event_type": "position_opened",
+   "id": "050a9845-d09b-4826-b6ce-8704cd58fe04",
+   "position_id": "442915b5-f67d-446b-a68a-489f44814425",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-11-10T18:00:04.871087+00:00",
+   "details": {
+    "exit_price": 4018.52,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -451.2898394616857,
+    "stagnant_bars_open": 9,
+    "stagnant_current_r": -1.074499617765917,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 0.26618854174128775
+   },
+   "event_type": "stop_loss_hit",
+   "id": "531fd3a4-346e-445e-b4d5-159f81c17c45",
+   "position_id": "442915b5-f67d-446b-a68a-489f44814425",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-11-10T18:00:05.051629+00:00",
+   "details": {
+    "exit_price": 4018.52,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -558.2310983864743,
+    "stagnant_bars_open": 13,
+    "stagnant_current_r": -1.3291216628249323,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 1.8968795374882454
+   },
+   "event_type": "stop_loss_hit",
+   "id": "bf321b96-5726-4ba0-b2e8-cb6caec4e005",
+   "position_id": "4532acf0-c851-46d6-a887-5c137c97954e",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-11-10T18:00:07.200556+00:00",
+   "details": {
+    "exit_price": 4018.52,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -556.5476525883114,
+    "stagnant_bars_open": 13,
+    "stagnant_current_r": -1.3251134585435922,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 1.8615999242746262
+   },
+   "event_type": "stop_loss_hit",
+   "id": "8b8860df-c6e1-4129-a5c4-a7dd5989aeac",
+   "position_id": "174fc2ea-61bc-4ac9-9d99-698bda5b0fa2",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "created_at": "2026-12-04T22:00:12.375283+00:00",
+   "details": {
+    "atr_current": 46.52747653828931,
+    "atr_threshold": 28.539282532676282,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "5c1c17fd-a126-4e3d-8529-3712b67082e0",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "created_at": "2026-12-04T22:00:12.545831+00:00",
+   "details": {
+    "entry_price": 3793.3389,
+    "notional_value": 9524.640668914504,
+    "quantity": 2.510885771085337,
+    "stop_loss_price": 3626.067252346171,
+    "take_profit_price": 4211.5180191345735
+   },
+   "event_type": "position_opened",
+   "id": "9cdbd822-c175-43b3-899c-551e8c77741f",
+   "position_id": "d6673b0f-8e0e-49dd-bda9-33cc2d798c5f",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "created_at": "2026-12-04T22:00:15.86783+00:00",
+   "details": {
+    "atr_current": 46.52747653828931,
+    "atr_threshold": 28.539282532676282,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "0425f2be-9888-4f3b-ac2b-4669d3046066",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "created_at": "2026-12-04T22:00:15.980227+00:00",
+   "details": {
+    "entry_price": 3793.3389,
+    "notional_value": 9524.640668914504,
+    "quantity": 2.510885771085337,
+    "stop_loss_price": 3626.067252346171,
+    "take_profit_price": 4295.153842961488
+   },
+   "event_type": "position_opened",
+   "id": "0ccaee1a-6dbf-4dae-9cbc-0dc9f4489aa0",
+   "position_id": "6a274578-1053-4fc5-adb2-e3edecffa11f",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-12-07T22:00:09.237059+00:00",
+   "details": {
+    "atr_current": 44.46589886512316,
+    "atr_threshold": 29.211234822845533,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "a7f5a745-9604-4be7-a1fe-ffcb12e3237e",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-12-07T22:00:09.375554+00:00",
+   "details": {
+    "entry_price": 3781.075,
+    "notional_value": 41761.60693713086,
+    "quantity": 11.044903086326208,
+    "stop_loss_price": 3743.0484101134875,
+    "take_profit_price": 3876.1414747162803
+   },
+   "event_type": "position_opened",
+   "id": "de7f20aa-f2c3-4605-8061-c6e2623eca8b",
+   "position_id": "78451047-3ab5-4656-b443-119a285ccf19",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-12-07T22:00:16.738305+00:00",
+   "details": {
+    "atr_current": 44.46589886512316,
+    "atr_threshold": 29.211234822845533,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "6a88e6e4-bbe3-4f8f-bf4e-e82e1f9bf2c6",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-12-07T22:00:16.848128+00:00",
+   "details": {
+    "entry_price": 3781.075,
+    "notional_value": 41761.60693713086,
+    "quantity": 11.044903086326208,
+    "stop_loss_price": 3743.0484101134875,
+    "take_profit_price": 3895.1547696595367
+   },
+   "event_type": "position_opened",
+   "id": "6d9dceb0-b741-495d-96c9-d313a0666c57",
+   "position_id": "f3fc7134-bc66-475d-8576-829f48c30d97",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-12-09T02:35:05.277738+00:00",
+   "details": {
+    "exit_price": 3740.27528,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -450.6289533492449,
+    "stagnant_bars_open": 6,
+    "stagnant_current_r": -0.9235642771232733,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 0.5329165739152475
+   },
+   "event_type": "stop_loss_hit",
+   "id": "46b44058-6382-4b31-ab10-e3213f8aef30",
+   "position_id": "f3fc7134-bc66-475d-8576-829f48c30d97",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-12-09T02:35:06.399524+00:00",
+   "details": {
+    "exit_price": 3740.27528,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -450.6289533492449,
+    "stagnant_bars_open": 6,
+    "stagnant_current_r": -0.9235642771232733,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 0.5329165739152475
+   },
+   "event_type": "stop_loss_hit",
+   "id": "6b13f1f2-0b2c-4258-a163-c97238fb911a",
+   "position_id": "78451047-3ab5-4656-b443-119a285ccf19",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-12-09T06:00:08.73842+00:00",
+   "details": {
+    "atr_current": 38.83301724984802,
+    "atr_threshold": 32.17812919474785,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "d3a84228-bc54-40a0-8322-39c9cb9d2471",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-12-09T06:00:08.95171+00:00",
+   "details": {
+    "entry_price": 3755.4454,
+    "notional_value": 69610.65497679384,
+    "quantity": 18.535925186608715,
+    "stop_loss_price": 3732.786698275015,
+    "take_profit_price": 3823.4215051749543
+   },
+   "event_type": "position_opened",
+   "id": "b9794eab-4f6a-4651-bcea-9d61392a0b05",
+   "position_id": "ed71cd68-5a5c-4514-b4ec-e79b64a8e685",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-12-09T22:00:06.148327+00:00",
+   "details": {
+    "exit_price": 3833.465,
+    "exit_reason": "take_profit",
+    "realized_pnl": 1446.1654686891388,
+    "stagnant_bars_open": 3,
+    "stagnant_current_r": 3.443251115926506,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 4.366075391288372
+   },
+   "event_type": "take_profit_hit",
+   "id": "b000b7f2-35f4-456d-8dda-d6ed4fabb816",
+   "position_id": "ed71cd68-5a5c-4514-b4ec-e79b64a8e685",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-12-09T22:15:04.426361+00:00",
+   "details": {
+    "atr_current": 44.343468364038664,
+    "atr_threshold": 32.486860041141576,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "f86eca58-a4cb-4878-8c73-f2dd3b39a1ed",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-12-09T22:15:04.610961+00:00",
+   "details": {
+    "entry_price": 3833.465,
+    "notional_value": 13390.976392051347,
+    "quantity": 3.4931782061532703,
+    "stop_loss_price": 3713.230653163596,
+    "take_profit_price": 4194.168040509212
+   },
+   "event_type": "position_opened",
+   "id": "80ec8697-2c78-4c4b-b63a-dd0e8474eabf",
+   "position_id": "0d283015-e213-44e2-9907-2d4f7d3b6890",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-12-10T14:00:17.670246+00:00",
+   "details": {
+    "atr_current": 47.92579667183746,
+    "atr_threshold": 32.71662388347827,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "7a0bbd23-600e-4dfa-be90-223e38bf0378",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-12-10T14:00:17.829009+00:00",
+   "details": {
+    "entry_price": 3786.87469,
+    "notional_value": 21492.413367225377,
+    "quantity": 5.6755016013549096,
+    "stop_loss_price": 3712.872420332816,
+    "take_profit_price": 3971.8803641679597
+   },
+   "event_type": "position_opened",
+   "id": "975d3fdc-ca93-4919-89d7-a4fd2de487c2",
+   "position_id": "68f6338c-4e95-4e2e-a9e1-2c4ee50a1aa4",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-12-10T14:00:38.244717+00:00",
+   "details": {
+    "atr_current": 47.92579667183746,
+    "atr_threshold": 32.71662388347827,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "5e0b0196-59d0-4b15-a279-d5ddb338d764",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-12-10T14:00:38.380044+00:00",
+   "details": {
+    "entry_price": 3786.87469,
+    "notional_value": 21492.413367225377,
+    "quantity": 5.6755016013549096,
+    "stop_loss_price": 3712.872420332816,
+    "take_profit_price": 4008.8814990015517
+   },
+   "event_type": "position_opened",
+   "id": "b92d0fe1-d402-4d07-a659-b192b9845145",
+   "position_id": "f7fdc22f-8d1d-433c-8d1d-45afa3d32b6b",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "created_at": "2026-12-10T22:00:07.817862+00:00",
+   "details": {
+    "exit_price": 3683.255,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -588.0937165268992,
+    "stagnant_bars_open": 1,
+    "stagnant_current_r": -1.400223134587853,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 0.12047346709898708
+   },
+   "event_type": "stop_loss_hit",
+   "id": "ad594983-8072-42bc-af35-a880ad83e5af",
+   "position_id": "f7fdc22f-8d1d-433c-8d1d-45afa3d32b6b",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-12-10T22:00:08.943062+00:00",
+   "details": {
+    "exit_price": 3683.255,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -524.7102983462829,
+    "stagnant_bars_open": 5,
+    "stagnant_current_r": -1.2493102341578142,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 0.07996882964800683
+   },
+   "event_type": "stop_loss_hit",
+   "id": "efe9d60a-761d-4bf1-b4d4-30466a8aea4b",
+   "position_id": "0d283015-e213-44e2-9907-2d4f7d3b6890",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "created_at": "2026-12-10T22:00:10.009117+00:00",
+   "details": {
+    "exit_price": 3683.255,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -588.0937165268992,
+    "stagnant_bars_open": 1,
+    "stagnant_current_r": -1.400223134587853,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 0.12047346709898708
+   },
+   "event_type": "stop_loss_hit",
+   "id": "926f7952-9d34-41c8-8bc9-eb96055648af",
+   "position_id": "68f6338c-4e95-4e2e-a9e1-2c4ee50a1aa4",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-12-14T14:00:04.926866+00:00",
+   "details": {
+    "atr_current": 43.16192686088228,
+    "atr_threshold": 34.0615556428189,
+    "conditions_breakdown": [
+     true,
+     true
+    ],
+    "conditions_met": 2,
+    "conditions_total": 2
+   },
+   "event_type": "signal_detected",
+   "id": "eca8403f-410c-415e-bdc0-8e0b0ffc935d",
+   "position_id": null,
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-12-14T14:00:05.095997+00:00",
+   "details": {
+    "entry_price": 3709.19881,
+    "notional_value": 40942.53325163614,
+    "quantity": 11.038106973736504,
+    "stop_loss_price": 3671.148807313912,
+    "take_profit_price": 3823.3488180582635
+   },
+   "event_type": "position_opened",
+   "id": "50b43f2a-359d-43df-8ffb-a03e125373cc",
+   "position_id": "3bb6f19a-cf0b-46a9-b1b1-e9890d68e6d3",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "created_at": "2026-12-14T15:55:04.685619+00:00",
+   "details": {
+    "exit_price": 3665.82353,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -478.7809806557707,
+    "stagnant_bars_open": 0,
+    "stagnant_current_r": 0,
+    "stagnant_max_bars": 0,
+    "stagnant_mfe_r": 0
+   },
+   "event_type": "stop_loss_hit",
+   "id": "cfa44bfb-1b84-4553-b7ab-a723218af34e",
+   "position_id": "3bb6f19a-cf0b-46a9-b1b1-e9890d68e6d3",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "created_at": "2026-12-16T16:00:03.861348+00:00",
+   "details": {
+    "exit_price": 3617.81412,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -440.7226725748846,
+    "stagnant_bars_open": 46,
+    "stagnant_current_r": -0.9050780698550387,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 0.36489208336319323
+   },
+   "event_type": "stop_loss_hit",
+   "id": "89bff063-862e-4314-8705-fedca8be49cb",
+   "position_id": "6a274578-1053-4fc5-adb2-e3edecffa11f",
+   "ticker": "XAU/USD"
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "created_at": "2026-12-16T16:00:05.726846+00:00",
+   "details": {
+    "exit_price": 3619.77847,
+    "exit_reason": "stop_loss",
+    "realized_pnl": -435.7904141104526,
+    "stagnant_bars_open": 46,
+    "stagnant_current_r": -0.9050780698550387,
+    "stagnant_max_bars": 6,
+    "stagnant_mfe_r": 0.36489208336319323
+   },
+   "event_type": "stop_loss_hit",
+   "id": "86c45efb-0a13-42a5-a6a7-cb0c8e5271bd",
+   "position_id": "d6673b0f-8e0e-49dd-bda9-33cc2d798c5f",
+   "ticker": "XAU/USD"
+  }
+ ],
+ "pin_key": "paper-record-2026-12-21",
+ "positions": [
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-08-19T13:15:09.536+00:00",
+   "created_at": "2026-08-10T15:00:50.210734+00:00",
+   "current_price": 4458.31476,
+   "entry_price": 4344.80361,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 15,
+     "entry_zone": "premium",
+     "position_in_range_pct": 61.92299908192124
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "outside_bar",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4458.31476,
+   "exit_reason": "take_profit",
+   "id": "76841666-a2a9-45fe-8058-5e4332fa14ce",
+   "initial_stop_loss_price": 4311.581556390379,
+   "notional_value": 54927.89631979723,
+   "opened_at": "2026-08-10T15:00:50.210734+00:00",
+   "quantity": 12.642204631154142,
+   "realized_pnl": 1435.0311862176359,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4311.581556390379,
+   "take_profit_price": 4444.469770828862,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-08-19T13:15:09.894925+00:00"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-08-13T15:35:10.744+00:00",
+   "created_at": "2026-08-13T13:00:10.551718+00:00",
+   "current_price": 4359.38794,
+   "entry_price": 4400.24641,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 13,
+     "entry_zone": "premium",
+     "position_in_range_pct": 62.76250234688875
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "engulfing",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4359.38794,
+   "exit_reason": "stop_loss",
+   "id": "3540caba-1886-469b-9bee-f4d1f7201119",
+   "initial_stop_loss_price": 4360.431345175149,
+   "notional_value": 46417.19159142199,
+   "opened_at": "2026-08-13T13:00:10.551718+00:00",
+   "quantity": 10.548770970174372,
+   "realized_pnl": -431.0066422217418,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4360.431345175149,
+   "take_profit_price": 4499.784072062127,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-08-13T15:35:10.833069+00:00"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-08-13T15:35:05.109+00:00",
+   "created_at": "2026-08-13T13:01:01.362869+00:00",
+   "current_price": 4358.6279,
+   "entry_price": 4399.8592,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 13,
+     "entry_zone": "premium",
+     "position_in_range_pct": 62.47170590665003
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "engulfing",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4358.6279,
+   "exit_reason": "stop_loss",
+   "id": "d24de0ad-05e5-498b-880b-9289e6afea0c",
+   "initial_stop_loss_price": 4360.431345175149,
+   "notional_value": 46868.917221315576,
+   "opened_at": "2026-08-13T13:01:01.362869+00:00",
+   "quantity": 10.65236751696863,
+   "realized_pnl": -439.21096080238294,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4360.431345175149,
+   "take_profit_price": 4518.142764474554,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-08-13T15:35:05.20983+00:00"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-08-19T13:00:15.51+00:00",
+   "created_at": "2026-08-14T08:00:34.857131+00:00",
+   "current_price": 4438.72342,
+   "entry_price": 4344.04865,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 8,
+     "entry_zone": "discount",
+     "position_in_range_pct": 24.02440461477397
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "engulfing",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4438.72342,
+   "exit_reason": "take_profit",
+   "id": "ca77061a-37fc-45d0-ab7a-2cd8395d8431",
+   "initial_stop_loss_price": 4307.310831040357,
+   "notional_value": 49662.73133971892,
+   "opened_at": "2026-08-14T08:00:34.857131+00:00",
+   "quantity": 11.432360763206214,
+   "realized_pnl": 1082.356125813579,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4307.310831040357,
+   "take_profit_price": 4435.893197399108,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-08-19T13:00:15.95519+00:00"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-08-18T15:05:10.373+00:00",
+   "created_at": "2026-08-18T13:00:14.520617+00:00",
+   "current_price": 4373.30534,
+   "entry_price": 4394.44542,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 13,
+     "entry_zone": "premium",
+     "position_in_range_pct": 66.62306893521873
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "engulfing",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4373.30534,
+   "exit_reason": "stop_loss",
+   "id": "4edb44c5-b5fc-49af-a65f-9db08823a37e",
+   "initial_stop_loss_price": 4374.177931943662,
+   "notional_value": 91065.40836583008,
+   "opened_at": "2026-08-18T13:00:14.520617+00:00",
+   "quantity": 20.72284433238679,
+   "realized_pnl": -438.0825870142059,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4374.177931943662,
+   "take_profit_price": 4455.247884169014,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-08-18T15:05:10.448767+00:00"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-08-19T14:17:17.914+00:00",
+   "created_at": "2026-08-19T08:30:14.31185+00:00",
+   "current_price": 4475.27411,
+   "entry_price": 4359.76806,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 8,
+     "entry_zone": "discount",
+     "position_in_range_pct": 38.92328460739717
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "engulfing",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4475.27411,
+   "exit_reason": "take_profit",
+   "id": "1b9334b8-e65a-4ae8-8957-c721437ca780",
+   "initial_stop_loss_price": 4321.360492548494,
+   "notional_value": 47675.56777741721,
+   "opened_at": "2026-08-19T08:30:14.31185+00:00",
+   "quantity": 10.935344981956954,
+   "realized_pnl": 1263.0985042531686,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4321.360492548494,
+   "take_profit_price": 4474.990762354519,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-08-19T14:17:18.587759+00:00"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-08-31T01:10:03.883+00:00",
+   "created_at": "2026-08-21T01:30:15.684556+00:00",
+   "current_price": 4445.43232,
+   "entry_price": 4530.01133,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 1,
+     "entry_zone": "premium",
+     "position_in_range_pct": 93.371961983163
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "engulfing",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4445.43232,
+   "exit_reason": "stop_loss",
+   "id": "897c9ff3-0e6e-45a0-97e6-52d8d4a950ae",
+   "initial_stop_loss_price": 4448.056539202094,
+   "notional_value": 23215.29638568273,
+   "opened_at": "2026-08-21T01:30:15.684556+00:00",
+   "quantity": 5.12477667151502,
+   "realized_pnl": -433.44853734783754,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4448.056539202094,
+   "take_profit_price": 4734.898306994764,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-08-31T01:10:03.970554+00:00"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-08-28T21:00:08.032+00:00",
+   "created_at": "2026-08-21T05:00:04.946616+00:00",
+   "current_price": 4454.99,
+   "entry_price": 4541.11984,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 5,
+     "entry_zone": "premium",
+     "position_in_range_pct": 96.82592882546363
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "outside_bar",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4454.99,
+   "exit_reason": "stop_loss",
+   "id": "28a0b50c-50f4-4828-9fa8-440ef42b90cd",
+   "initial_stop_loss_price": 4465.5765552846515,
+   "notional_value": 25247.38419816807,
+   "opened_at": "2026-08-21T05:00:04.946616+00:00",
+   "quantity": 5.559726474465397,
+   "realized_pnl": -478.8583516894716,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4465.5765552846515,
+   "take_profit_price": 4767.749694146046,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-08-28T21:00:08.058624+00:00"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-08-31T01:10:06.118+00:00",
+   "created_at": "2026-08-21T05:00:13.799295+00:00",
+   "current_price": 4442.86476,
+   "entry_price": 4540.91363,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 5,
+     "entry_zone": "premium",
+     "position_in_range_pct": 96.73367928959664
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "engulfing",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4442.86476,
+   "exit_reason": "stop_loss",
+   "id": "7ad50aa4-ceca-41aa-a8e2-01f616dec234",
+   "initial_stop_loss_price": 4446.971555284651,
+   "notional_value": 20301.69900312407,
+   "opened_at": "2026-08-21T05:00:13.799295+00:00",
+   "quantity": 4.470840156262578,
+   "realized_pnl": -438.3608252721675,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4446.971555284651,
+   "take_profit_price": 4822.739854146046,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-08-31T01:10:06.143493+00:00"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-09-01T08:25:07.292+00:00",
+   "created_at": "2026-08-31T21:00:09.580626+00:00",
+   "current_price": 4387.31189,
+   "entry_price": 4448.39858,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 21,
+     "entry_zone": "discount",
+     "position_in_range_pct": 21.028266818006898
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "engulfing",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4387.31189,
+   "exit_reason": "stop_loss",
+   "id": "49c70524-29ca-489b-a522-bf0e62ce1940",
+   "initial_stop_loss_price": 4392.404076451759,
+   "notional_value": 33366.264279677926,
+   "opened_at": "2026-08-31T21:00:09.580626+00:00",
+   "quantity": 7.50073620419102,
+   "realized_pnl": -458.1951472771942,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4392.404076451759,
+   "take_profit_price": 4588.384838870605,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-09-01T08:25:07.322065+00:00"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-09-01T08:25:03.734+00:00",
+   "created_at": "2026-08-31T21:00:20.397089+00:00",
+   "current_price": 4387.31189,
+   "entry_price": 4448.39858,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 21,
+     "entry_zone": "discount",
+     "position_in_range_pct": 21.028266818006898
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "engulfing",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4387.31189,
+   "exit_reason": "stop_loss",
+   "id": "f672968a-0137-4c6d-a228-a1c0fe45ab0c",
+   "initial_stop_loss_price": 4392.404076451759,
+   "notional_value": 33366.264279677926,
+   "opened_at": "2026-08-31T21:00:20.397089+00:00",
+   "quantity": 7.50073620419102,
+   "realized_pnl": -458.1951472771942,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4392.404076451759,
+   "take_profit_price": 4616.382090644725,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-09-01T08:25:03.798377+00:00"
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-09-04T12:35:16.827+00:00",
+   "created_at": "2026-09-03T21:00:11.077896+00:00",
+   "current_price": 4407.61636,
+   "entry_price": 4473.2722,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 21,
+     "entry_zone": "premium",
+     "position_in_range_pct": 83.50548608221462
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "asian_range_break",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4407.61636,
+   "exit_reason": "stop_loss",
+   "id": "eba6941b-df2f-458b-be02-b13083361931",
+   "initial_stop_loss_price": 4413.489009947151,
+   "notional_value": 31426.46490324673,
+   "opened_at": "2026-09-03T21:00:11.077896+00:00",
+   "quantity": 7.025386226942937,
+   "realized_pnl": -461.25763405437164,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4413.489009947151,
+   "take_profit_price": 4622.730175132124,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-09-04T12:35:16.902827+00:00"
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-09-04T12:35:03.731+00:00",
+   "created_at": "2026-09-03T21:00:15.550476+00:00",
+   "current_price": 4398.69799,
+   "entry_price": 4472.87203,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 21,
+     "entry_zone": "premium",
+     "position_in_range_pct": 83.33020739799838
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "asian_range_break",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4398.69799,
+   "exit_reason": "stop_loss",
+   "id": "ff8c3f35-287a-457f-9fac-1df9afd02333",
+   "initial_stop_loss_price": 4413.489009947151,
+   "notional_value": 31635.411114626448,
+   "opened_at": "2026-09-03T21:00:15.550476+00:00",
+   "quantity": 7.072728864685727,
+   "realized_pnl": -524.6128737183593,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4413.489009947151,
+   "take_profit_price": 4651.021090158549,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-09-04T12:35:03.814621+00:00"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-09-04T12:35:05.627+00:00",
+   "created_at": "2026-09-04T09:00:10.809219+00:00",
+   "current_price": 4407.22785,
+   "entry_price": 4478.0798,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 9,
+     "entry_zone": "premium",
+     "position_in_range_pct": 85.6112656315018
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "outside_bar",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4407.22785,
+   "exit_reason": "stop_loss",
+   "id": "d11a067c-7e4a-456b-8533-140e082e6205",
+   "initial_stop_loss_price": 4456.419377133342,
+   "notional_value": 86830.87710605479,
+   "opened_at": "2026-09-04T09:00:10.809219+00:00",
+   "quantity": 19.390203163877246,
+   "realized_pnl": -1373.8337050568766,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4456.419377133342,
+   "take_profit_price": 4543.061068599975,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-09-04T12:35:05.662162+00:00"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-11-06T03:10:02.931+00:00",
+   "created_at": "2026-11-05T14:15:25.815602+00:00",
+   "current_price": 4053.34198,
+   "entry_price": 4124.05147,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 14,
+     "entry_zone": "premium",
+     "position_in_range_pct": 91.05510052413372
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "outside_bar",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4053.34198,
+   "exit_reason": "stop_loss",
+   "id": "9948484c-9b5e-4f9e-9659-926d5b3272ff",
+   "initial_stop_loss_price": 4054.0854893957785,
+   "notional_value": 24756.34018764084,
+   "opened_at": "2026-11-05T14:15:25.815602+00:00",
+   "quantity": 6.00291736602425,
+   "realized_pnl": -424.4632254637192,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4054.0854893957785,
+   "take_profit_price": 4333.949411812666,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-11-06T03:10:03.014201+00:00"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-11-10T18:00:04.96+00:00",
+   "created_at": "2026-11-06T10:00:12.112868+00:00",
+   "current_price": 4018.52,
+   "entry_price": 4072.15865,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 10,
+     "entry_zone": "premium",
+     "position_in_range_pct": 70.25607718321056
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "engulfing",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4018.52,
+   "exit_reason": "stop_loss",
+   "id": "4532acf0-c851-46d6-a887-5c137c97954e",
+   "initial_stop_loss_price": 4031.802186404338,
+   "notional_value": 42379.99271035881,
+   "opened_at": "2026-11-06T10:00:12.112868+00:00",
+   "quantity": 10.407254813207931,
+   "realized_pnl": -558.2310983864743,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4031.802186404338,
+   "take_profit_price": 4173.0498089891535,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-11-10T18:00:04.987365+00:00"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-11-10T18:00:06.995+00:00",
+   "created_at": "2026-11-06T10:00:32.382047+00:00",
+   "current_price": 4018.52,
+   "entry_price": 4072.65619,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 10,
+     "entry_zone": "premium",
+     "position_in_range_pct": 70.4540242689477
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "engulfing",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4018.52,
+   "exit_reason": "stop_loss",
+   "id": "174fc2ea-61bc-4ac9-9d99-698bda5b0fa2",
+   "initial_stop_loss_price": 4031.802186404338,
+   "notional_value": 41868.98343499513,
+   "opened_at": "2026-11-06T10:00:32.382047+00:00",
+   "quantity": 10.28051018345232,
+   "realized_pnl": -556.5476525883114,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4031.802186404338,
+   "take_profit_price": 4195.218200786986,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-11-10T18:00:07.019916+00:00"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-11-10T18:00:04.738+00:00",
+   "created_at": "2026-11-09T02:00:08.563399+00:00",
+   "current_price": 4018.52,
+   "entry_price": 4122.86127,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 2,
+     "entry_zone": "premium",
+     "position_in_range_pct": 89.51026574524221
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "outside_bar",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 4018.52,
+   "exit_reason": "stop_loss",
+   "id": "442915b5-f67d-446b-a68a-489f44814425",
+   "initial_stop_loss_price": 4025.754422985066,
+   "notional_value": 17831.922121142434,
+   "opened_at": "2026-11-09T02:00:08.563399+00:00",
+   "quantity": 4.325132705991447,
+   "realized_pnl": -451.2898394616857,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 4025.754422985066,
+   "take_profit_price": 4414.181811044803,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-11-10T18:00:04.762598+00:00"
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-12-16T16:00:05.49+00:00",
+   "created_at": "2026-12-04T22:00:12.465753+00:00",
+   "current_price": 3619.77847,
+   "entry_price": 3793.3389,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 22,
+     "entry_zone": "premium",
+     "position_in_range_pct": 98.45417109458036
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "asian_range_break",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 3619.77847,
+   "exit_reason": "stop_loss",
+   "id": "d6673b0f-8e0e-49dd-bda9-33cc2d798c5f",
+   "initial_stop_loss_price": 3626.067252346171,
+   "notional_value": 9524.640668914504,
+   "opened_at": "2026-12-04T22:00:12.465753+00:00",
+   "quantity": 2.510885771085337,
+   "realized_pnl": -435.7904141104526,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 3626.067252346171,
+   "take_profit_price": 4211.5180191345735,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-12-16T16:00:05.568911+00:00"
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-12-16T16:00:03.552+00:00",
+   "created_at": "2026-12-04T22:00:15.922838+00:00",
+   "current_price": 3617.81412,
+   "entry_price": 3793.3389,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 22,
+     "entry_zone": "premium",
+     "position_in_range_pct": 98.45417109458036
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "asian_range_break",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 3617.81412,
+   "exit_reason": "stop_loss",
+   "id": "6a274578-1053-4fc5-adb2-e3edecffa11f",
+   "initial_stop_loss_price": 3626.067252346171,
+   "notional_value": 9524.640668914504,
+   "opened_at": "2026-12-04T22:00:15.922838+00:00",
+   "quantity": 2.510885771085337,
+   "realized_pnl": -440.7226725748846,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 3626.067252346171,
+   "take_profit_price": 4295.153842961488,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-12-16T16:00:03.776627+00:00"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-12-09T02:35:06.275+00:00",
+   "created_at": "2026-12-07T22:00:09.300317+00:00",
+   "current_price": 3740.27528,
+   "entry_price": 3781.075,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 22,
+     "entry_zone": "premium",
+     "position_in_range_pct": 78.05783407745808
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "engulfing",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 3740.27528,
+   "exit_reason": "stop_loss",
+   "id": "78451047-3ab5-4656-b443-119a285ccf19",
+   "initial_stop_loss_price": 3743.0484101134875,
+   "notional_value": 41761.60693713086,
+   "opened_at": "2026-12-07T22:00:09.300317+00:00",
+   "quantity": 11.044903086326208,
+   "realized_pnl": -450.6289533492449,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 3743.0484101134875,
+   "take_profit_price": 3876.1414747162803,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-12-09T02:35:06.29858+00:00"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-12-09T02:35:05.189+00:00",
+   "created_at": "2026-12-07T22:00:16.791974+00:00",
+   "current_price": 3740.27528,
+   "entry_price": 3781.075,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 22,
+     "entry_zone": "premium",
+     "position_in_range_pct": 78.05783407745808
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "engulfing",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 3740.27528,
+   "exit_reason": "stop_loss",
+   "id": "f3fc7134-bc66-475d-8576-829f48c30d97",
+   "initial_stop_loss_price": 3743.0484101134875,
+   "notional_value": 41761.60693713086,
+   "opened_at": "2026-12-07T22:00:16.791974+00:00",
+   "quantity": 11.044903086326208,
+   "realized_pnl": -450.6289533492449,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 3743.0484101134875,
+   "take_profit_price": 3895.1547696595367,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-12-09T02:35:05.21994+00:00"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-12-09T22:00:06.009+00:00",
+   "created_at": "2026-12-09T06:00:08.876988+00:00",
+   "current_price": 3833.465,
+   "entry_price": 3755.4454,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 6,
+     "entry_zone": "premium",
+     "position_in_range_pct": 64.75205066971242
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "outside_bar",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 3833.465,
+   "exit_reason": "take_profit",
+   "id": "ed71cd68-5a5c-4514-b4ec-e79b64a8e685",
+   "initial_stop_loss_price": 3732.786698275015,
+   "notional_value": 69610.65497679384,
+   "opened_at": "2026-12-09T06:00:08.876988+00:00",
+   "quantity": 18.535925186608715,
+   "realized_pnl": 1446.1654686891388,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 3732.786698275015,
+   "take_profit_price": 3823.4215051749543,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-12-09T22:00:06.076935+00:00"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-12-10T22:00:08.857+00:00",
+   "created_at": "2026-12-09T22:15:04.54477+00:00",
+   "current_price": 3683.255,
+   "entry_price": 3833.465,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 22,
+     "entry_zone": "premium",
+     "position_in_range_pct": 85.87353060397254
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "outside_bar",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 3683.255,
+   "exit_reason": "stop_loss",
+   "id": "0d283015-e213-44e2-9907-2d4f7d3b6890",
+   "initial_stop_loss_price": 3713.230653163596,
+   "notional_value": 13390.976392051347,
+   "opened_at": "2026-12-09T22:15:04.54477+00:00",
+   "quantity": 3.4931782061532703,
+   "realized_pnl": -524.7102983462829,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 3713.230653163596,
+   "take_profit_price": 4194.168040509212,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-12-10T22:00:08.8852+00:00"
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-12-10T22:00:09.921+00:00",
+   "created_at": "2026-12-10T14:00:17.761845+00:00",
+   "current_price": 3683.255,
+   "entry_price": 3786.87469,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 14,
+     "entry_zone": "equilibrium",
+     "position_in_range_pct": 50.62518469753502
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "engulfing",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 3683.255,
+   "exit_reason": "stop_loss",
+   "id": "68f6338c-4e95-4e2e-a9e1-2c4ee50a1aa4",
+   "initial_stop_loss_price": 3712.872420332816,
+   "notional_value": 21492.413367225377,
+   "opened_at": "2026-12-10T14:00:17.761845+00:00",
+   "quantity": 5.6755016013549096,
+   "realized_pnl": -588.0937165268992,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 3712.872420332816,
+   "take_profit_price": 3971.8803641679597,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-12-10T22:00:09.954537+00:00"
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-12-10T22:00:07.717+00:00",
+   "created_at": "2026-12-10T14:00:38.320908+00:00",
+   "current_price": 3683.255,
+   "entry_price": 3786.87469,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 14,
+     "entry_zone": "equilibrium",
+     "position_in_range_pct": 50.62518469753502
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "engulfing",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 3683.255,
+   "exit_reason": "stop_loss",
+   "id": "f7fdc22f-8d1d-433c-8d1d-45afa3d32b6b",
+   "initial_stop_loss_price": 3712.872420332816,
+   "notional_value": 21492.413367225377,
+   "opened_at": "2026-12-10T14:00:38.320908+00:00",
+   "quantity": 5.6755016013549096,
+   "realized_pnl": -588.0937165268992,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 3712.872420332816,
+   "take_profit_price": 4008.8814990015517,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-12-10T22:00:07.742511+00:00"
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "broker_close_id": null,
+   "broker_close_price": null,
+   "broker_error": null,
+   "broker_fill_price": null,
+   "broker_order_id": null,
+   "broker_pnl_synced_at": null,
+   "broker_position_id": null,
+   "broker_realized_synced_at": null,
+   "broker_unrealized_pnl": null,
+   "closed_at": "2026-12-14T15:55:04.563+00:00",
+   "created_at": "2026-12-14T14:00:05.013725+00:00",
+   "current_price": 3665.82353,
+   "entry_price": 3709.19881,
+   "entry_reason": {
+    "cohort": {
+     "entry_hour_utc": 14,
+     "entry_zone": "discount",
+     "position_in_range_pct": 31.76528012784359
+    },
+    "conditions_met": [
+     {
+      "direction": "bullish",
+      "pattern": "outside_bar",
+      "type": "pattern"
+     },
+     {
+      "direction": "bullish",
+      "ma_period": 20,
+      "pattern": "daily_bias",
+      "type": "pattern"
+     }
+    ]
+   },
+   "exit_price": 3665.82353,
+   "exit_reason": "stop_loss",
+   "id": "3bb6f19a-cf0b-46a9-b1b1-e9890d68e6d3",
+   "initial_stop_loss_price": 3671.148807313912,
+   "notional_value": 40942.53325163614,
+   "opened_at": "2026-12-14T14:00:05.013725+00:00",
+   "quantity": 11.038106973736504,
+   "realized_pnl": -478.7809806557707,
+   "side": "long",
+   "status": "closed",
+   "stop_loss_price": 3671.148807313912,
+   "take_profit_price": 3823.3488180582635,
+   "ticker": "XAU/USD",
+   "unrealized_pnl": 0,
+   "updated_at": "2026-12-14T15:55:04.59891+00:00"
+  }
+ ],
+ "read_at": "2026-12-21T15:18:47.842929+00:00",
+ "routine_daily": {
+  "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69": {
+   "2026-06-29": [
+    22,
+    22,
+    22
+   ],
+   "2026-06-30": [
+    4,
+    4,
+    4
+   ],
+   "2026-07-01": [
+    5,
+    5,
+    5
+   ],
+   "2026-07-02": [
+    13,
+    13,
+    13
+   ],
+   "2026-07-03": [
+    4,
+    4,
+    4
+   ],
+   "2026-07-04": [
+    1,
+    1,
+    1
+   ],
+   "2026-07-05": [
+    1,
+    1,
+    1
+   ],
+   "2026-07-06": [
+    1,
+    1,
+    1
+   ],
+   "2026-07-08": [
+    2,
+    2,
+    2
+   ],
+   "2026-07-09": [
+    10,
+    10,
+    10
+   ],
+   "2026-07-10": [
+    19,
+    20,
+    20
+   ],
+   "2026-07-11": [
+    58,
+    58,
+    58
+   ],
+   "2026-07-12": [
+    7,
+    7,
+    7
+   ],
+   "2026-07-13": [
+    9,
+    9,
+    9
+   ],
+   "2026-07-17": [
+    22,
+    22,
+    22
+   ],
+   "2026-07-18": [
+    3,
+    3,
+    3
+   ],
+   "2026-07-20": [
+    48,
+    48,
+    48
+   ],
+   "2026-07-21": [
+    64,
+    64,
+    64
+   ],
+   "2026-07-22": [
+    12,
+    12,
+    12
+   ],
+   "2026-07-29": [
+    60,
+    60,
+    60
+   ],
+   "2026-07-30": [
+    56,
+    56,
+    56
+   ],
+   "2026-07-31": [
+    37,
+    37,
+    37
+   ],
+   "2026-08-01": [
+    22,
+    22,
+    22
+   ],
+   "2026-08-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-03": [
+    95,
+    95,
+    95
+   ],
+   "2026-08-04": [
+    38,
+    38,
+    38
+   ],
+   "2026-08-10": [
+    13,
+    13,
+    13
+   ],
+   "2026-08-11": [
+    21,
+    21,
+    21
+   ],
+   "2026-08-12": [
+    39,
+    39,
+    39
+   ],
+   "2026-08-13": [
+    39,
+    39,
+    39
+   ],
+   "2026-08-14": [
+    36,
+    36,
+    36
+   ],
+   "2026-08-15": [
+    8,
+    8,
+    8
+   ],
+   "2026-08-16": [
+    55,
+    55,
+    55
+   ],
+   "2026-08-17": [
+    52,
+    52,
+    52
+   ],
+   "2026-08-18": [
+    63,
+    63,
+    63
+   ],
+   "2026-08-19": [
+    51,
+    51,
+    51
+   ],
+   "2026-08-20": [
+    61,
+    61,
+    61
+   ],
+   "2026-08-21": [
+    79,
+    79,
+    76
+   ],
+   "2026-08-22": [
+    55,
+    55,
+    55
+   ],
+   "2026-08-23": [
+    44,
+    44,
+    44
+   ],
+   "2026-08-24": [
+    64,
+    64,
+    64
+   ],
+   "2026-08-25": [
+    92,
+    92,
+    92
+   ],
+   "2026-08-26": [
+    71,
+    71,
+    71
+   ],
+   "2026-08-27": [
+    54,
+    54,
+    54
+   ],
+   "2026-08-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-31": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-01": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-03": [
+    96,
+    96,
+    95
+   ],
+   "2026-09-04": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-07": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-11": [
+    94,
+    94,
+    94
+   ],
+   "2026-09-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-13": [
+    95,
+    95,
+    95
+   ],
+   "2026-09-14": [
+    91,
+    91,
+    91
+   ],
+   "2026-09-15": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-16": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-17": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-18": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-19": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-20": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-21": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-22": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-23": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-24": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-25": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-26": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-27": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-01": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-04": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-07": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-11": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-13": [
+    90,
+    90,
+    90
+   ],
+   "2026-10-19": [
+    46,
+    46,
+    46
+   ],
+   "2026-10-20": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-21": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-22": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-23": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-24": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-25": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-26": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-27": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-31": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-01": [
+    95,
+    95,
+    95
+   ],
+   "2026-11-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-04": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-07": [
+    94,
+    94,
+    94
+   ],
+   "2026-11-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-11": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-13": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-14": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-15": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-16": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-17": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-18": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-19": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-20": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-21": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-22": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-23": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-24": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-25": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-26": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-27": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-01": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-04": [
+    96,
+    96,
+    95
+   ],
+   "2026-12-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-07": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-11": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-13": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-14": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-15": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-16": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-17": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-18": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-19": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-20": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-21": [
+    62,
+    62,
+    62
+   ]
+  },
+  "52e911a6-b4ed-4507-b0a3-5414e40ec16c": {
+   "2026-07-20": [
+    44,
+    44,
+    44
+   ],
+   "2026-07-21": [
+    64,
+    64,
+    64
+   ],
+   "2026-07-22": [
+    12,
+    12,
+    12
+   ],
+   "2026-07-29": [
+    60,
+    60,
+    60
+   ],
+   "2026-07-30": [
+    56,
+    56,
+    56
+   ],
+   "2026-07-31": [
+    37,
+    37,
+    37
+   ],
+   "2026-08-01": [
+    22,
+    22,
+    22
+   ],
+   "2026-08-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-03": [
+    95,
+    95,
+    95
+   ],
+   "2026-08-04": [
+    38,
+    38,
+    38
+   ],
+   "2026-08-10": [
+    13,
+    13,
+    13
+   ],
+   "2026-08-11": [
+    21,
+    21,
+    21
+   ],
+   "2026-08-12": [
+    40,
+    39,
+    39
+   ],
+   "2026-08-13": [
+    39,
+    39,
+    38
+   ],
+   "2026-08-14": [
+    36,
+    36,
+    35
+   ],
+   "2026-08-15": [
+    8,
+    8,
+    8
+   ],
+   "2026-08-16": [
+    56,
+    55,
+    55
+   ],
+   "2026-08-17": [
+    52,
+    52,
+    52
+   ],
+   "2026-08-18": [
+    63,
+    63,
+    63
+   ],
+   "2026-08-19": [
+    51,
+    51,
+    51
+   ],
+   "2026-08-20": [
+    61,
+    61,
+    61
+   ],
+   "2026-08-21": [
+    79,
+    79,
+    75
+   ],
+   "2026-08-22": [
+    55,
+    55,
+    55
+   ],
+   "2026-08-23": [
+    44,
+    44,
+    44
+   ],
+   "2026-08-24": [
+    64,
+    64,
+    64
+   ],
+   "2026-08-25": [
+    92,
+    92,
+    92
+   ],
+   "2026-08-26": [
+    71,
+    71,
+    71
+   ],
+   "2026-08-27": [
+    54,
+    54,
+    54
+   ],
+   "2026-08-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-31": [
+    96,
+    96,
+    95
+   ],
+   "2026-09-01": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-04": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-07": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-11": [
+    94,
+    94,
+    94
+   ],
+   "2026-09-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-13": [
+    95,
+    95,
+    95
+   ],
+   "2026-09-14": [
+    90,
+    91,
+    91
+   ],
+   "2026-09-15": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-16": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-17": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-18": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-19": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-20": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-21": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-22": [
+    95,
+    95,
+    96
+   ],
+   "2026-09-23": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-24": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-25": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-26": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-27": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-01": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-04": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-07": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-11": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-13": [
+    90,
+    90,
+    90
+   ],
+   "2026-10-19": [
+    46,
+    46,
+    46
+   ],
+   "2026-10-20": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-21": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-22": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-23": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-24": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-25": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-26": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-27": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-31": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-01": [
+    95,
+    95,
+    95
+   ],
+   "2026-11-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-04": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-06": [
+    96,
+    96,
+    95
+   ],
+   "2026-11-07": [
+    91,
+    91,
+    91
+   ],
+   "2026-11-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-11": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-13": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-14": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-15": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-16": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-17": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-18": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-19": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-20": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-21": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-22": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-23": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-24": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-25": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-26": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-27": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-01": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-04": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-07": [
+    96,
+    96,
+    95
+   ],
+   "2026-12-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-10": [
+    96,
+    96,
+    95
+   ],
+   "2026-12-11": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-13": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-14": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-15": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-16": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-17": [
+    50,
+    50,
+    50
+   ]
+  },
+  "6cea13b6-86fb-41f6-9f2c-6bef47541a6a": {
+   "2026-07-10": [
+    3,
+    3,
+    3
+   ],
+   "2026-07-11": [
+    58,
+    58,
+    58
+   ],
+   "2026-07-12": [
+    7,
+    7,
+    7
+   ],
+   "2026-07-13": [
+    9,
+    9,
+    9
+   ],
+   "2026-07-17": [
+    22,
+    22,
+    22
+   ],
+   "2026-07-18": [
+    3,
+    3,
+    3
+   ],
+   "2026-07-19": [
+    1,
+    1,
+    1
+   ],
+   "2026-07-20": [
+    47,
+    47,
+    47
+   ],
+   "2026-07-21": [
+    64,
+    64,
+    64
+   ],
+   "2026-07-22": [
+    12,
+    12,
+    12
+   ],
+   "2026-07-29": [
+    60,
+    60,
+    60
+   ],
+   "2026-07-30": [
+    56,
+    56,
+    56
+   ],
+   "2026-07-31": [
+    37,
+    37,
+    37
+   ],
+   "2026-08-01": [
+    22,
+    22,
+    22
+   ],
+   "2026-08-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-03": [
+    95,
+    95,
+    95
+   ],
+   "2026-08-04": [
+    38,
+    38,
+    38
+   ],
+   "2026-08-10": [
+    13,
+    13,
+    12
+   ],
+   "2026-08-11": [
+    21,
+    21,
+    21
+   ],
+   "2026-08-12": [
+    41,
+    40,
+    40
+   ],
+   "2026-08-13": [
+    39,
+    39,
+    39
+   ],
+   "2026-08-14": [
+    36,
+    36,
+    36
+   ],
+   "2026-08-15": [
+    8,
+    8,
+    8
+   ],
+   "2026-08-16": [
+    56,
+    56,
+    56
+   ],
+   "2026-08-17": [
+    52,
+    52,
+    52
+   ],
+   "2026-08-18": [
+    63,
+    63,
+    63
+   ],
+   "2026-08-19": [
+    51,
+    51,
+    51
+   ],
+   "2026-08-20": [
+    61,
+    61,
+    61
+   ],
+   "2026-08-21": [
+    79,
+    79,
+    75
+   ],
+   "2026-08-22": [
+    55,
+    55,
+    55
+   ],
+   "2026-08-23": [
+    44,
+    44,
+    44
+   ],
+   "2026-08-24": [
+    64,
+    64,
+    64
+   ],
+   "2026-08-25": [
+    92,
+    92,
+    92
+   ],
+   "2026-08-26": [
+    71,
+    71,
+    71
+   ],
+   "2026-08-27": [
+    54,
+    54,
+    54
+   ],
+   "2026-08-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-31": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-01": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-04": [
+    96,
+    96,
+    95
+   ],
+   "2026-09-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-07": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-11": [
+    94,
+    94,
+    94
+   ],
+   "2026-09-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-13": [
+    95,
+    95,
+    95
+   ],
+   "2026-09-14": [
+    91,
+    91,
+    91
+   ],
+   "2026-09-15": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-16": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-17": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-18": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-19": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-20": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-21": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-22": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-23": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-24": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-25": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-26": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-27": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-01": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-04": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-07": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-11": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-13": [
+    90,
+    90,
+    90
+   ],
+   "2026-10-19": [
+    46,
+    46,
+    46
+   ],
+   "2026-10-20": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-21": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-22": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-23": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-24": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-25": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-26": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-27": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-31": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-01": [
+    95,
+    95,
+    95
+   ],
+   "2026-11-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-04": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-05": [
+    96,
+    96,
+    95
+   ],
+   "2026-11-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-07": [
+    94,
+    94,
+    94
+   ],
+   "2026-11-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-09": [
+    96,
+    96,
+    95
+   ],
+   "2026-11-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-11": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-13": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-14": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-15": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-16": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-17": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-18": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-19": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-20": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-21": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-22": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-23": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-24": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-25": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-26": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-27": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-01": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-04": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-07": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-09": [
+    96,
+    96,
+    94
+   ],
+   "2026-12-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-11": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-13": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-14": [
+    96,
+    96,
+    95
+   ],
+   "2026-12-15": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-16": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-17": [
+    50,
+    50,
+    50
+   ]
+  },
+  "824b6e40-042a-49fa-8d80-61e1e92f6d79": {
+   "2026-06-29": [
+    22,
+    22,
+    22
+   ],
+   "2026-06-30": [
+    4,
+    4,
+    4
+   ],
+   "2026-07-01": [
+    5,
+    5,
+    5
+   ],
+   "2026-07-02": [
+    13,
+    13,
+    13
+   ],
+   "2026-07-03": [
+    4,
+    4,
+    4
+   ],
+   "2026-07-04": [
+    1,
+    1,
+    1
+   ],
+   "2026-07-05": [
+    1,
+    1,
+    1
+   ],
+   "2026-07-06": [
+    1,
+    1,
+    1
+   ],
+   "2026-07-08": [
+    2,
+    2,
+    2
+   ],
+   "2026-07-09": [
+    10,
+    10,
+    10
+   ],
+   "2026-07-10": [
+    20,
+    20,
+    20
+   ],
+   "2026-07-11": [
+    58,
+    58,
+    58
+   ],
+   "2026-07-12": [
+    7,
+    7,
+    7
+   ],
+   "2026-07-13": [
+    9,
+    9,
+    9
+   ],
+   "2026-07-17": [
+    22,
+    22,
+    22
+   ],
+   "2026-07-18": [
+    3,
+    3,
+    3
+   ],
+   "2026-07-19": [
+    1,
+    0,
+    0
+   ],
+   "2026-07-20": [
+    47,
+    48,
+    48
+   ],
+   "2026-07-21": [
+    64,
+    64,
+    64
+   ],
+   "2026-07-22": [
+    12,
+    12,
+    12
+   ],
+   "2026-07-29": [
+    60,
+    60,
+    60
+   ],
+   "2026-07-30": [
+    56,
+    56,
+    56
+   ],
+   "2026-07-31": [
+    37,
+    37,
+    37
+   ],
+   "2026-08-01": [
+    22,
+    22,
+    22
+   ],
+   "2026-08-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-03": [
+    95,
+    95,
+    95
+   ],
+   "2026-08-04": [
+    38,
+    38,
+    38
+   ],
+   "2026-08-10": [
+    13,
+    13,
+    13
+   ],
+   "2026-08-11": [
+    21,
+    21,
+    21
+   ],
+   "2026-08-12": [
+    39,
+    39,
+    39
+   ],
+   "2026-08-13": [
+    39,
+    39,
+    38
+   ],
+   "2026-08-14": [
+    36,
+    36,
+    36
+   ],
+   "2026-08-15": [
+    8,
+    8,
+    8
+   ],
+   "2026-08-16": [
+    55,
+    55,
+    55
+   ],
+   "2026-08-17": [
+    52,
+    51,
+    51
+   ],
+   "2026-08-18": [
+    63,
+    63,
+    62
+   ],
+   "2026-08-19": [
+    51,
+    51,
+    50
+   ],
+   "2026-08-20": [
+    61,
+    61,
+    61
+   ],
+   "2026-08-21": [
+    79,
+    79,
+    75
+   ],
+   "2026-08-22": [
+    55,
+    55,
+    55
+   ],
+   "2026-08-23": [
+    44,
+    44,
+    44
+   ],
+   "2026-08-24": [
+    64,
+    64,
+    64
+   ],
+   "2026-08-25": [
+    92,
+    92,
+    92
+   ],
+   "2026-08-26": [
+    71,
+    71,
+    71
+   ],
+   "2026-08-27": [
+    54,
+    54,
+    54
+   ],
+   "2026-08-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-31": [
+    96,
+    96,
+    95
+   ],
+   "2026-09-01": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-04": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-07": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-11": [
+    94,
+    94,
+    94
+   ],
+   "2026-09-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-13": [
+    95,
+    95,
+    95
+   ],
+   "2026-09-14": [
+    91,
+    91,
+    91
+   ],
+   "2026-09-15": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-16": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-17": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-18": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-19": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-20": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-21": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-22": [
+    96,
+    95,
+    96
+   ],
+   "2026-09-23": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-24": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-25": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-26": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-27": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-01": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-04": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-07": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-11": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-13": [
+    90,
+    90,
+    90
+   ],
+   "2026-10-19": [
+    46,
+    46,
+    46
+   ],
+   "2026-10-20": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-21": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-22": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-23": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-24": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-25": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-26": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-27": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-31": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-01": [
+    95,
+    95,
+    95
+   ],
+   "2026-11-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-04": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-06": [
+    96,
+    96,
+    95
+   ],
+   "2026-11-07": [
+    91,
+    91,
+    91
+   ],
+   "2026-11-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-11": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-13": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-14": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-15": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-16": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-17": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-18": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-19": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-20": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-21": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-22": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-23": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-24": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-25": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-26": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-27": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-01": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-04": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-07": [
+    96,
+    96,
+    95
+   ],
+   "2026-12-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-10": [
+    96,
+    96,
+    95
+   ],
+   "2026-12-11": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-13": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-14": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-15": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-16": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-17": [
+    50,
+    50,
+    50
+   ]
+  },
+  "f4b56c3a-ff61-4233-a6da-224b39e1668a": {
+   "2026-06-29": [
+    22,
+    22,
+    22
+   ],
+   "2026-06-30": [
+    4,
+    4,
+    4
+   ],
+   "2026-07-01": [
+    5,
+    5,
+    5
+   ],
+   "2026-07-02": [
+    13,
+    13,
+    13
+   ],
+   "2026-07-03": [
+    4,
+    4,
+    4
+   ],
+   "2026-07-04": [
+    1,
+    1,
+    1
+   ],
+   "2026-07-05": [
+    1,
+    1,
+    1
+   ],
+   "2026-07-06": [
+    1,
+    1,
+    1
+   ],
+   "2026-07-08": [
+    2,
+    2,
+    2
+   ],
+   "2026-07-09": [
+    10,
+    10,
+    10
+   ],
+   "2026-07-10": [
+    20,
+    20,
+    20
+   ],
+   "2026-07-11": [
+    58,
+    58,
+    58
+   ],
+   "2026-07-12": [
+    7,
+    7,
+    7
+   ],
+   "2026-07-13": [
+    9,
+    9,
+    9
+   ],
+   "2026-07-17": [
+    22,
+    22,
+    22
+   ],
+   "2026-07-18": [
+    3,
+    3,
+    3
+   ],
+   "2026-07-20": [
+    48,
+    48,
+    48
+   ],
+   "2026-07-21": [
+    64,
+    64,
+    64
+   ],
+   "2026-07-22": [
+    12,
+    12,
+    12
+   ],
+   "2026-07-29": [
+    60,
+    60,
+    60
+   ],
+   "2026-07-30": [
+    56,
+    56,
+    56
+   ],
+   "2026-07-31": [
+    37,
+    37,
+    37
+   ],
+   "2026-08-01": [
+    22,
+    22,
+    22
+   ],
+   "2026-08-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-03": [
+    95,
+    95,
+    95
+   ],
+   "2026-08-04": [
+    38,
+    38,
+    38
+   ],
+   "2026-08-10": [
+    13,
+    13,
+    13
+   ],
+   "2026-08-11": [
+    21,
+    21,
+    21
+   ],
+   "2026-08-12": [
+    39,
+    39,
+    39
+   ],
+   "2026-08-13": [
+    39,
+    39,
+    39
+   ],
+   "2026-08-14": [
+    36,
+    36,
+    36
+   ],
+   "2026-08-15": [
+    8,
+    8,
+    8
+   ],
+   "2026-08-16": [
+    55,
+    55,
+    55
+   ],
+   "2026-08-17": [
+    52,
+    52,
+    52
+   ],
+   "2026-08-18": [
+    63,
+    63,
+    63
+   ],
+   "2026-08-19": [
+    51,
+    51,
+    51
+   ],
+   "2026-08-20": [
+    61,
+    61,
+    61
+   ],
+   "2026-08-21": [
+    79,
+    79,
+    76
+   ],
+   "2026-08-22": [
+    55,
+    55,
+    55
+   ],
+   "2026-08-23": [
+    44,
+    44,
+    44
+   ],
+   "2026-08-24": [
+    64,
+    64,
+    64
+   ],
+   "2026-08-25": [
+    92,
+    92,
+    92
+   ],
+   "2026-08-26": [
+    71,
+    71,
+    71
+   ],
+   "2026-08-27": [
+    54,
+    54,
+    54
+   ],
+   "2026-08-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-08-31": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-01": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-03": [
+    96,
+    96,
+    95
+   ],
+   "2026-09-04": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-07": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-11": [
+    94,
+    94,
+    94
+   ],
+   "2026-09-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-13": [
+    95,
+    95,
+    95
+   ],
+   "2026-09-14": [
+    91,
+    91,
+    91
+   ],
+   "2026-09-15": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-16": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-17": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-18": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-19": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-20": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-21": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-22": [
+    95,
+    96,
+    96
+   ],
+   "2026-09-23": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-24": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-25": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-26": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-27": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-09-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-01": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-04": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-07": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-11": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-13": [
+    90,
+    90,
+    90
+   ],
+   "2026-10-19": [
+    46,
+    46,
+    46
+   ],
+   "2026-10-20": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-21": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-22": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-23": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-24": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-25": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-26": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-27": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-10-31": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-01": [
+    95,
+    95,
+    95
+   ],
+   "2026-11-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-04": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-07": [
+    94,
+    94,
+    94
+   ],
+   "2026-11-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-11": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-13": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-14": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-15": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-16": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-17": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-18": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-19": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-20": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-21": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-22": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-23": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-24": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-25": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-26": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-27": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-28": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-29": [
+    96,
+    96,
+    96
+   ],
+   "2026-11-30": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-01": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-02": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-03": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-04": [
+    96,
+    96,
+    95
+   ],
+   "2026-12-05": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-06": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-07": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-08": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-09": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-10": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-11": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-12": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-13": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-14": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-15": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-16": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-17": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-18": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-19": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-20": [
+    96,
+    96,
+    96
+   ],
+   "2026-12-21": [
+    62,
+    62,
+    62
+   ]
+  }
+ },
+ "routine_totals": [
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "first_at": "2026-06-29T17:49:37.519491+00:00",
+   "last_at": "2026-12-21T15:15:09.697838+00:00",
+   "scan_completed": 12162,
+   "scan_started": 12161,
+   "signal_no_action": 12157,
+   "sum_errors_count": 3,
+   "sum_positions_closed": 0,
+   "sum_positions_opened": 2
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "first_at": "2026-07-20T09:45:24.040046+00:00",
+   "last_at": "2026-12-17T12:15:06.845591+00:00",
+   "scan_completed": 11576,
+   "scan_started": 11577,
+   "signal_no_action": 11567,
+   "sum_errors_count": 3,
+   "sum_positions_closed": 2,
+   "sum_positions_opened": 7
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "first_at": "2026-07-10T23:15:11.883933+00:00",
+   "last_at": "2026-12-17T12:15:05.449387+00:00",
+   "scan_completed": 11688,
+   "scan_started": 11689,
+   "signal_no_action": 11677,
+   "sum_errors_count": 3,
+   "sum_positions_closed": 0,
+   "sum_positions_opened": 8
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "first_at": "2026-06-29T17:49:22.335184+00:00",
+   "last_at": "2026-12-17T12:15:19.593413+00:00",
+   "scan_completed": 11761,
+   "scan_started": 11763,
+   "signal_no_action": 11751,
+   "sum_errors_count": 3,
+   "sum_positions_closed": 1,
+   "sum_positions_opened": 8
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "first_at": "2026-06-29T17:49:31.91791+00:00",
+   "last_at": "2026-12-21T15:15:06.59613+00:00",
+   "scan_completed": 12162,
+   "scan_started": 12161,
+   "signal_no_action": 12157,
+   "sum_errors_count": 3,
+   "sum_positions_closed": 0,
+   "sum_positions_opened": 2
+  }
+ ],
+ "scan_overdue_daily": [
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-06-30",
+   "first_at": "2026-06-30T04:25:01.852013+00:00",
+   "last_at": "2026-06-30T18:26:26.896932+00:00",
+   "max_minutes_since_last_scan": 681,
+   "rows": 8
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-06-30",
+   "first_at": "2026-06-30T04:25:01.679027+00:00",
+   "last_at": "2026-06-30T17:57:59.690993+00:00",
+   "max_minutes_since_last_scan": 572,
+   "rows": 5
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-06-30",
+   "first_at": "2026-06-30T04:25:01.799483+00:00",
+   "last_at": "2026-06-30T18:43:06.394072+00:00",
+   "max_minutes_since_last_scan": 572,
+   "rows": 6
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-01",
+   "first_at": "2026-07-01T05:11:32.520302+00:00",
+   "last_at": "2026-07-01T20:43:21.733502+00:00",
+   "max_minutes_since_last_scan": 973,
+   "rows": 9
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-01",
+   "first_at": "2026-07-01T05:11:32.734856+00:00",
+   "last_at": "2026-07-01T18:22:03.788825+00:00",
+   "max_minutes_since_last_scan": 952,
+   "rows": 7
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-01",
+   "first_at": "2026-07-01T05:11:32.778912+00:00",
+   "last_at": "2026-07-01T18:22:03.842248+00:00",
+   "max_minutes_since_last_scan": 937,
+   "rows": 7
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-02",
+   "first_at": "2026-07-02T00:13:01.622865+00:00",
+   "last_at": "2026-07-02T23:38:20.027086+00:00",
+   "max_minutes_since_last_scan": 514,
+   "rows": 9
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-02",
+   "first_at": "2026-07-02T00:13:01.821344+00:00",
+   "last_at": "2026-07-02T23:44:06.363475+00:00",
+   "max_minutes_since_last_scan": 520,
+   "rows": 10
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-02",
+   "first_at": "2026-07-02T00:13:01.900493+00:00",
+   "last_at": "2026-07-02T23:38:19.90456+00:00",
+   "max_minutes_since_last_scan": 514,
+   "rows": 10
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-03",
+   "first_at": "2026-07-03T05:14:01.019607+00:00",
+   "last_at": "2026-07-03T14:54:36.899598+00:00",
+   "max_minutes_since_last_scan": 511,
+   "rows": 6
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-03",
+   "first_at": "2026-07-03T05:14:01.13275+00:00",
+   "last_at": "2026-07-03T14:54:37.046557+00:00",
+   "max_minutes_since_last_scan": 410,
+   "rows": 6
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-03",
+   "first_at": "2026-07-03T05:14:00.868023+00:00",
+   "last_at": "2026-07-03T14:54:36.847782+00:00",
+   "max_minutes_since_last_scan": 511,
+   "rows": 6
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-04",
+   "first_at": "2026-07-04T10:25:12.45832+00:00",
+   "last_at": "2026-07-04T22:04:25.253496+00:00",
+   "max_minutes_since_last_scan": 1870,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-04",
+   "first_at": "2026-07-04T10:25:12.589921+00:00",
+   "last_at": "2026-07-04T22:04:25.417111+00:00",
+   "max_minutes_since_last_scan": 1865,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-04",
+   "first_at": "2026-07-04T10:25:12.279734+00:00",
+   "last_at": "2026-07-04T22:04:25.211913+00:00",
+   "max_minutes_since_last_scan": 1870,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-05",
+   "first_at": "2026-07-05T07:51:29.404294+00:00",
+   "last_at": "2026-07-05T11:04:11.523467+00:00",
+   "max_minutes_since_last_scan": 780,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-05",
+   "first_at": "2026-07-05T07:51:29.502675+00:00",
+   "last_at": "2026-07-05T11:04:11.653691+00:00",
+   "max_minutes_since_last_scan": 780,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-05",
+   "first_at": "2026-07-05T07:51:29.281235+00:00",
+   "last_at": "2026-07-05T11:04:11.315288+00:00",
+   "max_minutes_since_last_scan": 780,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-06",
+   "first_at": "2026-07-06T03:30:02.452386+00:00",
+   "last_at": "2026-07-06T03:30:02.452386+00:00",
+   "max_minutes_since_last_scan": 986,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-06",
+   "first_at": "2026-07-06T03:30:02.570912+00:00",
+   "last_at": "2026-07-06T03:30:02.570912+00:00",
+   "max_minutes_since_last_scan": 986,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-06",
+   "first_at": "2026-07-06T03:30:02.277033+00:00",
+   "last_at": "2026-07-06T03:30:02.277033+00:00",
+   "max_minutes_since_last_scan": 986,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-08",
+   "first_at": "2026-07-08T10:50:36.879761+00:00",
+   "last_at": "2026-07-08T10:50:36.879761+00:00",
+   "max_minutes_since_last_scan": 3320,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-08",
+   "first_at": "2026-07-08T10:50:37.019716+00:00",
+   "last_at": "2026-07-08T11:51:48.426656+00:00",
+   "max_minutes_since_last_scan": 3382,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-08",
+   "first_at": "2026-07-08T10:50:36.831769+00:00",
+   "last_at": "2026-07-08T10:50:36.831769+00:00",
+   "max_minutes_since_last_scan": 3320,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-09",
+   "first_at": "2026-07-09T07:10:32.747982+00:00",
+   "last_at": "2026-07-09T23:50:41.301415+00:00",
+   "max_minutes_since_last_scan": 1564,
+   "rows": 5
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-09",
+   "first_at": "2026-07-09T07:10:32.622593+00:00",
+   "last_at": "2026-07-09T23:50:41.112078+00:00",
+   "max_minutes_since_last_scan": 1564,
+   "rows": 5
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-09",
+   "first_at": "2026-07-09T07:10:32.666044+00:00",
+   "last_at": "2026-07-09T23:50:41.211681+00:00",
+   "max_minutes_since_last_scan": 1564,
+   "rows": 5
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-10",
+   "first_at": "2026-07-10T05:16:13.166658+00:00",
+   "last_at": "2026-07-10T20:31:18.182796+00:00",
+   "max_minutes_since_last_scan": 525,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-10",
+   "first_at": "2026-07-10T05:16:12.954708+00:00",
+   "last_at": "2026-07-10T20:31:17.992306+00:00",
+   "max_minutes_since_last_scan": 525,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-10",
+   "first_at": "2026-07-10T05:16:13.061846+00:00",
+   "last_at": "2026-07-10T20:31:18.083811+00:00",
+   "max_minutes_since_last_scan": 525,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-11",
+   "first_at": "2026-07-11T08:54:49.547082+00:00",
+   "last_at": "2026-07-11T11:15:02.109928+00:00",
+   "max_minutes_since_last_scan": 495,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-07-11",
+   "first_at": "2026-07-11T08:54:49.60188+00:00",
+   "last_at": "2026-07-11T11:15:02.159182+00:00",
+   "max_minutes_since_last_scan": 495,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-11",
+   "first_at": "2026-07-11T08:54:49.293779+00:00",
+   "last_at": "2026-07-11T11:15:01.897068+00:00",
+   "max_minutes_since_last_scan": 495,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-11",
+   "first_at": "2026-07-11T08:54:49.457333+00:00",
+   "last_at": "2026-07-11T11:15:02.066227+00:00",
+   "max_minutes_since_last_scan": 495,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-12",
+   "first_at": "2026-07-12T04:30:02.275698+00:00",
+   "last_at": "2026-07-12T21:44:14.363227+00:00",
+   "max_minutes_since_last_scan": 389,
+   "rows": 6
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-07-12",
+   "first_at": "2026-07-12T04:30:02.326131+00:00",
+   "last_at": "2026-07-12T21:44:14.956444+00:00",
+   "max_minutes_since_last_scan": 375,
+   "rows": 8
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-12",
+   "first_at": "2026-07-12T04:30:01.982128+00:00",
+   "last_at": "2026-07-12T21:44:13.850472+00:00",
+   "max_minutes_since_last_scan": 389,
+   "rows": 6
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-12",
+   "first_at": "2026-07-12T04:30:02.193841+00:00",
+   "last_at": "2026-07-12T21:44:14.216246+00:00",
+   "max_minutes_since_last_scan": 389,
+   "rows": 6
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-13",
+   "first_at": "2026-07-13T08:00:36.002838+00:00",
+   "last_at": "2026-07-13T08:00:36.002838+00:00",
+   "max_minutes_since_last_scan": 1005,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-07-13",
+   "first_at": "2026-07-13T08:00:36.069948+00:00",
+   "last_at": "2026-07-13T08:00:36.069948+00:00",
+   "max_minutes_since_last_scan": 929,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-13",
+   "first_at": "2026-07-13T08:00:35.737183+00:00",
+   "last_at": "2026-07-13T08:00:35.737183+00:00",
+   "max_minutes_since_last_scan": 1005,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-13",
+   "first_at": "2026-07-13T08:00:35.942241+00:00",
+   "last_at": "2026-07-13T08:00:35.942241+00:00",
+   "max_minutes_since_last_scan": 1005,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-17",
+   "first_at": "2026-07-17T14:05:02.281128+00:00",
+   "last_at": "2026-07-17T14:15:02.382264+00:00",
+   "max_minutes_since_last_scan": 6015,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-07-17",
+   "first_at": "2026-07-17T14:05:02.335155+00:00",
+   "last_at": "2026-07-17T14:15:02.47156+00:00",
+   "max_minutes_since_last_scan": 6014,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-17",
+   "first_at": "2026-07-17T14:05:02.082112+00:00",
+   "last_at": "2026-07-17T14:15:02.147026+00:00",
+   "max_minutes_since_last_scan": 6015,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-17",
+   "first_at": "2026-07-17T14:05:02.22883+00:00",
+   "last_at": "2026-07-17T14:15:02.280047+00:00",
+   "max_minutes_since_last_scan": 6015,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-18",
+   "first_at": "2026-07-18T08:42:31.910235+00:00",
+   "last_at": "2026-07-18T17:26:26.713781+00:00",
+   "max_minutes_since_last_scan": 936,
+   "rows": 4
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-07-18",
+   "first_at": "2026-07-18T08:42:32.010077+00:00",
+   "last_at": "2026-07-18T17:45:51.740312+00:00",
+   "max_minutes_since_last_scan": 936,
+   "rows": 5
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-18",
+   "first_at": "2026-07-18T08:42:31.611813+00:00",
+   "last_at": "2026-07-18T17:19:46.730677+00:00",
+   "max_minutes_since_last_scan": 936,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-18",
+   "first_at": "2026-07-18T08:42:31.792367+00:00",
+   "last_at": "2026-07-18T17:19:46.912263+00:00",
+   "max_minutes_since_last_scan": 936,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-19",
+   "first_at": "2026-07-19T21:00:51.386222+00:00",
+   "last_at": "2026-07-19T21:00:51.386222+00:00",
+   "max_minutes_since_last_scan": 1541,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-07-19",
+   "first_at": "2026-07-19T21:00:51.055611+00:00",
+   "last_at": "2026-07-19T21:00:51.055611+00:00",
+   "max_minutes_since_last_scan": 1574,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-19",
+   "first_at": "2026-07-19T21:00:51.219859+00:00",
+   "last_at": "2026-07-19T21:00:51.219859+00:00",
+   "max_minutes_since_last_scan": 1541,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-19",
+   "first_at": "2026-07-19T21:00:51.302851+00:00",
+   "last_at": "2026-07-19T21:00:51.302851+00:00",
+   "max_minutes_since_last_scan": 1541,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-20",
+   "first_at": "2026-07-20T08:55:02.52651+00:00",
+   "last_at": "2026-07-20T09:00:02.175258+00:00",
+   "max_minutes_since_last_scan": 250,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-07-20",
+   "first_at": "2026-07-20T08:55:02.194609+00:00",
+   "last_at": "2026-07-20T09:00:01.943229+00:00",
+   "max_minutes_since_last_scan": 719,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-20",
+   "first_at": "2026-07-20T08:55:02.308229+00:00",
+   "last_at": "2026-07-20T09:00:02.01059+00:00",
+   "max_minutes_since_last_scan": 514,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-20",
+   "first_at": "2026-07-20T08:55:02.4402+00:00",
+   "last_at": "2026-07-20T09:00:02.129238+00:00",
+   "max_minutes_since_last_scan": 510,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-21",
+   "first_at": "2026-07-21T05:20:27.049257+00:00",
+   "last_at": "2026-07-21T06:04:24.526838+00:00",
+   "max_minutes_since_last_scan": 589,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-07-21",
+   "first_at": "2026-07-21T05:20:27.110595+00:00",
+   "last_at": "2026-07-21T06:04:24.58382+00:00",
+   "max_minutes_since_last_scan": 589,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-07-21",
+   "first_at": "2026-07-21T05:20:26.753095+00:00",
+   "last_at": "2026-07-21T08:15:01.374901+00:00",
+   "max_minutes_since_last_scan": 589,
+   "rows": 5
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-21",
+   "first_at": "2026-07-21T05:20:26.958147+00:00",
+   "last_at": "2026-07-21T06:04:24.417255+00:00",
+   "max_minutes_since_last_scan": 589,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-21",
+   "first_at": "2026-07-21T05:20:26.858604+00:00",
+   "last_at": "2026-07-21T08:15:01.474118+00:00",
+   "max_minutes_since_last_scan": 589,
+   "rows": 5
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-22",
+   "first_at": "2026-07-22T05:10:02.419124+00:00",
+   "last_at": "2026-07-22T10:15:02.852085+00:00",
+   "max_minutes_since_last_scan": 555,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-07-22",
+   "first_at": "2026-07-22T05:10:02.37088+00:00",
+   "last_at": "2026-07-22T10:15:02.775162+00:00",
+   "max_minutes_since_last_scan": 555,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-07-22",
+   "first_at": "2026-07-22T05:10:02.278084+00:00",
+   "last_at": "2026-07-22T10:15:02.716872+00:00",
+   "max_minutes_since_last_scan": 555,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-22",
+   "first_at": "2026-07-22T05:10:02.136428+00:00",
+   "last_at": "2026-07-22T10:15:02.554599+00:00",
+   "max_minutes_since_last_scan": 555,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-22",
+   "first_at": "2026-07-22T05:10:02.468294+00:00",
+   "last_at": "2026-07-22T10:15:02.901995+00:00",
+   "max_minutes_since_last_scan": 555,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-29",
+   "first_at": "2026-07-29T08:05:02.934875+00:00",
+   "last_at": "2026-07-29T08:15:01.526555+00:00",
+   "max_minutes_since_last_scan": 9870,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-07-29",
+   "first_at": "2026-07-29T08:05:03.419472+00:00",
+   "last_at": "2026-07-29T08:15:01.764064+00:00",
+   "max_minutes_since_last_scan": 9870,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-07-29",
+   "first_at": "2026-07-29T08:05:03.375197+00:00",
+   "last_at": "2026-07-29T08:15:01.717467+00:00",
+   "max_minutes_since_last_scan": 9870,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-29",
+   "first_at": "2026-07-29T08:05:03.067836+00:00",
+   "last_at": "2026-07-29T08:15:01.669469+00:00",
+   "max_minutes_since_last_scan": 9870,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-29",
+   "first_at": "2026-07-29T08:05:02.991296+00:00",
+   "last_at": "2026-07-29T08:15:01.592104+00:00",
+   "max_minutes_since_last_scan": 9870,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-30",
+   "first_at": "2026-07-30T08:55:02.226857+00:00",
+   "last_at": "2026-07-30T09:00:01.947672+00:00",
+   "max_minutes_since_last_scan": 600,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-07-30",
+   "first_at": "2026-07-30T08:55:02.493+00:00",
+   "last_at": "2026-07-30T09:00:02.077989+00:00",
+   "max_minutes_since_last_scan": 600,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-07-30",
+   "first_at": "2026-07-30T08:55:02.400411+00:00",
+   "last_at": "2026-07-30T09:00:01.996093+00:00",
+   "max_minutes_since_last_scan": 600,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-30",
+   "first_at": "2026-07-30T08:55:02.594232+00:00",
+   "last_at": "2026-07-30T09:00:02.16101+00:00",
+   "max_minutes_since_last_scan": 600,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-30",
+   "first_at": "2026-07-30T08:55:02.683849+00:00",
+   "last_at": "2026-07-30T09:00:02.241643+00:00",
+   "max_minutes_since_last_scan": 599,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-07-31",
+   "first_at": "2026-07-31T08:20:02.187316+00:00",
+   "last_at": "2026-07-31T08:30:01.715666+00:00",
+   "max_minutes_since_last_scan": 585,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-07-31",
+   "first_at": "2026-07-31T08:20:02.2787+00:00",
+   "last_at": "2026-07-31T08:30:01.817516+00:00",
+   "max_minutes_since_last_scan": 585,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-07-31",
+   "first_at": "2026-07-31T08:20:02.325349+00:00",
+   "last_at": "2026-07-31T08:30:01.870208+00:00",
+   "max_minutes_since_last_scan": 585,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-07-31",
+   "first_at": "2026-07-31T08:20:02.231969+00:00",
+   "last_at": "2026-07-31T08:30:01.76837+00:00",
+   "max_minutes_since_last_scan": 585,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-07-31",
+   "first_at": "2026-07-31T08:20:02.094351+00:00",
+   "last_at": "2026-07-31T08:30:01.653917+00:00",
+   "max_minutes_since_last_scan": 585,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-01",
+   "first_at": "2026-08-01T08:50:43.224852+00:00",
+   "last_at": "2026-08-01T19:00:01.732098+00:00",
+   "max_minutes_since_last_scan": 930,
+   "rows": 7
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-01",
+   "first_at": "2026-08-01T08:50:45.142732+00:00",
+   "last_at": "2026-08-01T19:00:01.875852+00:00",
+   "max_minutes_since_last_scan": 930,
+   "rows": 6
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-01",
+   "first_at": "2026-08-01T08:50:42.150153+00:00",
+   "last_at": "2026-08-01T19:00:01.592134+00:00",
+   "max_minutes_since_last_scan": 930,
+   "rows": 7
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-01",
+   "first_at": "2026-08-01T08:50:44.213237+00:00",
+   "last_at": "2026-08-01T19:00:01.826672+00:00",
+   "max_minutes_since_last_scan": 930,
+   "rows": 6
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-01",
+   "first_at": "2026-08-01T08:50:42.763692+00:00",
+   "last_at": "2026-08-01T19:00:01.648673+00:00",
+   "max_minutes_since_last_scan": 930,
+   "rows": 7
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-04",
+   "first_at": "2026-08-04T07:40:04.847402+00:00",
+   "last_at": "2026-08-04T07:45:01.633285+00:00",
+   "max_minutes_since_last_scan": 495,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-04",
+   "first_at": "2026-08-04T07:40:04.713343+00:00",
+   "last_at": "2026-08-04T07:45:01.523545+00:00",
+   "max_minutes_since_last_scan": 495,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-04",
+   "first_at": "2026-08-04T07:40:04.322453+00:00",
+   "last_at": "2026-08-04T07:45:01.384173+00:00",
+   "max_minutes_since_last_scan": 495,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-04",
+   "first_at": "2026-08-04T07:40:04.919202+00:00",
+   "last_at": "2026-08-04T07:45:01.72085+00:00",
+   "max_minutes_since_last_scan": 495,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-04",
+   "first_at": "2026-08-04T07:40:04.781915+00:00",
+   "last_at": "2026-08-04T07:45:01.577397+00:00",
+   "max_minutes_since_last_scan": 495,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-05",
+   "first_at": "2026-08-05T07:05:06.645257+00:00",
+   "last_at": "2026-08-05T07:05:06.645257+00:00",
+   "max_minutes_since_last_scan": 845,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-05",
+   "first_at": "2026-08-05T07:05:06.520746+00:00",
+   "last_at": "2026-08-05T07:05:06.520746+00:00",
+   "max_minutes_since_last_scan": 845,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-05",
+   "first_at": "2026-08-05T07:05:06.388187+00:00",
+   "last_at": "2026-08-05T07:05:06.388187+00:00",
+   "max_minutes_since_last_scan": 845,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-05",
+   "first_at": "2026-08-05T07:05:06.700075+00:00",
+   "last_at": "2026-08-05T07:05:06.700075+00:00",
+   "max_minutes_since_last_scan": 845,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-05",
+   "first_at": "2026-08-05T07:05:06.599133+00:00",
+   "last_at": "2026-08-05T07:05:06.599133+00:00",
+   "max_minutes_since_last_scan": 845,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-10",
+   "first_at": "2026-08-10T13:05:03.315512+00:00",
+   "last_at": "2026-08-10T13:15:02.186037+00:00",
+   "max_minutes_since_last_scan": 8415,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-10",
+   "first_at": "2026-08-10T13:05:03.158786+00:00",
+   "last_at": "2026-08-10T13:15:02.083818+00:00",
+   "max_minutes_since_last_scan": 8415,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-10",
+   "first_at": "2026-08-10T13:05:02.925328+00:00",
+   "last_at": "2026-08-10T13:15:01.746372+00:00",
+   "max_minutes_since_last_scan": 8415,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-10",
+   "first_at": "2026-08-10T13:05:03.368385+00:00",
+   "last_at": "2026-08-10T13:15:02.280784+00:00",
+   "max_minutes_since_last_scan": 8415,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-10",
+   "first_at": "2026-08-10T13:05:03.25404+00:00",
+   "last_at": "2026-08-10T13:15:02.135492+00:00",
+   "max_minutes_since_last_scan": 8415,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-11",
+   "first_at": "2026-08-11T11:40:06.135945+00:00",
+   "last_at": "2026-08-11T19:15:01.659107+00:00",
+   "max_minutes_since_last_scan": 1170,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-11",
+   "first_at": "2026-08-11T11:40:05.852866+00:00",
+   "last_at": "2026-08-11T19:15:01.455762+00:00",
+   "max_minutes_since_last_scan": 1170,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-11",
+   "first_at": "2026-08-11T11:40:06.023332+00:00",
+   "last_at": "2026-08-11T19:15:01.311861+00:00",
+   "max_minutes_since_last_scan": 1170,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-11",
+   "first_at": "2026-08-11T11:40:06.187478+00:00",
+   "last_at": "2026-08-11T19:15:01.710356+00:00",
+   "max_minutes_since_last_scan": 1170,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-11",
+   "first_at": "2026-08-11T11:40:06.084545+00:00",
+   "last_at": "2026-08-11T19:15:01.525759+00:00",
+   "max_minutes_since_last_scan": 1170,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-12",
+   "first_at": "2026-08-12T08:10:01.100507+00:00",
+   "last_at": "2026-08-12T08:15:02.585492+00:00",
+   "max_minutes_since_last_scan": 780,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-12",
+   "first_at": "2026-08-12T08:10:00.993845+00:00",
+   "last_at": "2026-08-12T08:15:02.230253+00:00",
+   "max_minutes_since_last_scan": 780,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-12",
+   "first_at": "2026-08-12T08:10:00.782532+00:00",
+   "last_at": "2026-08-12T08:15:02.166354+00:00",
+   "max_minutes_since_last_scan": 780,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-12",
+   "first_at": "2026-08-12T08:10:01.153517+00:00",
+   "last_at": "2026-08-12T08:15:02.643599+00:00",
+   "max_minutes_since_last_scan": 780,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-12",
+   "first_at": "2026-08-12T08:10:01.049724+00:00",
+   "last_at": "2026-08-12T08:15:02.516484+00:00",
+   "max_minutes_since_last_scan": 780,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-13",
+   "first_at": "2026-08-13T08:05:03.070562+00:00",
+   "last_at": "2026-08-13T08:15:01.900242+00:00",
+   "max_minutes_since_last_scan": 838,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-13",
+   "first_at": "2026-08-13T08:05:02.918135+00:00",
+   "last_at": "2026-08-13T08:15:01.755184+00:00",
+   "max_minutes_since_last_scan": 839,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-13",
+   "first_at": "2026-08-13T08:05:02.663316+00:00",
+   "last_at": "2026-08-13T08:15:01.508601+00:00",
+   "max_minutes_since_last_scan": 839,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-13",
+   "first_at": "2026-08-13T08:05:03.122159+00:00",
+   "last_at": "2026-08-13T08:15:01.956543+00:00",
+   "max_minutes_since_last_scan": 838,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-13",
+   "first_at": "2026-08-13T08:05:02.980722+00:00",
+   "last_at": "2026-08-13T08:15:01.83659+00:00",
+   "max_minutes_since_last_scan": 839,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-14",
+   "first_at": "2026-08-14T08:00:20.752291+00:00",
+   "last_at": "2026-08-14T08:00:20.752291+00:00",
+   "max_minutes_since_last_scan": 855,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-14",
+   "first_at": "2026-08-14T08:00:20.597567+00:00",
+   "last_at": "2026-08-14T08:00:20.597567+00:00",
+   "max_minutes_since_last_scan": 855,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-14",
+   "first_at": "2026-08-14T08:00:20.652359+00:00",
+   "last_at": "2026-08-14T08:00:20.652359+00:00",
+   "max_minutes_since_last_scan": 855,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-14",
+   "first_at": "2026-08-14T08:00:20.805655+00:00",
+   "last_at": "2026-08-14T08:00:20.805655+00:00",
+   "max_minutes_since_last_scan": 855,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-14",
+   "first_at": "2026-08-14T08:00:20.698127+00:00",
+   "last_at": "2026-08-14T08:00:20.698127+00:00",
+   "max_minutes_since_last_scan": 855,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-15",
+   "first_at": "2026-08-15T09:45:01.983409+00:00",
+   "last_at": "2026-08-15T19:18:56.810112+00:00",
+   "max_minutes_since_last_scan": 990,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-15",
+   "first_at": "2026-08-15T09:45:01.868055+00:00",
+   "last_at": "2026-08-15T19:18:56.494525+00:00",
+   "max_minutes_since_last_scan": 990,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-15",
+   "first_at": "2026-08-15T09:45:01.71407+00:00",
+   "last_at": "2026-08-15T19:18:56.686907+00:00",
+   "max_minutes_since_last_scan": 990,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-15",
+   "first_at": "2026-08-15T09:45:02.034582+00:00",
+   "last_at": "2026-08-15T19:18:56.852015+00:00",
+   "max_minutes_since_last_scan": 990,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-15",
+   "first_at": "2026-08-15T09:45:01.924418+00:00",
+   "last_at": "2026-08-15T19:18:56.73377+00:00",
+   "max_minutes_since_last_scan": 990,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-16",
+   "first_at": "2026-08-16T08:25:02.454098+00:00",
+   "last_at": "2026-08-16T08:30:02.913454+00:00",
+   "max_minutes_since_last_scan": 791,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-16",
+   "first_at": "2026-08-16T08:25:01.970553+00:00",
+   "last_at": "2026-08-16T08:30:02.405712+00:00",
+   "max_minutes_since_last_scan": 791,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-16",
+   "first_at": "2026-08-16T08:25:02.198339+00:00",
+   "last_at": "2026-08-16T08:30:02.754563+00:00",
+   "max_minutes_since_last_scan": 791,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-16",
+   "first_at": "2026-08-16T08:25:02.650138+00:00",
+   "last_at": "2026-08-16T08:30:02.972182+00:00",
+   "max_minutes_since_last_scan": 774,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-16",
+   "first_at": "2026-08-16T08:25:02.273013+00:00",
+   "last_at": "2026-08-16T08:30:02.846201+00:00",
+   "max_minutes_since_last_scan": 791,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-17",
+   "first_at": "2026-08-17T01:30:09.144603+00:00",
+   "last_at": "2026-08-17T15:30:01.659238+00:00",
+   "max_minutes_since_last_scan": 135,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-17",
+   "first_at": "2026-08-17T01:30:09.053251+00:00",
+   "last_at": "2026-08-17T15:30:01.369217+00:00",
+   "max_minutes_since_last_scan": 135,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-17",
+   "first_at": "2026-08-17T01:30:08.930074+00:00",
+   "last_at": "2026-08-17T15:30:01.538035+00:00",
+   "max_minutes_since_last_scan": 312,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-17",
+   "first_at": "2026-08-17T01:30:09.220682+00:00",
+   "last_at": "2026-08-17T15:30:01.712369+00:00",
+   "max_minutes_since_last_scan": 465,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-17",
+   "first_at": "2026-08-17T01:30:09.095559+00:00",
+   "last_at": "2026-08-17T15:30:01.586854+00:00",
+   "max_minutes_since_last_scan": 135,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-18",
+   "first_at": "2026-08-18T08:05:45.960948+00:00",
+   "last_at": "2026-08-18T08:15:04.781922+00:00",
+   "max_minutes_since_last_scan": 510,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-18",
+   "first_at": "2026-08-18T08:05:45.657388+00:00",
+   "last_at": "2026-08-18T08:15:04.498322+00:00",
+   "max_minutes_since_last_scan": 510,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-18",
+   "first_at": "2026-08-18T08:05:45.848599+00:00",
+   "last_at": "2026-08-18T08:15:04.601613+00:00",
+   "max_minutes_since_last_scan": 510,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-18",
+   "first_at": "2026-08-18T08:05:46.009323+00:00",
+   "last_at": "2026-08-18T08:15:04.864718+00:00",
+   "max_minutes_since_last_scan": 510,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-18",
+   "first_at": "2026-08-18T08:05:45.895872+00:00",
+   "last_at": "2026-08-18T08:15:04.699238+00:00",
+   "max_minutes_since_last_scan": 510,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-19",
+   "first_at": "2026-08-19T08:30:01.62351+00:00",
+   "last_at": "2026-08-19T21:15:01.847709+00:00",
+   "max_minutes_since_last_scan": 390,
+   "rows": 4
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-19",
+   "first_at": "2026-08-19T08:30:01.27935+00:00",
+   "last_at": "2026-08-19T21:15:01.669093+00:00",
+   "max_minutes_since_last_scan": 390,
+   "rows": 4
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-19",
+   "first_at": "2026-08-19T08:30:01.388528+00:00",
+   "last_at": "2026-08-19T21:15:01.754195+00:00",
+   "max_minutes_since_last_scan": 390,
+   "rows": 4
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-19",
+   "first_at": "2026-08-19T08:30:01.67871+00:00",
+   "last_at": "2026-08-19T21:15:01.891522+00:00",
+   "max_minutes_since_last_scan": 390,
+   "rows": 4
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-19",
+   "first_at": "2026-08-19T08:30:01.473633+00:00",
+   "last_at": "2026-08-19T21:15:01.805266+00:00",
+   "max_minutes_since_last_scan": 390,
+   "rows": 4
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-20",
+   "first_at": "2026-08-20T22:35:02.368775+00:00",
+   "last_at": "2026-08-20T22:45:01.942432+00:00",
+   "max_minutes_since_last_scan": 405,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-20",
+   "first_at": "2026-08-20T22:35:02.066058+00:00",
+   "last_at": "2026-08-20T22:45:01.781173+00:00",
+   "max_minutes_since_last_scan": 405,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-20",
+   "first_at": "2026-08-20T22:35:02.184198+00:00",
+   "last_at": "2026-08-20T22:45:01.842085+00:00",
+   "max_minutes_since_last_scan": 405,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-20",
+   "first_at": "2026-08-20T22:35:02.499144+00:00",
+   "last_at": "2026-08-20T22:45:01.987968+00:00",
+   "max_minutes_since_last_scan": 405,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-20",
+   "first_at": "2026-08-20T22:35:02.314776+00:00",
+   "last_at": "2026-08-20T22:45:01.889932+00:00",
+   "max_minutes_since_last_scan": 405,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-21",
+   "first_at": "2026-08-21T23:05:02.070746+00:00",
+   "last_at": "2026-08-21T23:15:01.611077+00:00",
+   "max_minutes_since_last_scan": 270,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-21",
+   "first_at": "2026-08-21T23:05:01.9182+00:00",
+   "last_at": "2026-08-21T23:15:01.430783+00:00",
+   "max_minutes_since_last_scan": 270,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-21",
+   "first_at": "2026-08-21T23:05:01.661782+00:00",
+   "last_at": "2026-08-21T23:15:01.355564+00:00",
+   "max_minutes_since_last_scan": 270,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-21",
+   "first_at": "2026-08-21T23:05:02.121964+00:00",
+   "last_at": "2026-08-21T23:15:01.655158+00:00",
+   "max_minutes_since_last_scan": 270,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-21",
+   "first_at": "2026-08-21T23:05:02.013109+00:00",
+   "last_at": "2026-08-21T23:15:01.512589+00:00",
+   "max_minutes_since_last_scan": 270,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-22",
+   "first_at": "2026-08-22T22:35:02.229787+00:00",
+   "last_at": "2026-08-22T22:45:02.747437+00:00",
+   "max_minutes_since_last_scan": 585,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-22",
+   "first_at": "2026-08-22T22:35:02.052561+00:00",
+   "last_at": "2026-08-22T22:45:02.380485+00:00",
+   "max_minutes_since_last_scan": 585,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-22",
+   "first_at": "2026-08-22T22:35:01.834933+00:00",
+   "last_at": "2026-08-22T22:45:02.227049+00:00",
+   "max_minutes_since_last_scan": 585,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-22",
+   "first_at": "2026-08-22T22:35:02.312906+00:00",
+   "last_at": "2026-08-22T22:45:02.799419+00:00",
+   "max_minutes_since_last_scan": 585,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-22",
+   "first_at": "2026-08-22T22:35:02.173679+00:00",
+   "last_at": "2026-08-22T22:45:02.682117+00:00",
+   "max_minutes_since_last_scan": 585,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-23",
+   "first_at": "2026-08-23T12:55:02.113233+00:00",
+   "last_at": "2026-08-23T13:00:02.390563+00:00",
+   "max_minutes_since_last_scan": 840,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-23",
+   "first_at": "2026-08-23T12:55:01.853144+00:00",
+   "last_at": "2026-08-23T13:00:02.230475+00:00",
+   "max_minutes_since_last_scan": 840,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-23",
+   "first_at": "2026-08-23T12:55:01.656207+00:00",
+   "last_at": "2026-08-23T13:00:02.141792+00:00",
+   "max_minutes_since_last_scan": 840,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-23",
+   "first_at": "2026-08-23T12:55:02.162597+00:00",
+   "last_at": "2026-08-23T13:00:02.466407+00:00",
+   "max_minutes_since_last_scan": 840,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-23",
+   "first_at": "2026-08-23T12:55:01.956745+00:00",
+   "last_at": "2026-08-23T13:00:02.312029+00:00",
+   "max_minutes_since_last_scan": 840,
+   "rows": 2
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-24",
+   "first_at": "2026-08-24T08:35:49.011502+00:00",
+   "last_at": "2026-08-24T08:45:02.666066+00:00",
+   "max_minutes_since_last_scan": 495,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-24",
+   "first_at": "2026-08-24T08:35:48.814965+00:00",
+   "last_at": "2026-08-24T08:45:02.466377+00:00",
+   "max_minutes_since_last_scan": 495,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-24",
+   "first_at": "2026-08-24T08:35:48.605248+00:00",
+   "last_at": "2026-08-24T08:45:02.39206+00:00",
+   "max_minutes_since_last_scan": 495,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-24",
+   "first_at": "2026-08-24T08:35:49.059119+00:00",
+   "last_at": "2026-08-24T08:45:02.727617+00:00",
+   "max_minutes_since_last_scan": 495,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-24",
+   "first_at": "2026-08-24T08:35:48.908719+00:00",
+   "last_at": "2026-08-24T08:45:02.561343+00:00",
+   "max_minutes_since_last_scan": 495,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-26",
+   "first_at": "2026-08-26T16:05:04.872022+00:00",
+   "last_at": "2026-08-26T16:45:01.623063+00:00",
+   "max_minutes_since_last_scan": 150,
+   "rows": 5
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-26",
+   "first_at": "2026-08-26T16:05:04.639688+00:00",
+   "last_at": "2026-08-26T16:45:01.364205+00:00",
+   "max_minutes_since_last_scan": 150,
+   "rows": 5
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-26",
+   "first_at": "2026-08-26T16:05:04.308421+00:00",
+   "last_at": "2026-08-26T16:45:01.294305+00:00",
+   "max_minutes_since_last_scan": 150,
+   "rows": 5
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-26",
+   "first_at": "2026-08-26T16:05:04.937949+00:00",
+   "last_at": "2026-08-26T16:45:01.682135+00:00",
+   "max_minutes_since_last_scan": 150,
+   "rows": 5
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-26",
+   "first_at": "2026-08-26T16:05:04.776246+00:00",
+   "last_at": "2026-08-26T16:45:01.571739+00:00",
+   "max_minutes_since_last_scan": 150,
+   "rows": 5
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-08-27",
+   "first_at": "2026-08-27T09:50:01.854189+00:00",
+   "last_at": "2026-08-27T10:00:03.033809+00:00",
+   "max_minutes_since_last_scan": 840,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-08-27",
+   "first_at": "2026-08-27T09:50:01.554091+00:00",
+   "last_at": "2026-08-27T10:00:02.905106+00:00",
+   "max_minutes_since_last_scan": 840,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-08-27",
+   "first_at": "2026-08-27T09:50:01.379743+00:00",
+   "last_at": "2026-08-27T10:00:02.842246+00:00",
+   "max_minutes_since_last_scan": 840,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-08-27",
+   "first_at": "2026-08-27T09:50:01.961301+00:00",
+   "last_at": "2026-08-27T10:00:03.094964+00:00",
+   "max_minutes_since_last_scan": 840,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-08-27",
+   "first_at": "2026-08-27T09:50:01.721727+00:00",
+   "last_at": "2026-08-27T10:00:02.953238+00:00",
+   "max_minutes_since_last_scan": 840,
+   "rows": 3
+  },
+  {
+   "algorithm_id": "1ebdce3d-4ab9-4e30-b5d3-075942b7cf69",
+   "day": "2026-10-19",
+   "first_at": "2026-10-19T12:30:03.519861+00:00",
+   "last_at": "2026-10-19T12:30:03.519861+00:00",
+   "max_minutes_since_last_scan": 8055,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "52e911a6-b4ed-4507-b0a3-5414e40ec16c",
+   "day": "2026-10-19",
+   "first_at": "2026-10-19T12:30:03.195123+00:00",
+   "last_at": "2026-10-19T12:30:03.195123+00:00",
+   "max_minutes_since_last_scan": 8055,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "6cea13b6-86fb-41f6-9f2c-6bef47541a6a",
+   "day": "2026-10-19",
+   "first_at": "2026-10-19T12:30:03.320004+00:00",
+   "last_at": "2026-10-19T12:30:03.320004+00:00",
+   "max_minutes_since_last_scan": 8055,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "824b6e40-042a-49fa-8d80-61e1e92f6d79",
+   "day": "2026-10-19",
+   "first_at": "2026-10-19T12:30:03.637106+00:00",
+   "last_at": "2026-10-19T12:30:03.637106+00:00",
+   "max_minutes_since_last_scan": 8055,
+   "rows": 1
+  },
+  {
+   "algorithm_id": "f4b56c3a-ff61-4233-a6da-224b39e1668a",
+   "day": "2026-10-19",
+   "first_at": "2026-10-19T12:30:03.396632+00:00",
+   "last_at": "2026-10-19T12:30:03.396632+00:00",
+   "max_minutes_since_last_scan": 8055,
+   "rows": 1
+  }
+ ],
+ "source": "The five deployed algorithms' paper record at the pause: algorithms (5 rows), paper_positions (every row, all columns but user_id), activity_log (trade events in full; the 15 error rows as their first 95 characters, length and sha256; scan_overdue as daily counts; scan_started, scan_completed and signal_no_action as daily counts and totals; and a sha256 over every activity_log row of the five up to read_at). One read-only query through the Supabase MCP at read_at, after the decision-0012 pause of 2026-12-21T15:16:21Z; the file is the query's single jsonb value, written by script with sorted keys and this field added, not retyped."
+}

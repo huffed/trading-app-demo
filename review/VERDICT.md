@@ -111,6 +111,11 @@ The operator answered all five on 15 December (second message). The answers are 
   - **The two ARB algorithms stay active until their positions close** by the engine's own rules. Each is then paused on the operator's word. If one opens again first, the wait starts again.
 - **This file lands on `dev` after the pause.** The operator confirmed the reading of §7.
 
+**Addition, 21 December: all five are paused.**
+- The ARB pair was paused on the operator's word of 21 December, at 15:16:21 UTC, by one decision-0012 statement. Neither had opened a position since its stop of 16 December.
+- The record is pinned, and the forward test is reported once more: it ends at 19 bets, below its first checkpoint, and decides nothing (§6, addition of 21 December).
+- This file now goes to `dev`, alone, as a docs PR (§7, addition of 21 December).
+
 ---
 
 ## 2. Critical and High findings of 01, 04 and 05, and their state today
@@ -415,6 +420,51 @@ None gets worse, so the statement was run.
 - The heartbeat's `stale_count` is 0 (status `idle`), so the healthchecks.io ping and `deploy.sh`'s check pass.
 - Then the record is pinned and the forward test reported once more.
 
+**Addition, 21 December: the ARB pair paused, so all five are paused; the record pinned** (§1, addition of 21 December). The operator authorised question 1 of 17 December as written: one decision-0012 statement, `status = 'paused'` on the two ARB algorithms, guarded against an open position. The operator's expectation: 2 rows if both are flat, 1 if one holds a position, no statement if both do; stop on any other count.
+
+**State read at 15:16:01 UTC:**
+- the ARB pair `active`, `live_trading_enabled` false, **no open position**;
+- neither had opened a position since 4 December at 22:00 UTC, and both had closed at their stops on 16 December;
+- since the read of 17 December at 13:45 UTC: 391 scans each, every one `signal_no_action`; no open, close, halt, auto-pause, `scan_overdue` or error row; no watchlist row auto-paused;
+- the other three `paused` since 17 December.
+
+So I expected 2 rows.
+
+**The statement and its rows.**
+- `update algorithms a set status = 'paused' where a.id in ('1ebdce3d-4ab9-4e30-b5d3-075942b7cf69','f4b56c3a-ff61-4233-a6da-224b39e1668a') and a.status = 'active' and not exists (select 1 from paper_positions p where p.algorithm_id = a.id and p.status = 'open') returning a.id, a.status, a.live_trading_enabled, a.updated_at;`
+- Expected 2; **returned 2**, each `paused`, `live_trading_enabled` false, `updated_at` 2026-12-21 15:16:21.344203Z:
+  - `f4b56c3a-ff61-4233-a6da-224b39e1668a` (ARB25+DailyBias);
+  - `1ebdce3d-4ab9-4e30-b5d3-075942b7cf69` (ARB+DailyBias).
+- It ran between the 15:15 scan and the 15:20 manage tick. Saturday's window did not run, and no deploy was in progress (the operator).
+- **The ledger row is `2026-12-21T15:16:21Z`** in `docs/decisions/deploys.md`.
+
+**The next ticks, read from the database.**
+- No algorithm in the table is `active`.
+- The manage ticks at 15:20:02 and 15:25:03 UTC wrote `cron_idle` (`{"cron": "manage", "active_algos": 0}`), and no `manage_tick`.
+- The scan at 15:30:02Z wrote `cron_idle` (`{"cron": "scan", "active_algos": 0}`), and the manage tick at 15:30:02Z another.
+- No `scan_overdue` row. The heartbeat selects active algorithms only, so its stale count is 0. Its response (`idle`) is not stored in the database and was not read; nor were the dead-man's runs or `deploy.sh`.
+
+**The record, pinned:** `review/inputs/paper-record-2026-12-21.json`, 173,285 bytes, sha256 `b6df460ce70a89d4ecb43ff9b104f2d490720038c9943141ed6f463f156f4ded`, with its manifest beside it.
+- **How it was made:** one read-only query at 15:18:47 UTC, after the pause. The file is that query's single value, written by script with its keys sorted, not retyped.
+- **What it holds:**
+  - the five algorithms' rows;
+  - all 27 positions, every column but `user_id`. All are closed: 23 at the stop and 4 at the target, for −$6,656.39 realized;
+  - the 81 trade events in full;
+  - the 15 error rows of 21 August (OANDA's 520 pages, about 193 KB each) as their first 95 characters, their length and a hash;
+  - the 575 `scan_overdue` rows (30 June to 19 October) as daily counts;
+  - the 178,000 routine scan rows as daily counts and totals;
+  - a sha256 over all 178,680 activity rows of the five, computed in the database (`2edd98c4b1bf…`), with its recipe, so the full set can be checked against a backup.
+- No position was closed at the pause, so none is left out of the statistics.
+- **What it answers that was not read before:** which route closed the positions. The scans' own counts record 27 opens and 3 closes. All 27 exits were stops or targets, and none `manual`, so the manage tick made the other 24 closes, including the ARB pair's on 16 December.
+
+**The forward test, once more** (`pnpm exec tsx review/scripts/r1-forward.ts review/inputs/paper-record-2026-12-21.json review/results/r1-forward-2026-12-21.json`, exit 0). The script now re-hashes the pin against its manifest, and its run of 14 December still reproduces.
+- 27 trades, **19 bets**: one more than on 14 December, the ARB pair of 4 December, at −1.08 R with swap A.
+- Mean R per bet: **−0.377** with swap A, −0.348 swap-free. Per trade: −0.613.
+- The probability of a mean this low under the backtest is **0.095**. The line at a checkpoint is 0.0125, and the first checkpoint, 25 bets, is now never reached.
+- The one-sided 98.75% lower bound of the paper mean is −1.27.
+- Power to see the backtest's 0.256 is 0.18 at 25 bets; 80% needs about 279.
+- **It decides nothing,** as §6 expected. The record ends here as parity evidence.
+
 ---
 
 ## 7. The fence after the verdict
@@ -480,6 +530,12 @@ They may change after the verdict, with the fence's marker in the PR title. Chan
 **Addition, 17 December:**
 - The operator confirmed the reading above: this file lands on `dev` after the pause.
 - Three of the five were paused on 17 December. Until the ARB pair is paused, "a file the five execute" still means the whole closed list: the two active algorithms run the same engine (§6, addition of 17 December).
+
+**Addition, 21 December:**
+- **All five are paused** (§6, addition of 21 December; ledger row `2026-12-21T15:16:21Z`). By this section's own terms, the closed list above is no longer closed for the record's sake: nothing runs the five now.
+- **The crons still run the engine's routes.** The scan and manage routes write `cron_idle`, and `deploy.sh` still checks their ticks. A change to those routes is still checked at its deploy.
+- **Decision 0015's CI fence and the hook-level fence stand as they are.**
+- **This file now goes to `dev` alone,** as a docs PR (07 §10, item 1).
 
 ---
 

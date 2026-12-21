@@ -14,8 +14,10 @@
  * Checkpoints and what changes the verdict are pre-registered in 06-improvements.md §F; this script reports
  * the state at today's n.
  * Reproduce: pnpm exec tsx review/scripts/r1-forward.ts   → review/results/r1-forward.json
+ * At the pause (21 December, 27 trades): pnpm exec tsx review/scripts/r1-forward.ts review/inputs/paper-record-2026-12-21.json review/results/r1-forward-2026-12-21.json
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import type { BacktestTrade } from "../../src/lib/market-data/types";
 import { bootstrapStatBlock } from "../../src/lib/stats/bootstrap";
 import { rollovers, SWAP_FRACTION } from "./lib/ftmo";
@@ -68,7 +70,20 @@ function blockMeans(xs: number[], n: number, block: number, iters: number, seed:
 }
 
 async function main(): Promise<void> {
-  const paper = (JSON.parse(readFileSync("review/inputs/paper-record-2026-12-14.json", "utf-8")) as { rows: PaperRow[] }).rows;
+  // 21 December: the input and output are arguments; with none, the run of 14 December is reproduced as before.
+  // A pin with a manifest beside it (paper-record-2026-12-21 on) is re-hashed against it on load.
+  const inPath = process.argv[2] ?? "review/inputs/paper-record-2026-12-14.json";
+  const outPath = process.argv[3] ?? "review/results/r1-forward.json";
+  const manifestPath = inPath.replace(/\.json$/, ".manifest.json");
+  if (existsSync(manifestPath)) {
+    const want = (JSON.parse(readFileSync(manifestPath, "utf-8")) as { sha256: string }).sha256;
+    const got = createHash("sha256").update(readFileSync(inPath)).digest("hex");
+    if (got !== want) {
+      throw new Error(`${inPath}: sha256 ${got} does not match its manifest (${want})`);
+    }
+  }
+  const doc = JSON.parse(readFileSync(inPath, "utf-8")) as { rows?: PaperRow[]; positions?: PaperRow[] };
+  const paper = (doc.rows ?? doc.positions ?? []).filter((p) => p.closed_at !== null);
   const labelOf = new Map<string, string>(ACTIVE.map((a) => [a.id, a.label]));
   const scored = paper
     .map((p) => {
@@ -135,7 +150,7 @@ async function main(): Promise<void> {
     power_at_each_checkpoint: Object.fromEntries([25, 50, 100, 200].map((c) => [c, powerOneSided(mean(ref), sd(ref), c)])),
     generated_at: new Date().toISOString(),
   };
-  writeFileSync("review/results/r1-forward.json", JSON.stringify(out, null, 1));
+  writeFileSync(outPath, JSON.stringify({ input: inPath, ...out }, null, 1));
   console.log(JSON.stringify({ ...out, bet_list: undefined }, null, 1));
 }
 
