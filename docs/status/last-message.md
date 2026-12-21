@@ -1,14 +1,9 @@
-**D2's second review found a High: my claim that no other deleted results file is cited was false again.**
-- I kept one robustness file because ROADMAP quotes figures only it holds. By that same test, two files D2 deleted are cited:
-  - `augmented-variant-results.json`: ROADMAP:492 quotes its Sharpe +50.5 % and max-DD −29.6 %, and the E2.7.5 verdict note quotes its stored 6.65 % drawdown;
-  - `feature-veto-validate-results.json`: ROADMAP:1241 quotes its 8 of 10 features and +49 %.
-
-  No kept file holds those figures.
-- **The fix:** both are being restored. Every results file D2 still deletes is now checked against the same figure-quote test, one by one, with the evidence listed.
-- **The Medium:** D-68 adds the files kept only through directory, glob or wrong-name citations.
-- **The Lows:** two wording fixes.
-
-The next review of D2 is the last the rules allow. If it finds a Critical or High, I stop and ask you.
+**D2's second fixes are committed (`6ff3ea4`), and its last review is running.**
+- **Three results files are restored by the figure test:** the two the review named, and the per-candidate passers list. ROADMAP quotes a name from it that no other kept file holds.
+- **The other ten deletions** were each checked against that test and stay deleted, with the evidence listed in D-68: a failed run's log, four Layer A outputs nothing quotes, and five robustness files whose quoted figures the kept aggregates hold.
+- **D-68** now reads 10 data files deleted, 60 kept and 8 notes kept, and names every file kept through a non-plain citation.
+- **A correction:** the builder wrote that the retraction note was kept "on the operator's word". I restored it, not you, so the row now says so.
+- **Checks:** `make check` passed, and the closure check exits 0.
 
 B6a's last fixes are still being made.
 
@@ -26,4 +21,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: D2's second fixes and its last review, B6a's last fixes and their review.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: D2's last review, then its push and PR; B6a's last fixes and their review.
