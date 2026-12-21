@@ -1,6 +1,10 @@
-**D3's third docs fix is committed (`3a24e58`), and its review is running.** It annotates in place every count the deletion changed, after one sweep of the three docs: `AlgoRow` 13 → 12, `Algo*` types 22 → 21, `any` suppressions 13 → 12, `select("*")` 24 → 21, and the rest. It also completes D-64 and names the inline money renderings beside the four formatters. Counts the deletion did not change are left as they are. If this review finds only more stale counts, they go into one DEBT row.
+**D2's first review found no Critical or High.** It confirmed the right 41 scripts are gone, that nothing left reads or starts them, and that the emptied checked-scripts list still works.
+- **One Medium, a claim of mine corrected:** one deleted results file is cited by a kept note, through a shortened name (`Search_XAU_USD_...json`) that a search by exact name missed. So "9 results files that nothing cites", in the commit and in my last message, was false. The file is being restored, and the kept docs searched for other shortened citations.
+- **Your rule, which I applied too widely:** I wrote "as your rule says" while also keeping six robustness results files that only other JSON files point at, and that nothing opens. Your rule keeps a results file only if the verdict or a doc that stays cites it, so those six now go unless a doc names them. Three results files that a fenced deploy script reads by glob stay, because a file goes only after what reads it.
+- **The Lows:** D-68's counts, a false sentence in MODERNISATION E10, D-65 and D-67's lists, and stale wording in DEV_SETUP §7 and the checked-scripts header.
+- **A clash to handle at merge:** whichever of D2 and D3 merges second updates D-65 and D-68, since D3 deletes the robustness card they mention. The conflict is in DEBT rows only.
 
-D2's review and B6a's second fixes are still running.
+The fixes get `make check` and one review of their diff. D3's docs review and B6a's second fixes are still running.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -15,4 +19,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: the D3 and D2 reviews, B6a's second fixes and their review.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: D2's fixes and their review, D3's docs review, B6a's second fixes and their review.
