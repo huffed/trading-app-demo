@@ -1,18 +1,23 @@
-**D3's first part is committed (`84f8bd6`, not pushed), and its review is running.**
-- **What it deletes:** 37 files, about 5,100 lines net. These are the trades, performance and backtest pages, the M1, eligibility and search tabs of Reports, their components, hooks and actions, and three nav entries.
-- **Checks passed:**
-  - `make check`;
-  - `make backtest`: golden MATCH, 39 and 17 trades;
-  - the build, run as CI runs it;
-  - the closure check against `dev`: exit 0, it touches no file the five execute.
-- **The ESLint warning budget** ratchets from 166 to 161.
-- **What stays:**
-  - the closed middleware route lists, with the callback list kept the same as them (D-62);
-  - the tables;
-  - files only tests now read (D-64).
-- **The journal and validate pages stayed:** the Bash guard refuses removing a file under a `[param]` folder of `src/app`. Neither the builder nor I tried another route around it. Five files are affected (D-63), and question 8 asks you about them.
+**D3's first review found no Critical or High.** It confirmed that no file of the deleted pages has a reader left, that the code edits remove only what belonged to those pages, and that no closed or fenced file is touched.
+- **One Medium:** DEBT D-11 and MODERNISATION E5 still count duplicate helpers that D3 deleted.
+- **Six Lows**, all in the docs:
+  - a chart dependency with no importer;
+  - chart code that only the deleted backtest page could reach;
+  - step names the docs do not define;
+  - two false lines in PROJECT_CONTEXT;
+  - an unused CSV parser that D-10 marks "keep";
+  - stale references.
+- **All are being fixed now,** as docs only. The commit then gets one review.
 
-B6a's fixes are still being built.
+**B6a's fixes are committed (`15afc70`).**
+- The three Mediums and the one-line Lows have tests. `make check` passed: 187 files, 4579 passed, 32 expected fail.
+- The fixed code's test values contain no FTMO or B18 figure; I checked them against 07 again.
+- The one review of that diff is running.
+
+**D2 has started:** deleting the research scripts that P7 marks for deletion and that are unfenced, with their two runners and checked-script rows, on `feat/e-d2-research-scripts` from `dev`.
+- Results files go with their script unless the verdict or a doc that stays cites them, as you said. The kept ones are listed in the PR.
+- The spec notes do not move.
+- It needs nothing from you.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -26,8 +31,5 @@ BLOCKED ON YOU
 6. B4's third review, the last the rules allow, found two Highs in the closure check and none in B4's code: how shall I go on?
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
-   Recommended: yes. Run this in your own terminal, not in a Claude session; it stages the deletions in D3's worktree and changes nothing else:
-   `cd ~/Documents/trading-app/wt/d3 && git --literal-pathspecs rm -q -- 'src/app/(dashboard)/journal/[entryId]/page.tsx' 'src/app/(dashboard)/algorithms/[algoId]/validate/actions.ts' 'src/app/(dashboard)/algorithms/[algoId]/validate/axis-mapper.ts' 'src/app/(dashboard)/algorithms/[algoId]/validate/page.tsx' 'src/app/(dashboard)/algorithms/[algoId]/validate/types.ts'`
-   I then delete the rest of the journal and the validate page in the same branch (their other files, components, hooks, nav entry and the detail page's Validate link). That commit gets one review. The guard stays as it is.
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: D3's review, B6a's fixes and their review.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: D3's docs fixes and their review, B6a's fix review, D2.
