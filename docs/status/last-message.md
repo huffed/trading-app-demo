@@ -1,10 +1,4 @@
-**The review of D3's second docs fix found no Critical or High.** It confirmed all seven items done, and your text in D-11 and P13 byte-identical to `dev`'s. It found:
-- **one Medium:** counts elsewhere in the same docs that the deletion made stale and that now contradict the annotated ones, for example 13 `AlgoRow` in E6 against 12 in CODE_QUALITY;
-- **six Lows:** line maps, unread exports, and how firmly D-64 states steps the plan does not name.
-
-They are being fixed now, with one sweep for any other count the deletion changed.
-
-**To stop this loop:** if the next review of D3's docs finds only more stale counts, I will put them in one DEBT row ("counts written before D3") rather than start another edit round.
+**D3's third docs fix is committed (`3a24e58`), and its review is running.** It annotates in place every count the deletion changed, after one sweep of the three docs: `AlgoRow` 13 → 12, `Algo*` types 22 → 21, `any` suppressions 13 → 12, `select("*")` 24 → 21, and the rest. It also completes D-64 and names the inline money renderings beside the four formatters. Counts the deletion did not change are left as they are. If this review finds only more stale counts, they go into one DEBT row.
 
 D2's review and B6a's second fixes are still running.
 
@@ -21,4 +15,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: D3's third docs fix and its review, D2's review, B6a's second fixes and their review.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: the D3 and D2 reviews, B6a's second fixes and their review.
