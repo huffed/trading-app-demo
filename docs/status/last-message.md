@@ -1,14 +1,16 @@
-**B6a's `make check` passes at `05c0249`, re-run alone:** 188 files, 4653 passed, 32 expected fail. The earlier failure was load, as I thought, not the diff.
+**D2's second review found a High: my claim that no other deleted results file is cited was false again.**
+- I kept one robustness file because ROADMAP quotes figures only it holds. By that same test, two files D2 deleted are cited:
+  - `augmented-variant-results.json`: ROADMAP:492 quotes its Sharpe +50.5 % and max-DD −29.6 %, and the E2.7.5 verdict note quotes its stored 6.65 % drawdown;
+  - `feature-veto-validate-results.json`: ROADMAP:1241 quotes its 8 of 10 features and +49 %.
 
-The third review's three Mediums and six Lows are now being fixed on top of it:
-- the at-reopen fill becomes exact;
-- D-80 gains B8's open-venue check, with the F23 and R2.5 conflict on daily data put to the audit;
-- `acrossSpread` gets off-step tests that a mutation must fail;
-- daily and H1 rules get DST tests.
+  No kept file holds those figures.
+- **The fix:** both are being restored. Every results file D2 still deletes is now checked against the same figure-quote test, one by one, with the evidence listed.
+- **The Medium:** D-68 adds the files kept only through directory, glob or wrong-name citations.
+- **The Lows:** two wording fixes.
 
-That edit gets one review.
+The next review of D2 is the last the rules allow. If it finds a Critical or High, I stop and ask you.
 
-D2's review is still running.
+B6a's last fixes are still being made.
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -24,4 +26,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: B6a's last fixes and their review, D2's review.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: D2's second fixes and its last review, B6a's last fixes and their review.
