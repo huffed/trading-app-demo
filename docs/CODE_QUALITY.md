@@ -113,7 +113,7 @@ Target root layout used in the "proposed" column (defined fully in `CONVENTIONS.
 | `cohort/broker-health.ts`, `broker-spread-sample.ts` | `execution/broker-health.ts`, `feed/spread-sample.ts` | | safe-move |
 | `brokers/` | `execution/brokers/`; `brokers/types.ts BrokerConnection` → `BrokerCredentials` (duplicates `src/types/broker.ts:5` with a different shape); fold the 12-line `metaapi-base.ts` into `metaapi.ts` | | restructure |
 | `strategies/templates.ts`, `selector.ts`; `validators/trading-profile.ts` | delete | zero importers; CLAUDE.md still cites the selector | restructure |
-| `performance/strategy-matrix.ts` (`StrategyMatrixRow`) | `reporting/algorithm-matrix.ts` (`AlgorithmMatrixRow`) | rows are per algorithm — glossary | safe-rename |
+| `performance/strategy-matrix.ts` (`StrategyMatrixRow`) | `reporting/algorithm-matrix.ts` (`AlgorithmMatrixRow`) | rows are per algorithm — glossary | none: deleted in Phase E D3 with the performance page |
 | `content/tips.ts`, `tour-steps.ts` | `src/components/onboarding/content/` | UI copy | safe-move |
 | `constants/markets.ts` (646) | split `feed/instrument-catalog.ts` + `sizing/lots.ts` (`riskToLots`, `notionalInUsd`, `pnlInUsd`, `clampLotsToConstraints`, `priceDeltaForRule`, `ruleAsPctOfEntry`) + `frontend/quantity-units.ts` | catalog and lot-sizing math in one file | restructure |
 | `constants/prop-firm.ts`; `constants/{algorithm,journal,nav}.ts`; `constants/defaults.ts` | `risk/prop-firm-presets.ts`; `frontend/labels/*`, `frontend/nav.ts`; `research/backtest/defaults.ts` | | safe-move |
@@ -135,11 +135,11 @@ Target root layout used in the "proposed" column (defined fully in `CONVENTIONS.
 | `src/lib/market-data/types.ts:26` | `BacktestExitReason` = `stop_loss_hit`, `take_profit_hit`, `signal_exit`, `stagnant_exit`, `force_close` | merge into `ExitReason` (+ `force_close`) | two vocabularies for one concept; its comment "mirrors paper_positions.exit_reason" is false | restructure |
 | `src/types/activity.ts:1` | `ActivityEventType` (25 members) | regenerate from the migration list; add `alpha_decay_tick` (in the DB CHECK, emitted by `api/cron/alpha-decay/route.ts:41`, absent from the union); type `logActivity(event_type: ActivityEventType)` | `logActivity` takes `string` (`scan/helpers.ts:185`) so the union is unenforced; the code emits `drift_warn` (`engine.ts:260`), `dll_warning` (`daily-halt.ts:182`), `broker_realized_synced` (`broker-truth-sync.ts:81`), `live_order_close_failed` (`flatten.ts:126`) which are in no CHECK; `drift-summary.ts:222` queries `drift_warn`, which cannot exist | restructure |
 | `scan/exit-trigger.ts:44` | `checkExitTrigger(): string ∣ null` | `exitReasonFor(): ExitReason ∣ null` | returns an untyped string that flows into the DB column | safe-rename + type |
-| 13 sites: `api/cron/scan-active-algorithms/route.ts:30`, `api/cron/reconcile-broker-positions/route.ts:40`, `scan/broker-truth-sync.ts:114`, `algo-search/walk-forward-opt.ts:161`, `algo-search/state.ts:131`, `cohort/alpha-decay.ts:225`, `cohort/m1-evidence.ts:105`, `cohort/drift-summary.ts:96`, `cohort/quarterly-cycle.ts:110`, `cohort/broker-health.ts:124`, `cohort/live-mirror-eligibility.ts:63`, `performance/strategy-matrix.ts:40`, `(dashboard)/algorithms/ftmo-compliance-actions.ts:16` | `AlgoRow` ×13, each a different `Pick` | one exported `AlgorithmRow = Tables<"algorithms">` in `persistence/row-mappers.ts`; `Pick<AlgorithmRow, …>` per site | 13 ad-hoc duplicates of `Algorithm`; glossary | restructure |
+| 13 sites: `api/cron/scan-active-algorithms/route.ts:30`, `api/cron/reconcile-broker-positions/route.ts:40`, `scan/broker-truth-sync.ts:114`, `algo-search/walk-forward-opt.ts:161`, `algo-search/state.ts:131`, `cohort/alpha-decay.ts:225`, `cohort/m1-evidence.ts:105`, `cohort/drift-summary.ts:96`, `cohort/quarterly-cycle.ts:110`, `cohort/broker-health.ts:124`, `cohort/live-mirror-eligibility.ts:63`, `performance/strategy-matrix.ts:40` (deleted in Phase E D3), `(dashboard)/algorithms/ftmo-compliance-actions.ts:16` | `AlgoRow` ×13, each a different `Pick` | one exported `AlgorithmRow = Tables<"algorithms">` in `persistence/row-mappers.ts`; `Pick<AlgorithmRow, …>` per site | 13 ad-hoc duplicates of `Algorithm`; glossary | restructure |
 | `scan/engine.ts:48` + `scan/engine-process-ticker.ts:19` | `AlgorithmWithWatchlist` ×2, identical, unexported | export once as `AlgorithmForScan` | duplicate interface | safe-move |
 | `scan/entry-open.ts:48`, `scan/engine-position-mgmt.ts:29`, `scan/manage.ts:55` | `AlgoContext`, `AlgoForPositionMgmt`, `AlgoForManage` | `AlgorithmEntryView`, `AlgorithmForManage` (fold the third in) | glossary + abbreviation + three projections for two callers | restructure |
 | `cohort/live-mirror-eligibility.ts:43`, `cohort/drift-summary.ts:35`, `cohort/engine-activity.ts:21`, `algo-search/criteria.ts:262-277`, `algo-search/per-regime-sweep.ts:118`, `(dashboard)/portfolios/correlation-actions.ts:16`, `cohort/m1-baseline.ts:28`, `cohort/m1-evidence.ts:47` | `AlgoEligibility`, `AlgoDriftStatus`, `AlgoActivity`, `AlgoClassForGate` (+`classifyAlgoForGate`), `AlgoForSweep`, `AlgoSummary`, `M1AlgoBaseline`, `M1AlgoProgress` | `Algorithm…` | glossary: `algo` never in a type | safe-rename |
-| `src/app/(dashboard)/algorithms/[algoId]/`; `src/hooks/use-algo-trades.ts:9`; `use-algo-search-state.ts:13`; 8 `components/algorithms/algo-*.tsx`; `api/admin/flatten-algo/` | `[algoId]`; `useAlgoTrades`; `useAlgoSearchState`; `Algo*`; `flatten-algo` | `[algorithmId]`; `useBacktestTrades` (it returns `getBacktestTradesAction` data); `useSearchState`; `Algorithm*`; `flatten-algorithm` | glossary in URLs, hooks, components, routes | safe-rename |
+| `src/app/(dashboard)/algorithms/[algoId]/`; `src/hooks/use-algo-trades.ts:9`; `use-algo-search-state.ts:13` (both hooks deleted in Phase E D3); 8 `components/algorithms/algo-*.tsx`; `api/admin/flatten-algo/` | `[algoId]`; `useAlgoTrades`; `useAlgoSearchState`; `Algo*`; `flatten-algo` | `[algorithmId]`; `useBacktestTrades` (it returns `getBacktestTradesAction` data); `useSearchState`; `Algorithm*`; `flatten-algorithm` | glossary in URLs, hooks, components, routes | safe-rename |
 | `scan/helpers.ts:155`; `constants/markets.ts:251,260,330,358,401,425,433,566,630,637`; `prop-firm-backtest.ts:114,373,509,563`; `economic-calendar.ts:65,196`; `utils/pnl.ts:230`; `market-data/types.ts:2`; `utils/analytics.ts:44,255` | `symbol` parameters and fields outside `lib/brokers` (265 occurrences) | `ticker` | glossary: `symbol` is the broker-side name | safe-rename |
 | `prices.ts:46`, `oanda.ts:105`, `twelve-data.ts:141`, `yahoo-finance.ts:60`, `alpha-vantage.ts:47` | `fetchDailyPrices` ×5 | `fetchBars`, `fetchOandaBars`, `fetchTwelveDataBars`, `fetchYahooBars`, `fetchAlphaVantageDailyBars` | five identical export names; the first takes an `interval` | safe-rename |
 | `price-cache.ts:211` | `_resetPriceCacheRowCopiesForTests` | test-only helper module | a test hook exported from a production module | safe-move |
@@ -168,7 +168,7 @@ Target root layout used in the "proposed" column (defined fully in `CONVENTIONS.
 | `utils/pnl.ts:9,14` | `setActiveCurrency` / `getActiveCurrency` (module globals shared across server requests) | explicit `DisplayCurrency` parameter | hidden global state in a lib util | restructure |
 | `brokers/types.ts:17` vs `src/types/broker.ts:5`; `brokers/metaapi-base.ts:6`; `strategies/templates.ts:19`; `validators/algorithm.ts:521` vs `types/algorithm.ts:794`; `stats/bootstrap.ts:112` vs `block-bootstrap-bars.ts:24`; `alpha-vantage.ts:12` vs `finnhub.ts:57` | `BrokerConnection` ×2 (13 vs 17 fields); `MetaApiRegion`, `RiskLevel`, `AlgorithmUpdate`, `BlockBootstrapOptions`, `lookupTickerName` ×2 each | `BrokerCredentials`; import from `src/types`; `AlgorithmUpdateInput`; `BlockBootstrapStatOptions` / `BarBlockBootstrapOptions`; `alphaVantageTickerName` / `finnhubTickerName` | same name, two shapes | safe-rename |
 | `market-data/types.ts:57` | `OpenPosition` | `SimOpenPosition` | collides with the `PaperPosition`/`BrokerPosition` family | safe-rename |
-| `performance/strategy-matrix.ts:17,132`; `types/strategy-stats.ts:37` | `StrategyMatrixRow`, `buildStrategyMatrix`, `StrategyStats` | `AlgorithmMatrixRow`, `buildAlgorithmMatrix`, `AlgorithmConditionStats` | glossary: strategy ≠ algorithm | safe-rename |
+| `performance/strategy-matrix.ts:17,132` (deleted in Phase E D3); `types/strategy-stats.ts:37` | `StrategyMatrixRow`, `buildStrategyMatrix`, `StrategyStats` | `AlgorithmMatrixRow`, `buildAlgorithmMatrix`, `AlgorithmConditionStats` | glossary: strategy ≠ algorithm | safe-rename |
 | `cohort/alpha-decay.ts:298`; `algo-search/walk-forward-opt.ts:402` | `evaluateAndApplyAlphaDecay`, `evaluateAndApplyWfo` | `runAlphaDecayCron`, `runWfoCron` | "evaluateAndApply" hides a DB write and a pause | safe-rename |
 | `features/types.ts:66`; `brokers/ctrader/messages.ts:29`; `ai/client.ts:3,11`; `scan/cron-idle.ts:38`; `scan/engine-process-ticker.ts:41` | `computeAllFeatures` (in a types file), `PT`, `getAIClient`/`AI_MODEL`, `pickHeartbeatUserId`, `processTicker` | move to `registry.ts`; `PAYLOAD_TYPES`; `getGroqClient`/`GROQ_MODEL`; `resolveOperatorUserId`; `scanTicker` | runtime in types; says nothing; unnamed provider; "pick"; "process" | safe-rename |
 | `scan/engine.ts:36` `ScanResult`, `scan/readiness-check.ts:54` `ReadinessReport`, `walk-forward.ts:35` `WalkForwardWindow`, `spread-gate.ts:33` `SpreadGateResult` | snake_case fields on types that mirror no DB row | camelCase | §1.4 | safe-rename |
@@ -191,7 +191,7 @@ Target root layout used in the "proposed" column (defined fully in `CONVENTIONS.
 | Feature keys | `f_volume_ratio_20`, `f_volume_z_score_50` (`features/volume.ts:53`) — `f_` + snake inside a camelCase codebase | keep (string keys into xgboost rows) and document |
 | File names | all `src` files kebab-case (only `database.types.ts`, generated); `scripts/canonical`: 6 files with dots and roadmap ids (`e2.15-l2-…`, `e27.5-…`) | kebab-case; roadmap id as a dotless prefix |
 | Test names | `<subject>.test.ts` beside the subject for 114 files; 19 tests with no same-named subject (§2.3) | `<subject>.test.ts` beside the subject; concern splits as `<subject>.<concern>.test.ts` |
-| `SupabaseClient` aliases | four private `type Supa…` aliases (`engine-activity.ts:86`, `live-mirror-eligibility.ts:168`, `strategy-matrix.ts:64`, `chart-markers.ts:9`), three of them `<any,any,any>` | one exported `DbClient` in `persistence/` |
+| `SupabaseClient` aliases | four private `type Supa…` aliases (`engine-activity.ts:86`, `live-mirror-eligibility.ts:168`, `strategy-matrix.ts:64` (deleted in Phase E D3), `chart-markers.ts:9`), three of them `<any,any,any>` | one exported `DbClient` in `persistence/` |
 
 ### 1.5 Glossary violations (CLAUDE.md "Domain Glossary" vs code)
 
@@ -199,7 +199,7 @@ Target root layout used in the "proposed" column (defined fully in `CONVENTIONS.
 |---|---|
 | `algo` only as a local variable | 13 `AlgoRow` + 9 other `Algo*` exported types; route segment `[algoId]`; hooks `useAlgoTrades`, `useAlgoSearchState`; 8 `algo-*.tsx` components; route `/api/admin/flatten-algo`; directory `algo-search/` |
 | `symbol` only inside `lib/brokers/*` | 265 occurrences outside it: `constants/markets.ts` (10 exported signatures), `scan/helpers.ts:155`, `prop-firm-backtest.ts`, `economic-calendar.ts:65,196`, `utils/pnl.ts:230`, every feed provider |
-| `Strategy` = template, `Algorithm` = instance | `StrategyMatrixRow`/`buildStrategyMatrix`/`StrategyStats` are per-algorithm |
+| `Strategy` = template, `Algorithm` = instance | `StrategyMatrixRow`/`buildStrategyMatrix` (deleted in Phase E D3)/`StrategyStats` are per-algorithm |
 | `trade` = completed round-trip, `position` = live tradable | `backfillClosedTradeOutcomes` reads `paper_positions`; `useAlgoTrades` returns backtest trades; `normalizePaperPositions(): Trade[]` |
 | `order` only at the adapter layer | `live-execution.ts:69-100` is the adapter caller and legitimately handles orders — keep, but move it under `execution/` |
 
@@ -223,13 +223,13 @@ Target root layout used in the "proposed" column (defined fully in `CONVENTIONS.
 | `src/lib/features` (11) | research | — | no |
 | `src/lib/brokers` (12) | execution | `types.ts` duplicates `src/types/broker.ts` | no |
 | `src/lib/strategies` (2) | dead | delete | — |
-| `src/lib/performance`, `content`, `validators`, `supabase`, `api` | reporting, frontend, api, persistence, api | `validators/trading-profile.ts` dead; `content/` → components | no |
+| `src/lib/performance` (deleted in Phase E D3), `content`, `validators`, `supabase`, `api` | reporting, frontend, api, persistence, api | `validators/trading-profile.ts` dead; `content/` → components | no |
 | `src/lib/constants` (6) | feed + sizing + risk + frontend + research | `markets.ts` split; prop-firm → risk; labels/nav → frontend; defaults → research | yes — instrument catalog + lot math |
 | `src/lib/utils` (7) | sizing + frontend + reporting + api | `pnl.ts` split; analytics/equity-curve → reporting; zod-form → api; parse-trade-csv → frontend | yes — P&L math + display formatting |
 | `src/lib/ai` (5) | signals + frontend | journal analyse/prompt → frontend | yes |
 | `src/types` (13) | persistence mirrors + signals + api | market-state* → signals; ftmo-compliance, strategy-stats → reporting | yes |
 | `src/app/api` (26 routes) | api | `loser-analysis/route.ts` (280 lines) and `reconcile-broker-positions/route.ts` (283) hold domain logic → libs | yes in two routes |
-| `src/app/(dashboard)/*/actions.ts` (24 files) | api (server actions) | `paper-trading-actions.ts:114` manual close + broker mirror and `:303` price refresh → execution/feed; backtest/validate/correlation actions run engines → research | yes |
+| `src/app/(dashboard)/*/actions.ts` (24 files) | api (server actions) | `paper-trading-actions.ts:114` manual close + broker mirror and `:303` price refresh → execution/feed; backtest/validate/correlation actions run engines → research (the backtest actions were deleted in Phase E D3) | yes |
 | `scripts/canonical` (62 scripts, flat) | research + broker ops + feed ops + reporting | see §1.2 last row | yes |
 
 ### 2.2 Files over 400 lines (non-test, non-generated)
@@ -248,7 +248,7 @@ Target root layout used in the "proposed" column (defined fully in `CONVENTIONS.
 | `scripts/canonical/lib/pinned-eval.ts` | 497 | pinned loaders; solo stats; stress test; MC challenge; run-until-target; session daily; pearson | `pinned/{load,stats,stress,challenge}.ts` | restructure |
 | `scripts/canonical/algo-search.ts` | 472 | env; Supabase inserts; child-process validate runner; four modes | `search/{persist,run-validate,modes}.ts` | restructure |
 | `src/lib/algo-search/portfolio-composer.ts` | 458 | WR blend; monthly R; correlation; dollar-pool DD sims (194-258); greedy composer (262-436) | `composer/{series,drawdown,compose}.ts` | restructure |
-| `src/components/reports/search-tab.tsx` | 447 | 11 private components | `reports/search/*.tsx` | restructure |
+| `src/components/reports/search-tab.tsx` | 447 | 11 private components | none: deleted in Phase E D3 with the Search tab | — |
 | `scripts/canonical/e2.20-rederivation.ts` | 435 | duplicates `soloStats`/`stressTest`/`dailySeries`/`pearson` from `lib/pinned-eval.ts` (`:129-207` vs `pinned-eval.ts:99-483`) | delete the copies; import | restructure |
 | `scripts/canonical/{stepwise-feature-augmentation,feature-veto-validate,revalidate-candidates,robustness-multi-cut}.ts` | 432 / 422 / 448 / 414 | each re-declares `computeMetrics` / `riskDollarsFor` / `loadBars` (`feature-veto-validate.ts:99-227`, `revalidate-candidates.ts:119-163` after the B14 reformat, `robustness-multi-cut.ts:106-220`) | one shared `scripts/canonical/lib/` | restructure |
 | `src/app/(dashboard)/algorithms/paper-trading-actions.ts` | 428 | scan trigger; manual close + broker mirror (114-244); price refresh with provider fallback (245-349); stats | `execution/manual-close.ts`, `feed/refresh-position-prices.ts`; thin actions | restructure |
@@ -630,7 +630,7 @@ Interaction worth knowing: `getCachedPrices` applies the TTL against `rowCopies.
 | 11 | `market-data/types.ts:19` "mirrors paper_positions.exit_reason" | `stop_loss_hit`/`take_profit_hit`/`signal_exit`/`force_close` vs live `stop_loss`/`take_profit`/`exit_signal` |
 | 12 | `constants/algorithm.ts:97` `EXIT_REASON_LABELS` | 4 of 8 written values |
 | 13 | `types/activity.ts` `ActivityEventType` | lacks `alpha_decay_tick`; code emits four types in no CHECK (`drift_warn`, `dll_warning`, `broker_realized_synced`, `live_order_close_failed`); `drift-summary.ts:222` queries `drift_warn`, which cannot be stored |
-| 14 | `scripts/README.md:429` and `scan/manage.ts:41` cite `scripts/reconcile-broker-close.ts`; `performance/strategy-matrix.ts:7` cites `scripts/backfill-backtest-results.ts` | neither file exists |
+| 14 | `scripts/README.md:429` and `scan/manage.ts:41` cite `scripts/reconcile-broker-close.ts`; `performance/strategy-matrix.ts:7` (deleted in Phase E D3) cites `scripts/backfill-backtest-results.ts` | neither file exists |
 | 15 | `CLAUDE.md` keeps the Groq client "because … combinatorial-search template selector" uses it | `strategies/selector.ts` + `templates.ts` have zero importers; the grid search uses its own `grid-templates.ts` |
 | 16 | `CLAUDE.md` "`backtest-engine.ts` simpler positions … preserve legacy 'any loss counts'" (consec-loss section) | `backtest-engine.ts` is unreachable |
 | 17 | `CLAUDE.md` glossary: `symbol` only inside `lib/brokers/*`; `algo` never in a type | 265 `symbol` occurrences outside; 22 `Algo*` exported types + route, hooks, components, directory |
@@ -646,7 +646,7 @@ Interaction worth knowing: `getCachedPrices` applies the TTL against `rowCopies.
 | 27 | `ROADMAP.md:306,581,644,664` name `multi-account-backtest.ts`, `scripts/canonical/cycles/`, `stats/factor-orthogonality.ts`, `cohort/drawdown-attribution.ts` as deliverables | none exist; planned vs built is not marked |
 | 28 | `ROADMAP.md:1181` `alignCompletedBucketIndex`; `:760` `maxDailyDrawdownPct` | nearest code: `alignCompletedDailyIndex` (`resample.ts:134`), `combinedDailyDrawdownPct` (`portfolio-composer.ts:237`) |
 | 29 | `engine-position-mgmt.ts` / `CLAUDE.md` "Twelve Data (fallback)" | Twelve Data is the **primary and only** source of live fill quotes (`engine.ts:13,99`); it is a fallback only for bars |
-| 30 | `m1-tab.tsx:62` "n=843" literal; `m1-baseline.ts:64` `generated_at` 2026-07-21 | the artifact on disk is a 2026-07-30 regeneration; the JSX literal duplicates the constant |
+| 30 | `m1-tab.tsx:62` "n=843" literal (the tab was deleted in Phase E D3); `m1-baseline.ts:64` `generated_at` 2026-07-21 | the artifact on disk is a 2026-07-30 regeneration; the JSX literal duplicates the constant |
 
 ---
 
@@ -666,7 +666,7 @@ The two findings that would change the most behaviour if fixed, and therefore mu
 ## 6. What was not checked
 
 - Nothing was executed against the live system: no DB queries, no VPS, no broker or provider calls. Whether the DB CHECK constraints were widened out-of-band is inferred from migrations (the audit confirmed them by SQL on 2026-10-28).
-- `src/components/**` and `src/hooks/**` bodies beyond the cycle files, `search-tab.tsx` and the duplication pairs; frontend naming beyond `algo-*` files is unaudited (the audit's `05-frontend.md` covers behaviour).
+- `src/components/**` and `src/hooks/**` bodies beyond the cycle files, `search-tab.tsx` (deleted in Phase E D3) and the duplication pairs; frontend naming beyond `algo-*` files is unaudited (the audit's `05-frontend.md` covers behaviour).
 - `scripts/archive/**` (≈20k lines) and `scripts/canonical/*.md` content.
 - The LLM-trader path internals beyond the cited touchpoints (`exit`/`move_be`, throttle, budget); pattern detectors beyond `daily-bias`; trailing-stop, regime-routing, vol-target and conviction sizing branches at runtime (deployed algos use none of them).
 - Numerical impact of the sibling-window day-key bug (§3.2) and of the consec-loss / cooldown divergences on the 843-trade baseline — only that the comparisons are wrong by construction.

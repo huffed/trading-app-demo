@@ -1,11 +1,6 @@
 "use server";
 
 import {
-  listRobustnessAudits,
-  type RobustnessAudit,
-} from "@/lib/algo-search/robustness-audit-loader";
-import { buildSearchState, type SearchState } from "@/lib/algo-search/state";
-import {
   buildAlphaDecaySummary,
   DEFAULT_ALPHA_DECAY_CONFIG,
   type AlphaDecayConfig,
@@ -27,11 +22,6 @@ import {
   type DriftSummaryOptions,
 } from "@/lib/cohort/drift-summary";
 import { buildEngineActivity, type EngineActivity } from "@/lib/cohort/engine-activity";
-import {
-  buildLiveMirrorEligibility,
-  type AlgoEligibility,
-} from "@/lib/cohort/live-mirror-eligibility";
-import { buildM1Evidence, type M1Evidence } from "@/lib/cohort/m1-evidence";
 import { createClient } from "@/lib/supabase/server";
 import { type ActionResult } from "@/types/action-result";
 
@@ -43,9 +33,7 @@ import { type ActionResult } from "@/types/action-result";
  * Authenticated via the user's server-side supabase client — RLS
  * scopes algorithms / activity_log / llm_decisions to user_id.
  */
-export async function getEngineActivityAction(
-  days = 7
-): Promise<ActionResult<EngineActivity>> {
+export async function getEngineActivityAction(days = 7): Promise<ActionResult<EngineActivity>> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -57,27 +45,6 @@ export async function getEngineActivityAction(
     return { success: true, data };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Engine activity query failed";
-    return { success: false, error: msg };
-  }
-}
-
-/**
- * Fetch the live-mirror eligibility payload — for each PAPER algo,
- * checks the 15d / 5-trade / ±50% R milestone for paper→live promotion.
- * See `feedback_live_mirror_milestone` + `src/lib/cohort/live-mirror-eligibility.ts`.
- */
-export async function getLiveMirrorEligibilityAction(): Promise<ActionResult<AlgoEligibility[]>> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "Not authenticated" };
-
-  try {
-    const data = await buildLiveMirrorEligibility(supabase);
-    return { success: true, data };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "Eligibility query failed";
     return { success: false, error: msg };
   }
 }
@@ -140,7 +107,7 @@ export async function getDriftSummaryAction(
  * cron at /api/cron/alpha-decay is what actually applies auto-pause.
  */
 export async function getAlphaDecaySummaryAction(
-  opts: Partial<AlphaDecayConfig> = {},
+  opts: Partial<AlphaDecayConfig> = {}
 ): Promise<ActionResult<AlphaDecaySummary>> {
   const supabase = await createClient();
   const {
@@ -179,76 +146,6 @@ export async function getBrokerHealthAction(
     return { success: true, data };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Broker health query failed";
-    return { success: false, error: msg };
-  }
-}
-
-/**
- * Algorithm-search state for the /reports Search tab. Aggregates the
- * Layer A universe (enumerated via the shared `src/lib/algo-search/`
- * lib) against the persisted `algorithms.backtest_results` rows whose
- * name starts with the `Search:` prefix. Returns per-criterion blocker
- * counts + survivor list so the operator can see WHY most of the search
- * isn't surviving, not just the headline survivor count.
- *
- * RLS-scoped via the user's server-side supabase client. Pure-read; never
- * triggers the sweep itself (operator launches via the script).
- */
-export async function getAlgoSearchStateAction(): Promise<ActionResult<SearchState>> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "Not authenticated" };
-
-  try {
-    const data = await buildSearchState(supabase);
-    return { success: true, data };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "Algo-search state query failed";
-    return { success: false, error: msg };
-  }
-}
-
-/**
- * F2 — search-robustness audit results loaded from
- * `scripts/canonical/robustness-audit-*.json`. Auth-gated like the rest
- * of /reports. Returns empty list when no audits have been run yet; the
- * UI tolerates that as a normal state.
- */
-export async function getRobustnessAuditsAction(): Promise<ActionResult<RobustnessAudit[]>> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "Not authenticated" };
-
-  try {
-    const data = listRobustnessAudits();
-    return { success: true, data };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "Robustness audit load failed";
-    return { success: false, error: msg };
-  }
-}
-
-/**
- * M1 evidence tracker (G.8 gate comparator) for the /reports M1 tab —
- * live paper-trade per-trade R vs the fidelity-corrected backtest
- * baseline (30 trades, ±30% band). RLS-scoped via the user's client.
- */
-export async function getM1EvidenceAction(): Promise<ActionResult<M1Evidence>> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "Not authenticated" };
-
-  try {
-    const data = await buildM1Evidence(supabase);
-    return { success: true, data };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "M1 evidence query failed";
     return { success: false, error: msg };
   }
 }
