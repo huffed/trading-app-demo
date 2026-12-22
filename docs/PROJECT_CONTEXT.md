@@ -16,7 +16,7 @@ A **personal autonomous trading system** for a single operator (not a SaaS — n
 - **Current focus — MILESTONE M1: First Proven Stream (reframed 2026-07-20).** The deployed 4-algo gold portfolio is the pipeline's certification run, not the target-hitter: 30 demo trades (~2027-01) within ±30% of the E2.24.d fidelity-corrected baseline proves the whole search→validate→deploy→evidence chain. The old "stable gold library" milestone is retired — deterministic gold's fully-corrected ceiling is ~0.38–0.55%/mo at ML≤8 (one factor, redundant triggers; search space exhausted per E2.23). Returns scale by ADDING UNCORRELATED STREAMS after M1 (~0.4%/mo × √N): forex re-research + the pre-registered E2.26 LLM-trader trigger are the M2 levers. Gold-only rule unchanged in force until M1 (`[[feedback_gold_only_demo_stage]]`). See ROADMAP.md "MILESTONE M1".
 - **Budget reality:** ≤£150/month total. Phase F + G build is $0 (no LLM calls). Phase H feature library + xgboost may require Python sidecar; still $0 inference. The harness enforces `LLM_MONTHLY_BUDGET_USD` (default $25) with a hard process-exit if/when LLM-trader is restored at I.3.
 - **Our app is NOT a broker.** Controller that executes on connected brokers (MetaApi MT5 primary; cTrader Open API dormant by design).
-- **Dormant-by-design surfaces (updated 2026-06-17 PR #269):** chat-creates-algorithm + onboarding wizard + algorithm-generate wizards DELETED in PR #269. **Still dormant-by-design and not to be deleted/extended:** journal pages + components, trades page + CSV import, stocks scaffolding, cTrader Open API (see `[[feedback_keep_ctrader]]`). The Groq SDK + `src/lib/ai/client.ts` stay for journal analysis (dormant) and the LLM-trader fallback provider; the strategy-template selector was unreachable and was removed (docs/decisions/0001).
+- **Dormant-by-design surfaces (updated 2026-06-17 PR #269):** chat-creates-algorithm + onboarding wizard + algorithm-generate wizards DELETED in PR #269. **Still dormant-by-design and not to be deleted/extended:** stocks scaffolding, cTrader Open API (see `[[feedback_keep_ctrader]]`). The journal pages + components and the trades page + CSV import were on this list until the audit's verdict (VERDICT §3) called for their deletion: deletion step D3 (`docs/status/2026-12-16-p3-revision.md` §D, branch `status/2026-11-18`) deleted the trades pages, the journal waits (`docs/DEBT.md` D-63), and the CSV parser `utils/parse-trade-csv.ts` stays dormant (`docs/DEBT.md` D-10, D-64). The Groq SDK + `src/lib/ai/client.ts` stay for journal analysis (dormant) and the LLM-trader fallback provider; the strategy-template selector was unreachable and was removed (docs/decisions/0001).
 
 ## Commands
 
@@ -154,7 +154,7 @@ src/
 │   ├── utils/pnl               # Display-currency aware formatting
 │   └── validators/             # Zod schemas (algorithm, trade, journal, position)
 ├── hooks/                      # use-algorithms, use-strategies, use-engine-activity,
-│                               #   use-trades, use-journal, use-watchlist, use-live-signal,
+│                               #   use-journal, use-watchlist, use-live-signal,
 │                               #   use-dashboard-stats
 ├── stores/                     # Zustand (ui-store, onboarding-store)
 └── types/                      # algorithm.ts (Strategy + Algorithm), position, trade, journal
@@ -225,10 +225,10 @@ are in `scripts/archive/2026-06-18/`.
 - 10% static DD hard gate + 5% daily DD hard gate (FTMO). Realised in v2/v3 spec §4 criteria 3–4.
 - Direction-split (bullish vs bearish enumerated separately) per `[[feedback_direction_split_first]]`. Realised in Layer A enumerator.
 - "Don't change live geometry on backtest alone." A/B paper period per `[[feedback_iterate_only_validated_baselines]]` → enforced by Stage G.7 demo period in ROADMAP.md (3–6 months before real challenge).
-- Persist `backtest_results` JSONB on deploy (powers /reports Promotion Eligibility tab + alpha decay monitoring). Realised in `algorithms.backtest_results` writes via validate-algo PERSIST=1.
+- Persist `backtest_results` JSONB on deploy (powered the /reports Promotion Eligibility tab, deleted by deletion step D3, and powers alpha decay monitoring). Realised in `algorithms.backtest_results` writes via validate-algo PERSIST=1.
 
 **Reports** historically lived at `scripts/REVALIDATION_REPORT_<date>.md`; under
-Phase E the equivalent lives in the algorithms table + `/reports?tab=search` UI.
+Phase E the equivalent lives in the algorithms table (the `/reports` Search tab was deleted by deletion step D3).
 Acceptance packets at `scripts/canonical/*-acceptance.md`.
 
 ## Conventions
@@ -243,7 +243,7 @@ Acceptance packets at `scripts/canonical/*-acceptance.md`.
 ### Component organization
 - `components/ui/` — shadcn primitives only. Add via CLI; avoid hand-edits.
 - `components/layout/` — App shell (sidebar, topbar, etc.)
-- `components/[feature]/` — Feature-specific (algorithms, journal, trades, etc.)
+- `components/[feature]/` — Feature-specific (algorithms, journal, reports, etc.)
 - `components/shared/` — Reusable cross-cutting
 
 ### Client vs server components
@@ -380,7 +380,7 @@ Seven live-only behaviours now simulated in `lib/market-data/portfolio-backtest.
 
 Integration test (`portfolio-backtest-gates-integration.test.ts`) verifies all seven compose without crashes/NaN.
 
-**Caller policy (B.1.9, READ BEFORE EDITING).** Only `scripts/canonical/validate-algo.ts` is trusted for ship/no-ship verdicts. Six other `runPortfolioBacktest` callers (`walk-forward.ts`, `(dashboard)/backtest/actions.ts`, `algorithms/backtest-run-actions.ts`, `algorithms/[algoId]/validate/actions.ts`, `api/admin/loser-analysis/route.ts`, `api/admin/inspect-backtest/route.ts`) intentionally run with gates OFF for diagnostic work — trade-flow inspection, sensitivity analysis, cohort review. If their numbers diverge from validate-algo's, that divergence IS the fidelity-gate impact; don't "fix" the diagnostic callers.
+**Caller policy (B.1.9, READ BEFORE EDITING).** Only `scripts/canonical/validate-algo.ts` is trusted for ship/no-ship verdicts. Four diagnostic `runPortfolioBacktest` callers (`walk-forward.ts`, `algorithms/[algoId]/validate/actions.ts`, `api/admin/loser-analysis/route.ts`, `api/admin/inspect-backtest/route.ts`; the backtest page's two, `(dashboard)/backtest/actions.ts` and `algorithms/backtest-run-actions.ts`, were deleted by deletion step D3) intentionally run with gates OFF for diagnostic work — trade-flow inspection, sensitivity analysis, cohort review. If their numbers diverge from validate-algo's, that divergence IS the fidelity-gate impact; don't "fix" the diagnostic callers. They are not its only other callers: `git grep` at `84f8bd6` also finds `algo-search/per-regime-sweep.ts:156`, `algo-search/walk-forward-opt.ts:189`, `tests/golden/replay.ts:163` and 27 `scripts/canonical` scripts besides `validate-algo.ts`.
 
 **Portfolio modelling (B.1.7).** Algos sharing `algorithms.broker_connection_id` form a portfolio sharing one account. Validate-algo filters siblings to same-broker only and uses `broker_connections.account_capital` (migration 00045) as `reference_capital`. Cross-broker contamination was killing 84% of sweep_reclaim 4h's entries pre-fix. Algos with null `broker_connection_id` are treated as standalone (empty sibling list — `null === null` would have lumped them into an implicit no-broker group, wrong).
 

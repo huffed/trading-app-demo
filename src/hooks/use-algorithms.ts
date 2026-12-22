@@ -6,7 +6,6 @@ import {
   updateAlgorithm,
   updateAlgorithmStatus,
 } from "@/app/(dashboard)/algorithms/actions";
-import { runPortfolioBacktest } from "@/app/(dashboard)/algorithms/backtest-run-actions";
 import { createClient } from "@/lib/supabase/client";
 import { algorithmFromRow, algorithmsFromRows } from "@/lib/supabase/row-mappers";
 import type { AlgorithmUpdate } from "@/lib/validators/algorithm";
@@ -100,20 +99,5 @@ export function useUpdateAlgorithmStatus() {
         queryClient.invalidateQueries({ queryKey: ALGORITHMS_KEY });
       }
     },
-  });
-}
-
-
-export function useRunPortfolioBacktest() {
-  return useMutation({
-    mutationFn: ({
-      id,
-      period,
-      window,
-    }: {
-      id: string;
-      period: "compact" | "full";
-      window?: "1m" | "3m" | "6m" | "1y" | "all";
-    }) => runPortfolioBacktest(id, period, window ?? "all"),
   });
 }
