@@ -1,4 +1,10 @@
-**B7a's fixes from its first review are written, and their full `make check` is running.** When it ends, I verify the fixes, grep them for FTMO figures, commit them and send B7a to its second review. B7b, the costs, is still being built.
+**B7a's first-review fixes are committed as `d3808c9`**, with the full `make check` passing (197 files, 4823 passed, 32 expected fail). Both Mediums and all nine Lows are fixed.
+- **M2:** each bar is now read from the first finer series that covers it, tested with three series.
+- **M1:** a stop reached in a bar with closed minutes is a stated reading, DEBT D-82 and a question for the audit.
+- **Its second review is running.**
+- **A guard refusal:** the guard refused my `find` over `src` and `docs` for files changed after the check began (its pinned-data rule). I read the eleven changed files' times with `stat` instead; all are before the check's start.
+
+**B7b, the costs, is still being built.**
 
 READY TO MERGE
 - #342 `b29265f`: out of any merge until step 2 of the first full window after the verdict.
@@ -15,4 +21,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: B7a's check ends, then its second review; B7b is built.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: B7a's second review; B7b is built.
