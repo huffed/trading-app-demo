@@ -194,7 +194,7 @@ That is done:
 **Which symbols,** under the names the platform gives them. *21 December: the operator fixes the full list by 8 January, from the portfolio's members. Today's draft:*
 - *gold; US500, GER40, JP225 (D4 and MM);*
 - *EURUSD (if Breedon and Ranaldo's legs are picked; its forex commission basis then also needs step 3's optional trade);*
-- *UK100 and FRA40 (only if the turn of the month is picked);*
+- *the turn of the month, if picked, uses US500 and GER40, already in the list (08b §8.6);*
 - *BTCUSD and ETHUSD, the Specification window only (08b §8.4 (f), a cost check).*
 
 *Silver and platinum leave the list: CAL is dropped and MM's commodity legs fail on cost (08b §8.4 (e)). The list of 17 December follows, for reference.*
@@ -230,7 +230,7 @@ That is done:
 
 ### 4. FTMO's own history, exported by hand: first choice (rewritten 21 December)
 
-**The change** (the operator, 21 December, to evaluate before doing any of it). MT5's Symbols window (View → Symbols, Ctrl+U) has **Bars** and **Ticks** tabs. Each requests a symbol's history from the broker's server and exports it to a CSV file, by hand.
+**The change** (the operator, 21 December, to evaluate before doing any of it). MT5's Symbols window (View → Symbols, Ctrl+U) has **Bars** and **Ticks** tabs. Each requests a symbol's history from the broker's server and exports it to a CSV file, by hand (from memory; the first file confirms it).
 
 **If FTMO's server gives tick history with bid and ask,** one export a symbol replaces most of the screenshot sessions below, and gives more than they could:
 - **the spread by half-hour of the week** (07 R2.1), from FTMO's own quotes rather than OANDA's scaled;
@@ -239,7 +239,7 @@ That is done:
 - **as far back as the server holds them,** which nobody knows yet.
 
 **My evaluation: worth doing, first.** Three things are unknown until the first export, and the plan is built to find them out at once:
-1. **Whether the trial's server holds tick history at all,** and how far back. Demo servers often hold weeks or months, not years.
+1. **Whether the trial's server holds tick history at all,** and how far back. Demo servers often hold weeks or months, not years (from memory).
 2. **Whether the Ticks tab carries both bid and ask.** From memory, MT5's tick export has the columns `<DATE> <TIME> <BID> <ASK> <LAST> <VOLUME> <FLAGS>`. Forex and CFD ticks fill bid and ask; `<LAST>` is empty.
 3. **What the Bars tab's `<SPREAD>` column holds.** From memory, MT5's bar export carries `<SPREAD>` per bar, in points: the bar's minimum spread, which is not its mean.
    - If that is right, M1 bars give a long but lower-bound spread history.
@@ -252,13 +252,14 @@ All three are from memory, unverified. The first file answers them (step 4.1).
 #### 4.1 The first export: a test, one file
 
 - **Symbol:** gold (FTMO's name for XAU/USD).
-- **Ticks tab:** request one recent week, Monday to Friday. Export it.
+- **Ticks tab:** request the week of 7 to 11 December 2026, Monday to Friday, which is clear of holidays. Export it.
 - **Bars tab:** M1, the same week. Export it.
 - **Then send me only these facts, typed, not the files:**
   - the column header line of each file;
   - the number of rows;
   - the first and last timestamps;
-  - the earliest date the server offers on each tab (scroll the date picker back until it stops).
+  - the count of rows with an empty BID or an empty ASK. From memory, MT5's tick export can leave one side blank on a row where only the other changed, with `<FLAGS>` saying which;
+  - the earliest date the server holds on each tab: request from 1 January 2015 and read the first row returned. From memory, the date picker does not stop at the server's first day.
 
   From those I say whether the plan below holds.
 
@@ -268,15 +269,15 @@ All three are from memory, unverified. The first file answers them (step 4.1).
 - gold;
 - US500, GER40, JP225;
 - EURUSD, if Breedon and Ranaldo's legs are picked;
-- UK100 and FRA40, only if the turn of the month is picked.
+- the turn of the month, if picked, on US500 and GER40, already listed.
 
 **The ranges:**
-- **Ticks:** the most recent 12 months the server holds, or all of it if less. **One file a calendar month.**
-  - Twelve months holds about 12 payrolls, 12 CPI releases and 8 Fed decisions: enough for F25's rows by release type.
+- **Ticks:** the most recent 15 months the server holds, or all of it if less. **One file a calendar month.** The export is made after the screenshots of 4.4, so that its ticks cover 19 to 21 January.
+  - 15 months holds about 15 payrolls, 15 CPI releases and 10 Fed decisions. That is the least for a row that is not thin (07 §13, F25: fewer than ten events and a row is marked thin). With less history, the Fed row is marked thin.
   - A month of gold ticks may run to a few hundred megabytes. That is why the files are monthly.
 - **M1 bars:** everything the server holds, one file a calendar year.
 
-**The file names,** as exported, renamed to:
+**The file names.** Each export is renamed to the name below, which the manifest records. It is then stored under its sha-256 in the operator's folder:
 - `ftmo_<SYMBOL>_ticks_<YYYY-MM>.csv`;
 - `ftmo_<SYMBOL>_M1_<YYYY>.csv`.
 
@@ -285,20 +286,21 @@ The symbol is exactly as the platform shows it.
 **Where they go** (the operator, 21 December):
 - the files: the operator's own folder, each stored under its sha-256;
 - the derived tables and B4's real values: the operator's private repository, created in January;
-- **this public repository: the hashes only,** in a manifest (`review/inputs/ftmo-capture-2027-01.manifest.json`). It lists each file's original name, size, sha-256, first and last timestamp, and row count, and no prices.
+- **this public repository: the hashes only,** in a manifest (`review/inputs/ftmo-capture-2027-01.manifest.json`). It lists each file's name and sha-256, and nothing else: no size, no dates, no counts, no prices (the operator's rule, hashes only).
 
 #### 4.3 How I check them
 
 A script in this repository, holding no data and reading only the operator's files where they are, prints per file:
 - **the header and column count,** and any malformed row;
-- **the first and last timestamps, and the server's offset from UTC.** The offset is found from the Sunday reopen and the daily break against their known UTC times (UTC+2 in winter, UTC+3 in summer).
+- **the first and last timestamps, and the server's offset from UTC, found at every Sunday reopen.** The US and European clock changes fall inside monthly files, so the offset is checked weekly: at most one change a file, on the expected date. The expected offsets (UTC+2 in winter, UTC+3 in summer) come from the automated pin and are unverified; the capture's clock screenshot (§1) checks them.
+- **empty fields:** a row with an empty BID or ASK takes that side from the last row that had it, by `<FLAGS>`, before any check below. The count of such rows is reported.
 - **monotonic time:** the count of out-of-order or duplicate timestamps;
 - **bid ≤ ask:** the count of crossed or locked quotes;
 - **gaps:** minutes without a tick inside each session, by weekday;
 - **the spread's distribution by half-hour of the week** (median, 90th percentile, maximum).
   - This, and every table derived from it, is FTMO's data, so it goes to the private repository, not here.
   - Here only the check's pass or fail goes.
-- **The cross-check:** the median spread at each of a few screenshot times (4.4) against the ticks' spread at the same second. A difference beyond one tick, at more than a few of them, fails the export as a source.
+- **The cross-check:** the median spread at each of a few screenshot times (4.4) against the ticks' spread at the same second. **The export fails as a source if more than 3 of the 12 pairs differ by more than one tick.**
 
 #### 4.4 The screenshot pairs: now the cross-check only
 
@@ -310,7 +312,7 @@ A script in this repository, holding no data and reading only the operator's fil
   - 03:15 (the London open);
   - 10:00 (the PM fix);
   - 15:45 (US500's last half-hour);
-  - 18:10 (just after the reopen, usually the day's widest spread).
+  - 18:10 (just after the reopen, usually the day's widest spread, by the automated readings: unverified).
 
   That is twelve screenshot pairs.
 - **If the export fails** (no tick history, no bid and ask, or the terms answer is no), the plan of 17 December below comes back whole: eight times, Tuesday to Thursday, about 72 pairs a symbol.
@@ -327,10 +329,11 @@ A script in this repository, holding no data and reading only the operator's fil
 - **Clause 9.1 frames it.** The Content is FTMO's or its licensors', used under a limited, revocable licence for personal use of the Services.
   - Private analysis of one's own trading may well be personal use.
   - Keeping a copy of the price history for that use is the open point.
-- **9.4.5** (no distributing or reproducing) is met by keeping the files private. Nothing derived from them goes into this public repository but hashes.
-- **So my recommendation is to ask FTMO's support in writing before the capture,** covering both the export and the screenshots. Wording for the operator to adapt:
+- **9.4.5** (no distributing or reproducing): keeping the files private meets "distributing". It does not by itself meet "reproducing", which is part of the question below. Nothing derived from them goes into this public repository but hashes.
+- **So my recommendation is to ask FTMO's support in writing before the capture,** covering the whole plan. Wording for the operator to adapt (corrected 21 December after its review: the first wording was narrower than the plan, and described the use as analysis of one's own trading when it is strategy research):
 
-  > "May I export, by hand, the bar and tick history that FTMO's MT5 server shows in the Symbols window for a few instruments (for example XAUUSD, US500, GER40), and keep it, together with screenshots of the Specification windows, privately for my own analysis of my own trading? It would not be shared with anyone or published. If not, which of these may I keep?"
+  > "I would like to research trading strategies for my own FTMO accounts. May I, by hand and from the MT5 platform: (1) export the bar and tick history FTMO's server shows in the Symbols window for a few instruments (for example XAUUSD, US500, GER40, JP225); (2) take screenshots of the Specification windows, of Market Watch, and of the Trade and History tabs of a free-trial account; and (3) keep these files, their back-ups, and tables derived from them, in my own private storage, including a private hosted code repository, and process them with software tools, including an AI assistant? Nothing would be published or given to anyone else. If not all of this, which parts may I do? And may I rely on your written reply as permission under the Terms and Conditions?"
+- **Whether a support reply counts as permission** under the terms is itself asked (the last sentence above). The terms could also change before January, so clause 9 is added to §5's pages to read by hand.
 
 - **A breach of clause 9 ends every agreement (11.1), and clause 9 survives termination (13.3).** So asking costs a few days; not asking risks the account.
 
@@ -373,6 +376,7 @@ Take three screenshots about 15 seconds apart. If the OANDA screen cannot be had
 These verify 07a §1, which was read by fetch. None blocks the bench.
 - **FTMO's Trading Objectives page, the 2-Step tab:** the profit targets, the maximum daily loss (its Prague-midnight wording), the maximum loss and the minimum trading days. 07a's challenge simulation and the engine's halts rest on these.
 - **The account-specifications FAQ:** the server time and when swaps are charged. The capture's clock screenshot covers the offset.
+- *(Added 21 December):* **clause 9 of the Terms and Conditions,** read by hand in January before the capture, in case it changed since 1 November.
 - *(Added 21 December):* **whether FTMO offers a swap-free account for the 2-Step Swing,** and what it charges in place of the swap: an administration fee per night, a wider spread, or a higher commission, and from which night. It bears on 08b §8.5's swap column.
 
 ---

@@ -377,6 +377,7 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
   - **Four papers:** McConnell and Xu, and Maberly and Waggoner, in full. Li et al. and Carchano and Pardo, abstract only: every host refused, and nothing was worked around.
   - **Six candidates:** (a), (d) and Baltussen et al. in full. (b) as the 2013 draft. (c) as the authors' AFA copy, because NBER refused.
     - That agent installed pypdf in a scratch virtual environment outside the repository to read the PDFs. That was not asked for, and is reported here.
+- **B18 and the blinding** (the operator): dev-setup's B4 agent read parts of B18 at eb7f77a on 17 December (docs/status/2026-12-17-b18-read.md on the status branch). When B18 is matched, agreement on the naming of the rollover day, the triple night and the swap row's start is therefore not independent evidence. The rest is unaffected. Dev-setup's briefs now forbid the audit's branches.
 - **Guard refusals this turn:**
   - **Mine:** the shell guard refused a command that would have written a dated note into 07a §3, because the command text held backticks. Per the new rule, it was not retried by any other route. The note is not written; it is asked in BLOCKED ON YOU.
   - **The agents' refusals:** reported in their findings; each stopped on that line.

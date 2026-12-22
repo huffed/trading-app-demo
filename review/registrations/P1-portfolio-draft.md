@@ -177,9 +177,9 @@ So neither proof start moves (07c §2.3).
 
 - **The central net SR** at 08b §8.3's haircuts:
   - D4: 0.00 at 58%, 0.22 at 26%;
-  - MM's three indices: −0.19 to −0.14 at 58%, 0.22–0.38 at 26%.
+  - MM's three indices: −0.13 to −0.12 at 58%, 0.35–0.39 at 26%.
 
-  So the portfolio's central is about 0 to 0.4.
+  **So the portfolio's central is negative at the convention: −0.09 at 58%.** It is 0.40–0.43 at 26% (08b §8.3; corrected 22 December from "about 0 to 0.4", which its own formula contradicted).
 - **The proof's power on 7.5 years:** about 20% at a true SR of 0.3, 51% at 0.6, and 87% at 1.0 (07c §2.7).
 - **The odds of the whole route** are 07c §2.8's table.
 
@@ -190,10 +190,11 @@ So neither proof start moves (07c §2.3).
 - **Breedon and Ranaldo's EUR/USD session legs:**
   - short EUR 02:00–08:00 New York, long EUR 08:00–16:00;
   - intraday;
-  - central about 0.3 (08b §8.4 (d));
+  - central about 0.2, 0.1–0.6 by the forex round trip (08b §8.4 (d));
   - proof 2020-01-01 to 2026-07-10, because Krohn et al. were read first (07c §2.3).
 - **The turn of the month on US500 and GER40:**
-  - central about 0.1 at 58% (08b §8.3);
+  - 0.25 at 58% for the pair, its two best gross rows (08b §8.6);
   - proof from 2008-05-01, as far back as OANDA's index history goes.
   - It holds 4 days across rollovers, so the unit's day key and the swap apply. The registration would add each night's mark to its day.
+- **What they do:** at 58% the portfolio goes from −0.09 to about 0.07 with either, and about 0.16 with both. At the convention no combination reaches 0.2 (08b §8.6).
 - **If either is picked,** it is added before anything is run, with its own replication object, placebo and proof start. The staggered span then starts at the earliest member's proof start.
