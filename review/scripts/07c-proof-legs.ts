@@ -10,7 +10,7 @@
  * Parts (each writes one key of review/results/07c-proof-legs.json):
  *  1. kill_on_proof  — what is left of the in-sample kill: P(the proof span's 90% upper bound < W | the
  *     proof passed), on 6.2, 7.5 and 17.5 proof years, for W 0.6–1.0 and true SR 0.3–1.0; and the analytic
- *     span T* = (z95 + z90)² / W² below which a passing proof always clears W.
+ *     span T* = VIF × (z95 + z90)² / W² below which a passing proof always clears W (VIF 1 and 1.29 reported).
  *  2. h3_selected    — the second review's H3: an effect with no edge, published because its authors found
  *     t ≥ 2 over their sample, put through the old legs (hold-out inside the sample as proof) and the new
  *     (post-sample proof; replication on our years inside the sample, the in-sample ones read with the
@@ -24,7 +24,8 @@
  *  5. funded_check   — the funded account's edge check at looks of 50, 100, 200, 400 and 800 live bets:
  *     α halved at each look (10%/2^k) against the reviewer's even 2% a look; stop rates by look.
  *  6. route_table    — the closing table's odds: a daily-unit portfolio at true SR 0, 0.3, 0.6, 1.0, 1.5
- *     through replication (in-sample years), the proof, the kill, the hold-out replication and the forward
+ *     through replication (in-sample years), the proof, the kill and the forward (no hold-out replication since 22
+ *     December: 07c §2.9; the H3 part still applies one, which stops no run there)
  *     check; the months the forward check takes. (What §2's model then pays is read from
  *     review/results/07a-challenge-portfolio.json.)
  *

@@ -1,6 +1,9 @@
 # 07c — The proof legs, redesigned
 
-**Date:** 2026-12-21, revised 2026-12-22 after its first review · **Status:** a draft under review. It decides no kill until a skeptical review comes back clean (the operator: new text, its own review count; a High at the third review stops the work).
+**Date:** 2026-12-21, revised 2026-12-22 after two reviews · **Status:** reviewed.
+- **The first review** found a Critical and a High, both fixed.
+- **The second review** found no Critical and no High. Its three Mediums and five Lows are fixed and checked by the author only; under decision 0013 that ends this text's review count (§6).
+- It decides kills from the operator's word on registering P1. It does not decide one before.
 
 **What it replaces:**
 - **For published effects,** 07a §3's legs and its additions of 16 and 17 December.
@@ -10,7 +13,7 @@
 - `pnpm exec tsx review/scripts/07c-proof-legs.ts --w=0.8 --proof-years=7.5` → `review/results/07c-proof-legs.json` (seed 20261221).
 - `pnpm exec tsx review/scripts/07a-challenge-sim.ts --wgrid` → `review/results/07a-challenge-wgrid.json`, about 30 minutes.
 - `pnpm exec tsx review/scripts/07a-challenge-sim.ts --table` → `review/results/07a-challenge-portfolio.json`.
-- **Then** `python3 -I review/scripts/07c-fill.py`. It rewrites every block between `fill` markers in this file from those three results files, so a re-run reproduces them. The text outside the markers is written by hand and quotes no simulated figure that is not also in a block.
+- **Then** `python3 -I review/scripts/07c-fill.py`. It rewrites every block between `fill` markers in this file from those three results files, so a re-run reproduces them. The text outside the markers is written by hand. It also quotes figures from 07a's own results (§2.5's first lines) and a few derived from the blocks (§3's "one in six", §5's "24–46%"), which are checked by hand *(second review, 22 December)*.
 
 **The first review** (22 December, fresh context) found one Critical, one High, five Mediums and five Lows. They are fixed here, and §6 lists them.
 
@@ -51,15 +54,15 @@
    - leg 2 passed;
    - **the registration shows, before any read, that it has at least 50% power** to stop a bench that finds half the published effect.
 
-   **Otherwise it is not read, and the hold-out stays clean.** For P1 its power is about 5–9% (§2.9), so it is not read.
+   **Otherwise it is not read, and the hold-out stays clean.** For D4's paper trade its power is about 9% on the hold-out (§2.9), so it is not read. For MM it is worked at registration, and read only if it reaches 50% *(second review, 22 December)*.
 4. **The forward paper test.**
    - At least 50 bets. It runs on until parity has covered each kind of event the rule meets monthly: weekend holds, rollovers, reopen fills, a Friday refusal, a month-end.
-   - It stops if the one-sided 90% upper bound of its SR is below W. This is the absolute net R. Over 50 days the market's drift is small beside the noise, so no placebo is used.
+   - It stops if the one-sided 90% upper bound of its SR is below W, on the absolute net R plus the registration's stated expected drift on the member's side (§2.2), which is the same measure the kill uses. With no stated drift, the two differ only by the drift that was realised; over 50 days that moves the stop rate by a few points *(second review, 22 December)*.
 5. **The challenge decision,** the operator's.
 6. **The funded check:**
    - looks at 50, 100, 200, 400 and 800 live bets;
    - 2% of α at each look;
-   - it stops if the 98% upper bound of the live SR is below W (§2.6).
+   - it stops if the 98% upper bound of the live SR is below W (§2.6). **The live SR is the absolute net R:** over 800 bets the drift is not small beside the noise, and live money is what the check protects *(second review, 22 December)*.
 
 ### For an in-house direction
 
@@ -78,7 +81,7 @@ H = 2.487 × √VIF / √(hold-out years).
 - **The bet rate,** and σ in R, from the rule's definition or its paper.
 - **The proof span, by dates.** The replication spans, by dates. The published gross figure each replication is tested against. The hold-out replication's power, and so whether it is read.
 - **The placebo** (§2.2): its sampler, its draw space, the number of series and the seed.
-- **The bootstrap:** day blocks of 5 trading days (R6.2's days, across all members together), 10,000 resamples, a stated seed. The same settings serve the proof, the kill, the VIF and the replication.
+- **The bootstrap:** a circular block bootstrap of trading days (R6.2's days, across all members together), blocks of 5 days, 10,000 resamples, percentile bounds, a stated seed *(second review, 22 December)*. The same settings serve the proof, the kill, the VIF and the replication.
 - **W, and the risk per bet** (§2.5).
 - **What was known** about the proof years when it was written (§2.3), and the proof start that follows from it.
 - **For a portfolio,** the members, their weights, and each member's entry date (§2.4).
@@ -131,7 +134,10 @@ H = 2.487 × √VIF / √(hold-out years).
 
 **The placebo is D1's sampler in its month-only form** (`review/scripts/r1-d1.ts`, its null N1; a library function under 07 §10). For each real trade it makes placebo trades that keep:
 - its side;
-- its exit rules, replayed on the placebo's own price path: the stop and target at the same distances in R, and the same time exit. For a rule with no stop (MM), the same holding window length;
+- **its time in market:** the real trade's actual holding duration, entry to exit, whatever closed it. The placebo is held that long and closed at the market, with no stop and no target *(second review, 22 December)*.
+  - The first fix replayed the rule's exits on the placebo's path. But a clock exit is undefined for an entry drawn after it, and stops at the same distance are hit less often in quiet hours, so placebo trades stayed in longer and the excess for a short in a rising month was inflated by about 0.15–0.3 SR (the second review's estimate).
+  - Matching the duration matches the exposure. The payoff's shape is the rule's own, and is part of what the proof tests.
+  - Each placebo trade's R is its gross move over the duration ÷ the real trade's stop distance.
 - its risk;
 - its calendar month.
 
@@ -144,13 +150,19 @@ H = 2.487 × √VIF / √(hold-out years).
 **The statistic:** per real trade, its net R less the mean gross R of its placebo trades. Summed into the daily unit by the real trade's exit day. 1,000 placebo trades per real trade, seed stated.
 
 **What each member's placebo leaves in, stated in the registration:**
-- **D4:** the London-morning timing and the failed-break trigger, against a short of the same shape at a random time in the month.
+- **D4:** the London-morning timing and the trade's own exits, against a short held as long at a random time in the month.
 - **MM:** the signal's sign at the last half-hour, against a 30-minute trade on the same side at a random time in the month.
 - **The turn of the month:** the window, against a 4-day long at a random start in the month.
 
 **What it removes:** the month's drift on the same exposure (gold's bull market, an equity index's premium).
-- **For a long equity effect this is conservative.** The equity premium is likely to persist, and the placebo takes it out.
-- A registration may state an expected premium to add back for the kill (not for the proof), fixed in advance. None is added by default.
+- **Its sign, stated plainly** *(second review, 22 December)*:
+  - it **flatters a short in a rising market.** On gold over 2019–2026 the realised drift is worth about 0.5 SR to the paper's 9-hour daily short (the second review's estimate). A short that only broke even net would pass the proof about 39% of the time;
+  - it **is strict on a long equity effect.** The equity premium is likely to persist, and the placebo takes it out: about 0.16 SR on the turn of the month.
+- **So every registration states, for each member, the expected drift on that member's side,** with a reason, fixed in advance.
+  - It is added to the proof's statistic for the kill and the forward check (not for the proof itself), and the route table is read at it.
+  - **Zero is allowed, with a reason.**
+  - **A long equity member must state one:** for example, a premium of so many % a year over the time it holds.
+- The proof keeps the drift removed: whether the timing is real does not depend on the drift.
 
 **Power.**
 - The placebo's mean over 1,000 draws is nearly constant, so the excess varies about as much as the rule's own net R.
@@ -178,7 +190,9 @@ H = 2.487 × √VIF / √(hold-out years).
 - **D4's trigger, the failed up-break of the Asian range, comes from that in-house primitive,** not from Donati and Jung, whose effect is a time-of-day decline. So the registered D4 rule was partly shaped by our own runs on its proof years.
 - **Two ways out, the operator's to pick** (the turn's question):
   - D4 joins as the paper's own trade, the daily London-morning short, a published effect with proof from 2019;
-  - or the up-break fade is an in-house direction, proved on the hold-out, and outside P1.
+  - or the up-break fade is an in-house direction, outside P1. **But its hold-out is not clean either** *(second review, 22 December)*.
+    - Round 1 read the ARB pair, its trigger family, on 2007–2014. A 4-hour breakout long with a daily-bias filter is not a 30-minute fade, but both read gold's Asian-range breaks in the same years.
+    - So the fade has no clean span on disk, and **its proof could only be forward:** paper months registered now, read later.
 - **No study of the London-morning decline after 2018 was read.**
 
 **D11.** Not a member (08b §8.1).
@@ -412,3 +426,17 @@ The share stopped by the given look:
 | L3 | The fill script could not reproduce the document | **Marker blocks.** The fill rewrites them on every run, and the prose outside quotes no simulated figure that is not in a block |
 | L4 | P1's MM figures were stale. The H3 simulation used W = 1 | **P1 corrected (08b §8.3). H3 now uses the adopted W** |
 | L5 | Multiplicity was not reported | **Stated** (§5) |
+
+**The second review** (22 December, fresh context): **no Critical and no High.** Its fixes were checked by the author only (decision 0013 asks no further pass).
+
+| # | Finding | Done |
+|---|---|---|
+| M1 | Replaying the exits on a placebo entered at a random time did not match time in market. A clock exit was undefined, and stops in quiet hours held longer, which inflated a short's excess in a rising month by about 0.15–0.3 SR | **The placebo keeps the real trade's holding duration,** with no stop and no target (§2.2) |
+| M2 | The up-break fade's hold-out is not clean: round 1 read its trigger family (the ARB pair) on 2007–2014 | **Stated in §2.3 and P1 §8.** Its proof could only be forward |
+| M3 | Removing the drift flatters a short in a rising market (about 0.5 SR for gold's 2019–2026), and the text called it only conservative | **Its sign and size are stated. Every registration states the expected drift on each member's side,** for the kill, the forward check and the route table; zero is allowed with a reason (§2.2) |
+| L3 | P1 compared published per-market β with our pooled β | **The same estimand:** our equal-weight mean of per-market β |
+| L4 | Leg 3's "5–9%" mixed the in-sample test's figure in; MM's power was not computed, yet P1 said "not read, the same" | **Reworded** (§1, P1 §5) |
+| L5 | The claim that no simulated figure sits outside a block was false | **Reworded** (header) |
+| L6 | The bootstrap's construction was not fixed | **Circular blocks, percentile bounds** (§1, P1 §5) |
+| L7 | Stale script comments | **Updated.** The H3 run still applies a hold-out replication; it stops no run (4.9% either way) |
+| Q3 | The forward check is absolute while the proof removes drift, and the funded check did not name its statistic | **Both forward checks now use the absolute net R, the forward one with the stated drift added. Both are named** (§1) |

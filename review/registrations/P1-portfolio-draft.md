@@ -116,9 +116,9 @@ As 07c §1. In short:
        - **before registration,** the clock Donati and Jung's 02:00–11:00 is in must be read from the thesis.
      - **MM:**
        - the object is the mean of the screened markets' βROD (gross): ES 6.18, DAX 3.42, FTSE 4.28, Nikkei (SGX) 2.70, ×10⁻², Baltussen et al. Table B1 Panel B;
-       - it is tested against our pooled β on 2015-01-01 to 2020-04-30;
+       - it is tested against our equal-weight mean of the same markets' per-market β on 2015-01-01 to 2020-04-30, the same estimand *(second review, 22 December)*;
        - its power is worked from the per-market t-statistics before registration.
-2. **The hold-out replication is not read.** Its power for D4 is about 9% (07c §2.9), under the 50% that leg 3 requires. So 2007–2014 stays clean for every later direction.
+2. **The hold-out replication is not read.** Its power for D4's paper trade is about 9% (07c §2.9), under the 50% that leg 3 requires. For MM it is worked at registration, and read only if it reaches 50% *(second review, 22 December)*.
 3. **The forward paper test:**
    - at least 50 trading days;
    - it runs on until parity has covered a month-end, a rollover, a reopen fill and a Friday refusal;
@@ -128,7 +128,7 @@ As 07c §1. In short:
 
 **W is 0.8** (07c §2.5).
 
-**The bootstrap:** day blocks of 5 trading days across both members together, 10,000 resamples, seed 20261222. The same settings serve the proof, the kill, the VIF and the replication.
+**The bootstrap:** a circular block bootstrap of trading days across both members together, blocks of 5 days, 10,000 resamples, percentile bounds, seed 20261222. The same settings serve the proof, the kill, the VIF and the replication.
 
 **Reported, deciding nothing:**
 - each member's own proof-span statistic, beside the portfolio's;
@@ -144,8 +144,7 @@ As 07c §1. In short:
 **Per member: 1,000 placebo trades for each real trade, seed 20261222 + the member's index (D4 = 1, MM = 2). No costs: the placebo measures the exposure's gross return only.**
 
 **D4:**
-- Each placebo trade keeps the real trade's side (short) and its risk.
-- It replays the rule's exits on its own price path: the stop and target at the real trade's distances in R, and the time exit at 15:00 London on its own day.
+- Each placebo trade keeps the real trade's side (short), its stop distance (for R) and **its actual holding duration**. It is held that long at a random time in the month and closed at the market, with no stop and no target (07c §2.2, second review).
 - Its entry time is drawn uniformly over the same calendar month's tradable times, not at the rule's clock slot.
 - **What it leaves in:** the London-morning timing and the failed-break trigger.
 - **What it removes:** gold's drift that month on a short of the same shape.
@@ -158,7 +157,9 @@ As 07c §1. In short:
 
 **Fallback,** if a month has too few tradable times: the quarter. The count is reported.
 
-**No expected premium is added back** for either member.
+**The expected drift on each member's side,** for the kill and the forward check (07c §2.2):
+- **D4 (short gold): 0, because gold's future drift is not forecast.** The proof's excess removes 2019–2026's realised drift, which flatters a short by about 0.5 SR. So the member's absolute net SR is reported beside it, and the route is read at zero drift.
+- **MM: 0.** Its side is the signal's, long and short, and its 30-minute windows hold little drift.
 
 ---
 
@@ -182,7 +183,7 @@ So MM's proof start does not move. D4's follows from the operator's pick: from 2
 
 - **This is one trial.** It spends D4's 2019–2026 and MM's 2020–2026 as proof, for both members.
 - **No member is later evaluated alone on those years.** Neither D4's cell B nor MM's cell B is run on them.
-- **The hold-out replication is not read** (§5), so 2007–2014 stays clean for every later direction, in-house ones on gold's London morning and on the four indices' last half-hour included.
+- **The hold-out replication is not read** (§5). So 2007–2014 stays clean for later directions, **except the Asian-range-break family on gold,** which round 1 already read there through the ARB pair (07c §2.3).
 
 ---
 
