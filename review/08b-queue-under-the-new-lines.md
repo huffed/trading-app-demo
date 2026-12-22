@@ -5,7 +5,7 @@
 **How it was made:**
 - Desk research: papers and arithmetic, no market data.
 - The reading was done by a research agent on my brief.
-- **I rechecked the arithmetic** of every figure in §2, §3's turn of the month, and §5's portfolio and pass-line figures. I did not re-read the papers. The sources list (§7) says which were read in full, which by abstract only, and which are from memory.
+- **I rechecked the arithmetic** of every figure in §2, §3's turn of the month, and §4's portfolio figures (withdrawn on 21 December). I did not re-read the papers. The sources list (§7) says which were read in full, which by abstract only, and which are from memory.
 - No page on ftmo.com was read.
 
 **The new question** (the operator): which registered rule, or registered portfolio of rules, reaches SR 1 net of FTMO's costs, with a hold-out long enough to prove it?
@@ -17,7 +17,7 @@
 >   - MM and CAL (Baltussen et al., to 2020; Gao et al., 1993–2013; Li et al., 2005–2017);
 >   - trend (Moskowitz et al., 1985–2009; Hurst et al., to 2016);
 >   - reversal (1999–2016).
-> - Their proof must come from the years after their samples. 07a §3's legs are being redesigned for that (BLOCKED ON YOU, 17 December).
+> - Their proof must come from the years after their samples. 07a §3's legs are being redesigned for that (BLOCKED ON YOU, 17 December). *(Done on 21 December: `review/07c-proof-legs.md`.)*
 
 ---
 
@@ -33,8 +33,9 @@
   - turn of the month on indices, 0.3;
   - MM, 0.2;
   - gold's London-morning decline (D4's direction), 0.2.
+  - *(Restated on 21 December at the convention's 58% after publication: about 0.1, below 0, and 0.0. §8.3.)*
 - **A portfolio of the survivors, at equal risk, reaches about 0.3–0.4 on decayed sizes,** and 1.2–1.5 on the papers' own sizes. **Whether the effects have decayed is the whole question.**
-- **The in-sample, 2015 to July 2026, is mostly after the papers' samples,** so the in-sample kill tests decay directly, before a hold-out is spent. At a true SR of 0.37, a portfolio is stopped in-sample about 80% of the time.
+- **The in-sample, 2015 to July 2026, is mostly after the papers' samples,** so the in-sample kill tests decay directly, before a hold-out is spent. At a true SR of 0.37, a portfolio is stopped in-sample about 80% of the time. *(Withdrawn 21 December: §8.1.)* That read would spend each member's only clean proof span.
 
 ---
 
@@ -94,6 +95,8 @@ The January capture replaces both. The figures below are derived summaries. FTMO
 
 **None reaches K = 1.0 alone.** The hold-out depth beyond gold is unverified: OANDA's index CFDs probably start in 2008–2011, which would give 4–7 hold-out years (H 0.94–1.24). Dev-setup's pull, with the operator's approval, checks it.
 
+*21 December: the last column is superseded. Under 07c a published effect's proof is the years after its sample, not the hold-out. The restated spans are in §8.3.*
+
 **The rows from 6 to 14 are not worth registering alone.** Rows 1 to 5 are worth registering only as members of a portfolio.
 
 ---
@@ -106,9 +109,9 @@ The January capture replaces both. The figures below are derived summaries. FTMO
     - the gross gold effect, μ/σ of about 0.04 a trade, gives t of about 2 over the 11.5 in-sample years even if the bench is right;
     - so a failure to reproduce it says little.
   - The bench's own checks (B17 to B19) do the calibration's job better.
-- **D11: not alone.** Its source's own costed version was negative in 2013–2018. It is a possible portfolio member at about 0.1, adding little.
-- **D4: yes, as a portfolio member.** Its short leg was the strongest after 2012, but in a falling market, and the up-break rule is untested. Alone, its central 0.2 is far below K.
-- **MM: yes, as a portfolio member.** It is already a portfolio of markets. Li et al.'s negative out-of-sample R² is the case against it. Its recency leg, from 1 May 2020, tests that directly.
+- **D11: not alone.** Its source's own costed version was negative in 2013–2018. It is a possible portfolio member at about 0.1, adding little. *(Withdrawn 21 December: its central is ≤ 0, and it is not a member. §8.1.)*
+- **D4: yes, as a portfolio member.** Its short leg was the strongest after 2012, but in a falling market, and the up-break rule is untested. Alone, its central 0.2 is far below K. *(Restated 21 December: 0.00 at the convention's 58%, 0.22 at 26%. §8.3.)*
+- **MM: yes, as a portfolio member.** It is already a portfolio of markets. Li et al.'s negative out-of-sample R² is the case against it. Its recency leg, from 1 May 2020, tests that directly. *(Restated 21 December: Li et al.'s negative R² is for cell B's signal. Cell A's is positive out of sample in Baltussen et al. to 2020. Its proof is May 2020 on, under 07c. §8.2, §8.3.)*
 
 **What I would register next, as a proposal: one portfolio,** fixed before any of its in-sample is read. The members:
 - turn of the month on five indices;
@@ -122,7 +125,7 @@ They trade different days, hours and markets.
 - **Decayed** (about 0.3–0.4, the range of the draft's six- and seven-member portfolios): the in-sample kill stops it about 80% of the time, without spending a hold-out.
 - **The papers' sizes holding** (about 1.2 for such a portfolio): it passes the in-sample about 97% of the time.
 
-So the in-sample read is cheap, and it is the decay test.
+So the in-sample read is cheap, and it is the decay test. *(Withdrawn 21 December: §8.1.)*
 
 **It waits on:**
 - the January capture (swaps and spreads);
@@ -145,13 +148,13 @@ So the in-sample read is cheap, and it is the decay test.
   - K and H on the daily series;
   - the bootstrap by blocks of whole days across all members (R6.2);
   - the effective number of members reported beside it (R6.3).
-- **The hold-out is the span where every member has data,** stated in the registration. The shortest member sets it. No member is phased in or dropped after any result is seen.
+- **The hold-out is the span where every member has data,** stated in the registration. The shortest member sets it. No member is phased in or dropped after any result is seen. *(Replaced 21 December: each member's proof is its own post-sample years, and members enter at their own starts on dates fixed in the registration. 07c §2.4.)*
 - **The trial ledger:**
   - the evaluation spends the hold-out for every member;
   - no member is later evaluated alone on it;
   - a member already evaluated alone cannot join.
 - **Each member's cost screen,** as MM's, runs before any return is read.
-- **The recency leg,** if kept, starts at the latest post-sample start among the members.
+- **The recency leg,** if kept, starts at the latest post-sample start among the members. *(Superseded 21 December by 07c's legs.)*
 - **Proof:** on generated data with set member rates and correlations, the daily-unit SR, its bootstrap interval and the effective count agree with the analytic values. A test also shows that a day with no trade enters as 0.
 
 ---
@@ -205,3 +208,226 @@ So the in-sample read is cheap, and it is the decay test.
 - Lou, Polk and Skouras;
 - trend and carry after 2012;
 - the volatilities used for m/σ.
+
+---
+
+## 8. Addition, 21 December: the review, the papers, six more candidates, and the swap column
+
+The operator's message of 21 December accepted this file as the working draft. The operator picks what is tested:
+- CAL is dropped;
+- D11 joins only if I can say what it adds;
+- D4 and MM are portfolio members;
+- the portfolio is the first registration.
+
+It asked for:
+- one skeptical pass;
+- four papers read in full;
+- six candidates read and costed;
+- a swap column.
+
+Everything here is desk work: papers and arithmetic, no market data, nothing on ftmo.com.
+
+### 8.1 What the review found, and what changes
+
+One skeptical review ran in a fresh context on 21 December. It found one Critical, two Highs, three Mediums and seven Lows. Each is fixed below or in the line it names.
+
+- **Critical: the proof spans, and the in-sample read, broke the operator's new principle** (a direction's proof comes from data nobody chose it on; 07c).
+  - The column "Hold-out years, K" gave the hold-out (2007–2014) as proof for effects whose published samples cover it.
+  - §1's last bullet and §4's "What it would mean" had the in-sample read run every member over 2015 to July 2026. That is each member's only clean proof span, so the read could not be undone.
+  - **Both are withdrawn.** The proof spans are restated in 8.3. R6.4's hold-out line is replaced by 07c's proof spans.
+- **High 1: D4's central 0.2 used the milder haircut.**
+  - 08b's own convention takes 58% after publication, and D4's whole proof span (2019 on) is after Donati and Jung.
+  - At 58% the paper's daily short nets 0.00. At 26% it nets 0.22.
+  - The registered rule, an up-break fade at 6–12 bets a month, has no published test of its own. At its bet rate, the same per-trade edge gives 0.66 times the SR.
+  - Restated in 8.3.
+- **High 2: MM's central 0.2 followed from no stated haircut, and the case against it misread its source.**
+  - Baltussen et al.'s equity rows, now read in full, show cell A's signal positive out of sample in 14 of 17 markets to 2020. The figures are in 8.2.
+  - Li, Sakkas and Urquhart's negative out-of-sample R² is for the first half-hour (cell B's signal), on cash indices, 2005–2017.
+  - Restated in 8.3 with the haircut shown.
+- **Medium 1: the turn of the month.**
+  - Its sources were abstracts.
+  - Its swap was not shown: about 67 nights a year, long.
+  - Its range excluded "gone".
+  - Restated in 8.3.
+- **Medium 2: D11's "possible member at about 0.1" is unsupported.**
+  - At its own bet rate the costs exceed its gross.
+  - Its source's costed long leg was −0.10.
+  - **Withdrawn: D11's central is ≤ 0.** I cannot say what it adds to the portfolio, so it is not a member (the operator's condition).
+- **Medium 3: R6.4's mechanics were incomplete.**
+  - No day key was set across sessions.
+  - Holds of several days had no daily attribution.
+  - The weights ignored σ in R, and several indices sharing one turn-of-month window.
+  - The portfolio registration (`review/registrations/P1-portfolio-draft.md`) fixes all three. It sets the day key at the 17:00 New York rollover, attributes a multi-day hold to each day by its close-to-close mark, and weights each member to equal expected annual volatility from its rule's own σ and bet rate.
+- **The Lows:**
+  - **Carry's pass-through shares** were a selection of the pairs in the provisional file. The conclusion stands.
+  - **The forex round trip** is 0.6 bp if FTMO's $5 is per round trip and 1.2 bp if it is per side. Both are carried below.
+  - **Row 13 counted the interest rate twice.** The conclusion holds against the markup alone.
+  - **Row 5's top, 1.3, exceeded its source's 1.10.** The top is now 1.10.
+  - **The header and §4 cited figures and portfolios this file does not hold.** Withdrawn.
+  - **CAL's t** implied a shorter sample. CAL is dropped anyway.
+  - **§2's m** cannot be reproduced from a public file. The private notes hold the inputs; the January capture replaces them.
+
+### 8.2 The papers, read
+
+The reads were done by two research agents on my brief, with legitimate free copies only. A host that refused, or showed a bot check, was not worked around. The agents' scratch extracts are outside the repository.
+
+- **McConnell and Xu (2008),** read in full: the FAJ article, from McConnell's own publications page.
+  - **The window** is the last trading day of the month and the first three of the next.
+  - **United States, value-weighted, 1987–2005:** 0.15% a day in the window against −0.00% on days −10 to −2 and +4 to +10 (t 3.78).
+  - **By sub-period:** mid-1996 to 2005, 0.14 (t 2.00); 1998–2005, 0.12.
+  - **Other countries,** from their Datastream start to January 2006: Germany 0.16, the United Kingdom 0.11, Japan 0.08 and France 0.07. France's t is 1.46, which is not significant.
+  - **No Sharpe ratio is given.** The "≈ SR 0.95" in row 1 was arithmetic, not theirs.
+- **Maberly and Waggoner (2000),** read in full: Atlanta Fed working paper 2000-11.
+  - **S&P 500 futures, 1982–1990:** 0.168% a day in the window against −0.002% (p 0.028).
+  - **1991–1999:** 0.079% against 0.049% (p 0.54). Gone, and the same in the cash index.
+- **Carchano and Pardo (2011),** abstract only (SSRN refused).
+  - Of 188 calendar effects in S&P 500, DAX and Nikkei futures, 1991–2008, only the turn of the month **in the S&P 500** is significant and persistent.
+  - Row 1's "persistent in S&P, DAX and Nikkei" overstated it.
+- **Li, Sakkas and Urquhart (2022),** abstract only today; every host refused. The MM draft's read of 16 December, from the accepted manuscript, stands:
+  - cash indices, 2005–2017;
+  - the first half-hour predictor;
+  - out-of-sample R² negative in all four markets, with Clark–West significant for the Nikkei and the S&P 500.
+- **Baltussen, Da, Lammers and Martens (2021), equity rows,** read in full: the JFE copy on Da's page.
+  - **The 1/N** has 17 equity futures, 1982–2020: gross 6.86% a year, σ 3.96%, SR 1.73.
+  - **Out-of-sample R² for cell A's signal** (rest of day to the last half-hour, trade the last half-hour into the cash close):
+    - S&P 500 2.29%, DAX 0.42%, FTSE 100 2.03%, Nikkei (SGX) 1.20%, Euro Stoxx 50 3.67%;
+    - positive and significant in 14 of 17.
+  - **By sub-period:** βROD 5.96 (t 4.80) for 1974–99 and 3.98 (6.65) for 2000–20.
+  - **Costs:** none, except that the S&P 500 stays positive net at one tick.
+  - **The forex legs:** not significant in 2000–20 (β 0.33, t 1.45), and the 1/N earns 0.85% a year gross on a σ of 0.98%.
+  - **The commodity legs:** significant in silver, platinum, heating oil and natural gas.
+
+### 8.3 Rows 1, 2, 3 and 6 restated, with each haircut shown
+
+**Assumptions,** stated once:
+- σ per index day: 1.00–1.35%;
+- index levels: US500 6,500, GER40 24,000, UK100 9,500, JP225 45,000, FRA40 8,000;
+- the correlation between indices' turn-of-month windows: 0.7;
+- FRA40's round trip: 2 bp (not read).
+
+All cost figures are §2's provisional ones. They are worked privately, and only summaries appear here.
+
+| # | Effect | Gross SR (source) | Net, no haircut | Net at 26% | Net at 58% (the convention after publication) | Proof span under 07c |
+|---|---|---|---|---|---|---|
+| 1 | Turn of the month, US500, GER40, UK100, JP225, FRA40, equal risk | 0.79 for the five together (per index 0.39–1.04, McConnell and Xu's country rows) | 0.55 | 0.34 | **0.09** | May 2008 on, since Carchano and Pardo's sample (to April 2008) is a later study found alive; Feb 2006 on if registered on McConnell and Xu alone. As far back as OANDA's index history goes |
+| 2 | MM, cell A, US500 + GER40 + JP225 | 1.0–1.3 a market, from the 1/N's 1.73 at a timing correlation of 0.3–0.5 | 0.56–0.80 | 0.22–0.38 | **−0.19 to −0.14** | May 2020 to July 2026, 6.2 years |
+| 3 | D4: the paper's daily London-morning short | 0.69 (Donati and Jung 2001–2018) | 0.40 | 0.22 | **0.00** | January 2019 to July 2026, 7.5 years |
+| 6 | D11 | 18:00–02:00 long, +12.3% a year gross | — | — | **≤ 0** (costs at its bet rate exceed the gross; its source's costed leg −0.10) | not registered |
+
+- **Row 1's swap:** about 67 nights a year long, at FTMO's long index swaps of 5.7–10.5% a year at the assumed levels. That costs 0.14–0.26 SR an index, and about 0.24 for the five together.
+- **UK100** carries the largest swap and the largest round trip (5.6 bp, read out of hours). It is the first index to drop.
+- **Row 2's UK100** nets below −1 at every haircut on that round trip, so it is left out. MM's draft already flags UK100's spread as unverified.
+- **The registered D4** (the up-break fade, 6–12 bets a month) is lower again unless its per-trade edge is larger than the daily short's. Nothing published says it is.
+
+**What this does to the memberships.**
+- **D4 and MM stay as the operator picked them.**
+- **Their central under the convention is about 0.**
+  - A two-member portfolio at equal risk, with no correlation, has SR (s₁ + s₂)/√2.
+  - So the portfolio's central is 0 to 0.3 at the haircuts shown.
+- 07c's route table gives the odds at those values.
+
+### 8.4 The six candidates the queue lacked
+
+Each is costed on §3's footing: the same haircuts, §2's provisional costs, central net SR.
+
+**(a) Krohn, Mueller and Whelan (2024), FX fixings around the clock.** Read in full: the accepted manuscript, January 2023.
+- **The trade:**
+  - long USD from 17:00 New York to the Tokyo fix, then short until 02:00;
+  - long USD from 02:00 to the ECB fix, then short from the London 4 p.m. fix to 17:00.
+  - Nine majors, 1999–2019.
+- **Gross:** the dollar portfolio earns 4.09 bp a day in the Tokyo trade and 3.51 bp in the Europe trade, with daily σ of 20.5 and 36.2 bp.
+  - It falls to 1.45 and 2.11 bp over 2014–2019.
+  - The authors find it significantly negative after crossing the dealer bid and ask.
+- **Each leg needs two round trips a day.** At the 2014–2019 size that gives:
+  - Tokyo: −0.73 to 0.19;
+  - Europe: −0.13 to 0.40,
+
+  depending on whether the forex round trip is 1.2 or 0.6 bp.
+- **The Tokyo leg starts at 17:00 New York,** inside FTMO's daily break, so it cannot be traded as published.
+- **Central: about 0.1** for the Europe leg, and ≤ 0 for Tokyo.
+- **Proof:** 2020 on. The sample ends in December 2019.
+- **A member at most,** and it shares its hours and its pair with (d).
+
+**(b) Melvin and Prins (2015), equity hedging into the London month-end fix.** Read in full: the November 2013 draft. The published version was abstract only.
+- **The trade:** sell a currency in the hour before the 4 p.m. London fix on the month's last business day when its country's equities outperformed over the month.
+- **Size:** 10% of relative equity outperformance predicts 14 bp of currency depreciation. In-sample R² 3%, 2004–2012.
+- **Bets:** 12 a year a currency.
+- **No strategy return, cost or sub-period is given.**
+- **On assumed sizes** (a monthly relative equity move of σ 3.5%, an hour's σ of 18 bp), it gives a gross of about 0.6 a currency, and **0.1–0.2 at 58%**, before any effect of the 2015 widening of the fix window to five minutes.
+- **Proof:** 2013 to July 2026, 13.5 years. That is the longest clean span here, and 2013–2014 lie in our hold-out.
+- **A member at most,** as the operator said.
+
+**(c) Harvey, Mazzoleni and Melone (2025), rebalancing pressure.** Read in full: the authors' AFA copy of 15 December 2025. NBER's copy refused.
+- **The trade:** a daily position in S&P 500 futures minus 10-year T-note futures, sized by simulated 60/40 rebalancing needs.
+- **Size:** gross SR 1.11 for 1997–2023. 0.90 without the 2008–09 and March 2020 crises. Net "close to 1" by the authors' cost assumption.
+- **Not tradable on FTMO as published.** FTMO offers no bond CFD, and the S&P-alone version (Table 3) has no strategy figures.
+- **It holds overnight,** so it pays the index swap both ways (§2).
+- **What could prove it:** only the years after March 2023.
+  - That is 3.3 years today. At that length the proof has 80% power only at SR 1.37 (H = 2.487/√3.3).
+  - The authors' footnote says they extended the sample "through 2025" and the results "become even stronger". If that is a reason to keep it, the proof starts in 2026, which leaves under a year.
+  - So nothing can prove it for some years. **Not a candidate now.** Revisit when four or more clean years exist, about 2027–2028, on a venue with bond futures.
+
+**(d) Breedon and Ranaldo (2013), currencies weaken in their own trading hours.** Read in full: QMUL working paper 694, April 2012. The journal version was abstract only.
+- **The trade:** EUR/USD short EUR 02:00–08:00 New York, long EUR 08:00–16:00. Intraday, so no swap.
+- **The sample:** EBS, 1997 to June 2007.
+- **After EBS costs,** only EUR/USD is positive, with SR 1.3 and 0.9 for its two legs. GBP, CHF, JPY, AUD and EUR/JPY are negative.
+- **Krohn et al. find the same shape in EUR over 1999–2019:** −3.53 bp from 02:00 to 08:15 New York and +2.73 bp from 11:00 to 17:00.
+- **Net on FTMO** for the morning leg:
+  - at the 1999–2019 size: 1.35–1.70;
+  - at the 2014–2019 shrinkage of the dollar portfolio: 0.04–0.40;
+  - at 58%: about 0.15–0.5.
+- **Central: about 0.3** for the two legs together. That is the best of the new candidates, on the cheapest round trip and with no swap.
+- **Proof** (the operator's point 3):
+  - Krohn et al. were read before any registration, and they find the pattern alive through 2019.
+  - **If D is kept partly because of that, its proof starts in January 2020,** which gives 6.5 years.
+  - On Breedon and Ranaldo alone it would run from July 2007, 19 years. But Krohn et al. are now known, so 2020 is the honest start.
+- **A portfolio member, proposed.** It is the operator's to pick.
+
+**(e) Baltussen et al.'s forex and commodity legs, as MM markets.**
+- **Forex:** not significant in 2000–2020, with gross of about a third of a basis point a day per market against 0.6–1.2 bp of cost. **Drop.**
+- **Commodities:** significant in silver and platinum, but their round trips are 11.5 and 67.6 bp against a few basis points of gross. **Drop.**
+  - Gold's leg is CAL, already dropped.
+  - Natural gas's swap looks like a roll adjustment (§2), and its costs are unread.
+
+**(f) Crypto on FTMO: a cost check only.**
+- The provisional notes hold no crypto row, and nothing on ftmo.com is read by script.
+- **So it waits for the January capture:** BTCUSD and ETHUSD in the Specification window, for swap, commission and stops level.
+- The MM draft records crypto at 1:1 leverage on Swing. If its swap is of the size of the metals', no multi-day crypto effect survives. That is a guess until the capture.
+
+### 8.5 The swap column: rows 1 to 9 with the swap at the interest rate alone
+
+FTMO charges the interest rate plus a markup. The figures below remove the markup only:
+- a long pays the rate;
+- a short receives it;
+- the rates are assumed: USD 3.75%, EUR 2.0%, GBP 3.75%, JPY 0.75% (round levels, not read).
+
+They are information for the operator. FTMO stays the venue.
+
+| # | Effect | Holds overnight? | Central net on FTMO | Central net at the rate alone |
+|---|---|---|---|---|
+| 1 | Turn of the month (restated, 58%) | yes, about 67 nights long | 0.09 | 0.22 |
+| 2 | MM (restated, 58%) | no | −0.19 to −0.14 | the same |
+| 3 | D4's direction (restated, 58%) | no | 0.00 | the same |
+| 4 | Trend | yes, long and short | 0.1 | about 0.3 (the median markup is 0.22 SR) |
+| 5 | Overnight drift, buy the dip | yes, one night a trade | 0.1 | about 0.2 |
+| 6 | D11 | no | ≤ 0 | the same |
+| 7 | Index short-term reversal | yes, one night a trade, long and short | 0.1 | about 0.3 |
+| 8 | Pre-holiday | 9 nights a year | ≈ 0 | ≈ 0 |
+| 9 | Cross-sectional momentum, long–short | yes, both sides | ≤ 0 | about 0.3–0.4 (gross 8.7% less trading costs, at the 26–58% haircuts) |
+
+**FTMO's markup is what sinks the multi-day effects:** trend, reversal and cross-sectional momentum rise to about 0.3 at the rate alone. None reaches 1 alone at the rate alone either.
+
+### 8.6 What I would propose to the operator now
+
+- **The first registration:** D4 and MM, as picked, on the daily unit, with the proof spans of 8.3 and 07c's legs. Draft: `review/registrations/P1-portfolio-draft.md`.
+- **Two additions, the operator's to pick:**
+  - **Breedon and Ranaldo's EUR/USD session legs:** central about 0.3, proof from 2020.
+  - **The turn of the month on US500 and GER40 only:** central about 0.1 at 58%, but the longest clean proof span (2008 on, if OANDA's index history goes back that far).
+
+  With either, the portfolio's central under the convention rises from about 0 to about 0.2–0.3.
+- **Not proposed:**
+  - D11;
+  - (a), except as part of (d)'s pair;
+  - (b), until its size is measured on its post-2012 years by the registration's own proof;
+  - (c), (e) and (f), for the reasons above.
+- **The odds, plainly:** at a true SR of 0.3 a portfolio passes a 6.2–7.5-year proof about 19–20% of the time. At 0.6 it passes about 45–51%. 07c's route table carries this to the challenge decision.

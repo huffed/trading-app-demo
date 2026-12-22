@@ -1,5 +1,7 @@
 # Draft registration — MM: one mechanism across several markets: intraday momentum into each market's close
 
+> **21 December: MM is a member of the portfolio registration P1 (review/registrations/P1-portfolio-draft.md), cell A only, indices only** (US500, GER40, UK100, JP225 before the cost screen; the metals are out). Its rule and cost screen stand as written here. Its legs, spans and lines are superseded by P1 and by review/07c-proof-legs.md: proof May 2020 to July 2026, W 0.8. Baltussen et al.'s equity rows are now read (08b §8.2).
+
 **Status:** draft for the bench's format and for the operator's read, written 2026-12-15. Not registered, nothing run, no market data read. When the bench exists, it becomes a registration in the bench's own format and gets a skeptical-reviewer pass before it is committed (07 R5.1).
 **Origin:** `review/08-research-queue.md` §5, idea 9. On 15 December the operator chose to prepare it beside the first gold round and register it straight after, whatever gold shows.
 

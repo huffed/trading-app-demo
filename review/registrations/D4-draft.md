@@ -1,5 +1,7 @@
 # Draft registration — D4: fade the failed break of the Asian range in London hours, on 30-minute gold bars
 
+> **21 December: D4 is a member of the portfolio registration P1 (review/registrations/P1-portfolio-draft.md), cell A only.** Its rule stands as written here. Its legs, spans and lines are superseded by P1 and by review/07c-proof-legs.md: proof January 2019 to July 2026, the paper's own trade as the replication object, W 0.8.
+
 **Status:** draft for the bench's format and for the operator's read, written 2026-12-15. Not registered, nothing run, no market data read. When the bench exists, it becomes a registration in the bench's own format and gets a skeptical-reviewer pass before it is committed (07 R5.1).
 **Origin:** `review/06a-directions.md` D4, written on 25 November, before any pre-2015 bar was read. Refined by `review/08-research-queue.md` §2 and §4. The primary cell is the operator's choice of 15 December: London up-break fades.
 

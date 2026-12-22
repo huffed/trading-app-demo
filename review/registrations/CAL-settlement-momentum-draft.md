@@ -1,5 +1,7 @@
 # Draft registration — CAL: gold's intraday momentum into the settlement, as a calibration
 
+> **21 December: dropped by the operator.** The bench is calibrated by B17 to B19 instead. This draft is kept as a record.
+
 **Status:** draft for the bench's format and for the operator's read, written 2026-12-15. Not registered, nothing run, no market data read. When the bench exists, it becomes a registration in the bench's own format and gets a skeptical-reviewer pass before it is committed (07 R5.1).
 **Origin:** `review/08-research-queue.md` §3 (idea 5) and §4 (rank 3).
 

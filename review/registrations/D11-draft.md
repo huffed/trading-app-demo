@@ -1,5 +1,7 @@
 # Draft registration — D11: a long pullback inside a bullish day, on 30-minute gold bars
 
+> **21 December: not a member of the portfolio.** Its central net SR is at most 0 (08b §8.1), so it adds nothing; the operator's condition for joining is not met. This draft is kept as a record.
+
 **Status:** draft for the bench's format and for the operator's read, written 2026-12-15. Not registered, nothing run, no market data read. When the bench exists, it becomes a registration in the bench's own format and gets a skeptical-reviewer pass before it is committed (07 R5.1).
 **Origin:** `review/06a-directions.md` D11, written on 25 November, before any pre-2015 bar was read. Refined by `review/08-research-queue.md` §2 and §4, which add the drift-hours cell.
 
