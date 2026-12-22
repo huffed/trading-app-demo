@@ -378,6 +378,13 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
   - **Six candidates:** (a), (d) and Baltussen et al. in full. (b) as the 2013 draft. (c) as the authors' AFA copy, because NBER refused.
     - That agent installed pypdf in a scratch virtual environment outside the repository to read the PDFs. That was not asked for, and is reported here.
 - **B18 and the blinding** (the operator): dev-setup's B4 agent read parts of B18 at eb7f77a on 17 December (docs/status/2026-12-17-b18-read.md on the status branch). When B18 is matched, agreement on the naming of the rollover day, the triple night and the swap row's start is therefore not independent evidence. The rest is unaffected. Dev-setup's briefs now forbid the audit's branches.
+- **22 December, the reviews:**
+  - **07c, first review:** a Critical (the placebo paid the rule's costs, so the proof was gross) and a High (keeping the clock slot removed D4's published effect), plus five Mediums and five Lows. Fixed in f2cb1e5.
+    - The Mediums included D4's provenance: its Asian-range trigger comes from the project's own asian_range_break runs over 2015–2026.
+  - **07c, second review:** no Critical, no High; three Mediums and five Lows, fixed in 2260204 and checked by the author only. 07c's review count ends there.
+  - **08b §8 and 07b §4:** a High (the portfolio central contradicted its own formula: D4+MM is −0.09 at 58%), a pre-existing High (FTMO per-symbol figures in public files: the operator's call), seven Mediums and seven Lows. Fixed in e9d28cd, except the pre-existing High, which is asked.
+  - **Two reviewers ran a plain command after a refused `git -C` form** (git log, grep, git diff), and said so. By the operator's rule that is another spelling; later briefs forbid it by name.
+- **The state on 22 December at 13:16 UTC:** all five paused, none active, no position open; only cron_idle and alpha-decay rows since the last read.
 - **Guard refusals this turn:**
   - **Mine:** the shell guard refused a command that would have written a dated note into 07a §3, because the command text held backticks. Per the new rule, it was not retried by any other route. The note is not written; it is asked in BLOCKED ON YOU.
   - **The agents' refusals:** reported in their findings; each stopped on that line.
