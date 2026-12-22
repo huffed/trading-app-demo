@@ -255,7 +255,8 @@ Each is a named clock or a named time, with its own DST rule, and never an offse
   - currency of profit and loss;
   - trading hours and breaks;
   - the triple-swap day;
-  - commission.
+  - commission;
+  - *(added 21 December, for F26 and F28)* the stops level, the freeze level, the margin calculation mode, the margin rates (initial, maintenance, hedged), and the account's margin mode (hedging or netting).
 - **Reason:**
   - These were constants scattered through `src/lib/constants/markets.ts` (D-08, D-09, P15).
   - FTMO's other markets each have their own values; they are listed in the venue's symbol data (07a §1).
@@ -289,7 +290,7 @@ Each is a named clock or a named time, with its own DST rule, and never an offse
   - 29 spike bars were flagged and reported separately (06b).
 - **Proof:** the report is written for every pin, and a registration names the rule it applies to each kind.
 
-**R4.5 — An event calendar. Waits until a registered rule names events.**
+**R4.5 — An event calendar. Waits until a registered rule names events.** *(21 December: brought forward by F25 for the releases it lists, and needed by any rule that can hold a position, or fill, across one. §13.)*
 - **What it would hold:** release times (8:30, 10:00 and 14:00 New York, and FOMC days) back to 2007, from a source with a manifest.
 - **Reason:** 08 ideas 6 and 7, VERDICT P10.
 - **Not built** until a registration needs it.
@@ -550,7 +551,7 @@ Research needs a live side only when a rule passes. These are the audit's findin
 ## 12. What I left out (cut), and why
 
 - **"The stop first" as an absolute.** Kept, but settled by finer bars where they exist (R2.2), because the audit had them.
-- **A news calendar in the bench now.** It waits until a registered rule names events (R4.5, VERDICT P10). FTMO's clause on opening trades around scheduled news is ambiguous (07a §1), and the old veto never fired (D-32).
+- **A news calendar in the bench now.** It waits until a registered rule names events (R4.5, VERDICT P10). *(Overtaken on 17 December by F25, §13: the calendar is needed for the releases F25 lists.)* FTMO's clause on opening trades around scheduled news is ambiguous (07a §1), and the old veto never fired (D-32).
 - **Optimisation of execution** (limit orders, partial fills, queue position). No rule in the queue needs it, and FTMO's execution is a simulation with "up to 200 ms" delay (07a §1).
 - **Multi-account copy logic.** Under FTMO's $400K cap and its rule on "identical or substantially similar trading" across accounts, this is a later question (07a §1).
 
@@ -591,10 +592,10 @@ B18 is worked from this file alone (`docs/bench/b18-hand-worked-trades.md` on `f
 | F22 | **The spread table's clock** | Half-hours of the venue's week **in New York time** (the bar grid), from the Sunday reopen. The weeks when London or Europe shift against New York are not separated. That is a known blur of an hour around the London open, stated in the table's manifest | — |
 | F23 | **The venue's reopen (18:05) is not on the data's grid** (OANDA reopens at 18:00), so "the reopening price" has no bar | **The bench pins 5-minute bars, or finer, for the half-hours around the break** (16:30–17:00 and 18:00–18:30 New York) where the provider has them. Without them, a fill due at the reopen takes the open of the first bar starting at or after 18:05, which is the 18:30 bar on 30-minute data. The registration states which | T05, T06 |
 | F24 | **Data bars that include minutes when FTMO is closed** (16:50–17:00 and 18:00–18:05 New York) could print a stop or target FTMO never traded | With finer bars, those minutes are ignored. Without them, a stop touched in such a bar is taken and a target is not, by the same rule as R2.2 | T04 (no touch); T23 (planned) |
-| F25 | **A news jump inside a bar (R2.3's news bar).** If the provider's bar at a release opens on a price from before it, the jump sits inside the bar, and convention 4 fills a stop at its level. That is the 4 September case: bars cannot tell a gap from a jump | **R2.10's slippage table keeps separate rows for the half-hours that hold a scheduled US tier-1 release** (payrolls, CPI, the Fed's decision), measured from tick data around past releases. A stop touched in such a half-hour fills at its level plus that slippage, or at the first tick beyond it where the release's ticks are pinned. **So R4.5's calendar is needed, for those three releases, by every rule that can hold a position across one,** not only by rules that name events | T14 (added 17 December) |
-| F26 | **An entry whose stop or target is already passed at its fill** (a gap between the decision and the fill), or whose stop is nearer than the venue's stops level | **Refused and logged,** as MT5 refuses stops on the wrong side of the price or inside the stops level. The stops level per symbol comes from the January capture (07b) | T18 (added 17 December) |
-| F27 | **Rounding a size down in binary floating point** can lose a step: 0.29 ÷ 0.01 = 28.999…, which rounds down to 0.28 lots | **Size arithmetic is exact:** whole cents of risk and whole price steps, or a decimal type. A size that is a whole number of lot steps stays that size | T20b (added 17 December) |
-| F28 | **The margin in use** by open positions. F17 settled a new position's margin, not this | **Each open position's margin at its current fill-side price** (the ask for a long), as MT5 computes margin for CFD-leverage symbols. Unverified until the capture's calculation-mode row is read (07b) | T21 (added 17 December) |
+| F25 | **A news jump inside a bar (R2.3's news bar).** If the provider's bar at a release opens on a price from before it, the jump sits inside the bar, and convention 4 fills a stop at its level. The 4 September case shows that bars cannot tell a gap from a jump. It does not show the jump's size: that stop also waited for the paper engine's five-minute poll (01-audit; reworded 21 December) | **R2.10's slippage table keeps separate rows for the half-hours that hold a scheduled US tier-1 release** (payrolls, CPI, the Fed's decision), measured from tick data around past releases. A stop touched in such a half-hour fills at its level plus that slippage, or at the first tick beyond it where the release's ticks are pinned. **So R4.5's calendar is needed, for those three releases, by every rule that can hold a position across one,** not only by rules that name events | T14 (added 17 December) |
+| F26 | **An entry whose stop or target is already passed at its fill** (a gap between the decision and the fill), or whose stop is nearer than the venue's stops level | **Refused and logged,** as MT5 refuses stops on the wrong side of the price or inside the stops level, measured from the bid for a long and the ask for a short (21 December; the §13 addition below). The stops level per symbol comes from the January capture (07b) | T18 (added 17 December) |
+| F27 | **Rounding a size down in binary floating point** can lose a step: 0.29 ÷ 0.01 = 28.999…, which rounds down to 0.28 lots | **Size arithmetic is exact:** whole cents of risk and whole price steps, or a decimal type (one method since 21 December: the risk truncated to the cent; the §13 addition below). A size that is a whole number of lot steps stays that size | T20b (added 17 December) |
+| F28 | **The margin in use** by open positions. F17 settled a new position's margin, not this | **Each open position's margin at its current fill-side price** (the ask for a long), as MT5 computes margin for CFD-leverage symbols. Unverified until the capture's calculation-mode row is read (07b). The account's margin mode and the hedged margin also apply (21 December; the §13 addition below) | T21 (added 17 December) |
 
 **For dev-setup** (through the operator):
 - F1, F4, F6–F9, F11, F23 and F24 change what B6 to B8 must do.
@@ -602,6 +603,35 @@ B18 is worked from this file alone (`docs/bench/b18-hand-worked-trades.md` on `f
 - F11 changes D11's draft. It is changed: the exit is at 16:30, and the drift hours start with the 18:30 bar (17 December).
 - F9: the operator chose R_fill on 17 December. F8: the balance at the decision.
 - **F25 to F28 (17 December)** change B6 to B8 and R2.10. F25 also brings forward R4.5's calendar for three US releases. F26 adds the stops level to B4's fields, from the January capture.
+
+
+### §13 addition, 21 December: the review of F25 to F28
+
+One skeptical review in a fresh context (the operator's order of 21 December). **No Critical or High.** Seven Mediums and five Lows. The four defects are real, and the arithmetic of F27, F28 and the cases that cite them was re-checked by the reviewer: T14, T18, T20, T20b and T21 in full, the others by spot check. The fixes:
+
+| # | Finding | Fix |
+|---|---|---|
+| F25, M1 | It said nothing for bars longer than 30 minutes: on an H1 or H4 bar the touch's half-hour is unknown | **A bar that contains a release half-hour uses the release row for any stop touched in it, unless finer pinned bars place the touch outside that half-hour.** B18 gains an H4 case (T25, planned) |
+| F25, M2 | It covered stops only. A fill due at the release bar's open (F1: the 08:30 bar after an 08:00 decision) took the ordinary spread and no slippage, and so did a time or rule exit then. The 14:30 press conference and R4.5's 10:00 releases were not placed | **The release rows hold spread as well as slippage, and apply to every fill in a release half-hour:** entries, stops, targets and time or rule exits. **The releases:** payrolls and CPI (08:30), the Fed's decision (14:00) and its press conference (14:30, the same half-hour row extended). **Left out:** R4.5's 10:00 releases. They get release rows only if the tick evidence shows their half-hour's spread or slippage beyond the ordinary row's 90th percentile, which R2.10's manifest reports |
+| F25, M3 | It misread its own evidence. The 4 September stop filled at the paper engine's 12:35Z poll, $49 through (01-audit:17), and part of that is the five-minute poll's delay. The tick evidence for release rows is thin | **Reworded:** the 4 September case shows that bars cannot tell a jump from a gap, not how large a jump is. **R2.10's manifest states the tick source and each release type's event count.** The source is FTMO's own ticks if the export of 07b §4 is allowed, else OANDA's gold ticks (March to September 2026, about seven events a type). A row with fewer than ten events is marked thin, and the registration says so |
+| F26, M4 | It measured "already passed" from the fill. MT5 checks a buy's stop, target and stops level against the **bid**, and a sell's against the ask (from memory; B18's T18 already uses the bid) | **A long's stop, target and stops level are measured from the bid at the fill, a short's from the ask.** Unverified until the capture, like F28 |
+| F26, M5 | It does not refuse a gap that inflates the risk. T18 already risks $1,329 against $1,000 planned, and a larger gap would risk 5.8% of the balance in one trade | **The operator's choice** (BLOCKED ON YOU, 21 December): resize at the fill, or refuse above a cap |
+| F27, M6 | Its two allowed methods give different sizes. Balance $49,999.50 at 1% with a stop 2.50 away: exact decimal gives 1.99998, so 1.99 lots; risk rounded half-up to the cent gives 2.00 | **One method:** the risk is **truncated** to the account currency's cent; the size is floor(risk in cents ÷ (stop distance in price steps × value of a step in cents)) lot steps, in integers or a decimal type. A non-USD profit currency is converted at the decision's rate, truncated the same way. B18 gains the boundary case (T26, planned) |
+| F28, M7 | It ignored the account's margin mode. On an MT5 hedging account, opposite positions on one symbol use the symbol's hedged margin; on a netting account they are one position (from memory) | **The margin in use follows the account's margin mode and the symbol's hedged-margin row,** both captured in January (07b §2, added). Until then the bench sums the margins of opposite positions on one symbol (conservative: it may refuse an entry the venue would accept), and reports each refusal the hedged margin would have allowed |
+| Low 8 | F27's exactness stopped at size. F6's half-up rounding of the commission to the cent, and F3's rounding to the step, are exposed the same way | **Every rounding to cents or to steps is exact,** by F27's method |
+| Low 9 | "(the ask for a long)" in F28 cannot be verified from the calculation-mode row. R4.2's fields lacked the stops level, the freeze level, the calculation mode and the margin rates | **07b §3's demo trade adds a margin reading with bid and ask beside it. R4.2 lists the four fields** (added above) |
+| Low 10 | B18 does not exercise all of F26: no stops-level value in its test specification, no stops-level or target-passed case, T18's refusal stated but not worked. Its specification cites the swap and the 1:15 leverage as sources, though they are provisional | **B18 gains T27 (a stops-level refusal and a target already passed), and its specification labels every FTMO figure a test value** (planned, on `feat/b18-hand-worked-trades`) |
+| Low 11 | Stale cross-references: R4.5 still waited for a rule, §12 still cut the calendar, and the planner list still said "waiting" | Marked at each line (above) |
+| Low 12 | Gaps that matter once D6's trailing-stop and half-off cells are registered | **Open, to settle before any rule that modifies a stop or closes in part is registered:** the stops and freeze levels on a modification; how half a size is rounded (F27's method, floor); the margin after a partial close; whether R2.10's slippage stacks on a gapped stop's open (T14: no, the gap is the fill); and the order of a stop-out, which the reviewer believes is reachable only on a gap that already breaches the max loss |
+
+**What it changes for dev-setup:**
+- **F25:** the release rows hold spread too, cover every fill, and apply to any bar that contains a release half-hour.
+- **F26:** the stops level is measured from the bid or the ask, as above. The resize-or-refuse choice waits for the operator.
+- **F27:** one rounding method, everywhere.
+- **F28:** the margin mode and the hedged margin.
+- **B4** gains the fields listed under R4.2.
+
+B18's three planned cases (T25 to T27) are added on its branch before B18 is matched.
 
 ## For the planner
 
@@ -615,7 +645,7 @@ B18 is worked from this file alone (`docs/bench/b18-hand-worked-trades.md` on `f
   - the bench's self-tests: random walk, planted edge, hand-worked trades, replica (R7.1 to R7.4).
 - **Added on 15 December, from 08 and the operator's decisions:**
   - the exchange clocks and named times (R3.2);
-  - the event calendar, waiting for a rule (R4.5);
+  - the event calendar (R4.5), brought forward for F25's releases on 17 December;
   - the quote and spread logger, as dev-setup's first proposal (R4.6);
   - the no-edge rows (R6.1);
   - the cross-instrument bootstrap (R6.2);

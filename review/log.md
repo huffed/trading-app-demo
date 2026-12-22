@@ -350,3 +350,33 @@ Convention: UTC timestamps; `ran` = executed, `read` = inspected only. Branch: `
 - **The forward test** (`review/scripts/r1-forward.ts`, now taking its input and output as arguments and re-hashing a pin with a manifest; the 14 December run reproduces): 27 trades, 19 bets, −0.377 R per bet with swap A, p = 0.095, lower bound −1.27. It ends below its first checkpoint and decides nothing.
 - **From the pin:** the scans opened all 27 positions and closed 3; the manage tick almost certainly closed the other 24. No close falls on a day whose started scans outnumber its completed ones; from 27 August, 11 closes fall at minutes the 15-minute scan never runs at, on days with all 96 scans; the six closes of 13 to 19 August rest on the day counts alone.
 - **Not done:** pairing each scan's start and completion rows (the query timed out); the daily counts are in the pin.
+
+## 2026-12-21 (second message) — #369 merged; §2's bug; the proof legs redesigned; 08b reviewed; P1 drafted; the capture's export; F25–F28 reviewed
+
+- **The operator's message:**
+  - merge #369;
+  - Q2 answered (50 bets with parity);
+  - Q3 answered as a principle: proof comes from data nobody chose the direction on;
+  - an eight-point redesign;
+  - 08b's review, four papers, six candidates and a swap column;
+  - the portfolio registration as a draft;
+  - 07b §4 with the MT5 export first, and the terms question;
+  - F25–F28's review;
+  - a new rule: a guard's refusal is not met by another route.
+- **#369 merged** at 776b38e (squash 1855870). VERDICT.md is on dev.
+- **§2's bug fixed** (exact targets with a tolerance) and §2 re-run on its seeds:
+  - 57 of 192 rows changed, almost all no-edge; +$4,206 became +$4,839;
+  - the fine grid's W at σ 1.0 is now 0.95, 0.74 and 0.60 (15, 25, 40 a month).
+  - Pushed 4b9be93.
+- **The redesign:** review/07c-proof-legs.md, with review/scripts/07c-proof-legs.ts (seed 20261221) and review/scripts/07c-fill.py.
+  - Its tables are generated from the results files, not typed.
+  - One defect of mine was caught before publishing: the first run "simulated" the proof at VIF 1.29 on independent bets, which only widened the error. That is now analytic only.
+- **Background agents,** each briefed with the stop-and-report rule:
+  - **F25–F28 review:** no Critical or High; seven Mediums, five Lows; fixed in 07 §13's addition, with T25–T27 planned for B18.
+  - **08b review:** one Critical (the in-sample read would spend each member's only clean proof span), two Highs (D4's and MM's centrals), three Mediums, seven Lows; fixed in 08b §8.
+  - **Four papers:** McConnell and Xu, and Maberly and Waggoner, in full. Li et al. and Carchano and Pardo, abstract only: every host refused, and nothing was worked around.
+  - **Six candidates:** (a), (d) and Baltussen et al. in full. (b) as the 2013 draft. (c) as the authors' AFA copy, because NBER refused.
+    - That agent installed pypdf in a scratch virtual environment outside the repository to read the PDFs. That was not asked for, and is reported here.
+- **Guard refusals this turn:**
+  - **Mine:** the shell guard refused a command that would have written a dated note into 07a §3, because the command text held backticks. Per the new rule, it was not retried by any other route. The note is not written; it is asked in BLOCKED ON YOU.
+  - **The agents' refusals:** reported in their findings; each stopped on that line.
