@@ -1,6 +1,6 @@
 # P1 — Portfolio registration, D4 and MM (draft)
 
-**Date:** 2026-12-21 · **Status:** a draft. **Nothing here is registered or run** until four things hold:
+**Date:** 2026-12-21, revised 2026-12-22 after the first review of 07c · **Status:** a draft. **Nothing here is registered or run** until four things hold:
 - 07c (the redesigned legs) has a clean review;
 - the January capture is in;
 - OANDA's history depth for each market is known;
@@ -22,6 +22,8 @@ Everything below is fixed before any return of either member is read.
 ## 1. The members
 
 ### D4: gold's failed up-break of the Asian range, short into London
+
+> **22 December: D4's form waits for the operator** (07c §2.3). This up-break fade takes its trigger from the project's own Asian-range-break primitive, run on gold over 2015–2026 before the audit, so it is partly shaped by our runs on its proof years. Either D4 joins as the paper's own trade (the daily London-morning short, proof from 2019), or the up-break fade below leaves P1 for an in-house registration proved on the hold-out. The text below describes the up-break fade as drafted on 21 December.
 
 - **The rule:** `review/registrations/D4-draft.md`, "The rule in full", **cell A only**:
   - **entry:** a short at the failure bar's close;
@@ -88,7 +90,7 @@ Everything below is fixed before any return of either member is read.
 | **Published sample** | Donati and Jung, COMEX 2001–2018 | Baltussen et al., to 1 May 2020 |
 | **Proof** (07c §1) | 2019-01-01 to 2026-07-10 | 2020-05-01 to 2026-07-10 |
 | **Replication, read with the proof** | 2015-01-01 to 2018-12-31 | 2015-01-01 to 2020-04-30 |
-| **Replication, read only after the proof passes** | 2007-01-01 to 2014-12-31 | 2007-01-01 to 2014-12-31, or the market's first OANDA day if later |
+| **Hold-out replication** | not read: its power is under 50% (§5; 07c §2.9) | not read, the same |
 | **Locked, untouched** | 07 R4.3's protected periods: closing after 2026-07-12 22:00Z; opening at or after 2026-07-10 21:00Z | the same |
 
 - **The portfolio's proof span is staggered** (07c §2.4). D4 alone runs 2019-01-01 to 2020-04-30, then both run to 2026-07-10. That is 7.5 years.
@@ -98,23 +100,25 @@ Everything below is fixed before any return of either member is read.
 
 ## 5. The tests
 
+*Revised 22 December after the first review of 07c: the proof is net of costs, the placebo leaves in each member's published effect, the replication compares gross with gross, and the hold-out replication is not read.*
+
 As 07c §1. In short:
 1. **One read** of the proof span and the in-sample replication years. It runs three tests:
-   - **the proof:** the portfolio's daily R less its placebo's (§6). It passes if the one-sided 95% lower bound of the SR is above 0, by the day-block bootstrap;
-   - **the kill:** it stops if the one-sided 90% upper bound of the same SR is below W. On 7.5 years it cannot bite at W ≤ 1 (07c §2.1);
-   - **the replication,** per member, against the published figure:
-     - **D4's replication object is the paper's own trade,** the daily London-morning short. The registered rule has no published size.
-       - The published gross SR is 0.69. Net of our costs, the figure is computed from §3's cost model on the paper's trade definition at registration.
-       - It stops if that figure lies above our one-sided 99% upper bound on the replication years.
-       - **Before registration:** the clock Donati and Jung's 02:00–11:00 is in must be read from the thesis (the second review flagged it unchecked).
-     - **MM's replication object is cell A's regression,** per screened market, pooled. Its published figure is the mean of the screened markets' βROD:
-       - ES 6.18;
-       - DAX 3.42;
-       - FTSE 4.28;
-       - Nikkei (SGX) 2.70;
-
-       all ×10⁻², from Baltussen et al.'s Table B1 Panel B. It stops if that mean lies above our pooled β's one-sided 99% upper bound.
-2. **The hold-out replication,** only if step 1 passed. It is the same test on 2007–2014.
+   - **The proof:**
+     - per trade, the member's net R less the mean gross R of its placebo trades (§6);
+     - summed on the daily unit by exit day, at the members' weights;
+     - it passes if the one-sided 95% lower bound of the SR is above 0.
+   - **The kill:** on the same statistic, it stops if the one-sided 90% upper bound is below W. On 7.5 years it cannot bite at W 0.8, even at VIF 1.29 (07c §2.1).
+   - **The replication,** per member, gross against gross. It stops if the published figure lies above our one-sided 99% upper bound on the in-sample replication years. It catches gross errors only: its power against a bench that finds half the effect is about 5% (07c §2.9).
+     - **D4:**
+       - the object depends on the operator's pick (§1);
+       - if D4 joins as the paper's own trade, the object is that trade's gross SR, 0.69 (Donati and Jung), on 2015–2018;
+       - **before registration,** the clock Donati and Jung's 02:00–11:00 is in must be read from the thesis.
+     - **MM:**
+       - the object is the mean of the screened markets' βROD (gross): ES 6.18, DAX 3.42, FTSE 4.28, Nikkei (SGX) 2.70, ×10⁻², Baltussen et al. Table B1 Panel B;
+       - it is tested against our pooled β on 2015-01-01 to 2020-04-30;
+       - its power is worked from the per-market t-statistics before registration.
+2. **The hold-out replication is not read.** Its power for D4 is about 9% (07c §2.9), under the 50% that leg 3 requires. So 2007–2014 stays clean for every later direction.
 3. **The forward paper test:**
    - at least 50 trading days;
    - it runs on until parity has covered a month-end, a rollover, a reopen fill and a Friday refusal;
@@ -122,10 +126,13 @@ As 07c §1. In short:
 4. **The challenge decision:** the operator's.
 5. **The funded check,** with even spending (07c §2.6).
 
-**W is 07c §2.5's.**
+**W is 0.8** (07c §2.5).
+
+**The bootstrap:** day blocks of 5 trading days across both members together, 10,000 resamples, seed 20261222. The same settings serve the proof, the kill, the VIF and the replication.
 
 **Reported, deciding nothing:**
-- each member's own proof-span SR, beside the portfolio's;
+- each member's own proof-span statistic, beside the portfolio's;
+- each member's absolute net SR on the proof span;
 - the VIF;
 - the effective number of members (R6.3);
 - the count of placebo fallbacks.
@@ -134,30 +141,40 @@ As 07c §1. In short:
 
 ## 6. The placebo, fixed (07c §2.2)
 
-**Per member, 1,000 series, seed 20261221 + the member's index (D4 = 1, MM = 2).**
+**Per member: 1,000 placebo trades for each real trade, seed 20261222 + the member's index (D4 = 1, MM = 2). No costs: the placebo measures the exposure's gross return only.**
 
 **D4:**
-- Each real trade keeps its side (short), its clock entry time, its holding time to its actual exit, its risk and its costs.
-- Its day is drawn uniformly from the same calendar month's trading days on which a short can be entered at that clock time under FTMO's clause and the session table.
-- Fallbacks: the next month, then the quarter.
+- Each placebo trade keeps the real trade's side (short) and its risk.
+- It replays the rule's exits on its own price path: the stop and target at the real trade's distances in R, and the time exit at 15:00 London on its own day.
+- Its entry time is drawn uniformly over the same calendar month's tradable times, not at the rule's clock slot.
+- **What it leaves in:** the London-morning timing and the failed-break trigger.
+- **What it removes:** gold's drift that month on a short of the same shape.
 
 **MM, per market:**
-- Each real trade keeps its side (the signal's sign), the window, its size and its costs.
-- Its day is drawn from the same month's trading days with that market's window open.
+- Each placebo trade keeps the real trade's side (the signal's sign), its size, and a 30-minute holding window.
+- Its start is drawn uniformly over the same month's tradable times for that market.
+- **What it leaves in:** the signal's sign at the last half-hour.
+- **What it removes:** the month's drift on the same side over 30 minutes.
 
-**The statistic:** each day's portfolio R, less that day's mean over the 1,000 placebo portfolios (each member's placebo at the member's weight).
+**Fallback,** if a month has too few tradable times: the quarter. The count is reported.
+
+**No expected premium is added back** for either member.
 
 ---
 
 ## 7. What was known about the proof years when this was written
 
 - **Gold's path:** it more than doubled between 2019 and 2026. The placebo takes that out of the proof.
-- **Round 1 (06b):** the five deployed rules on 2007–2014 and 2015–2026. Neither D4's direction nor MM's was run.
+- **The project's own Asian-range-break runs, before the audit** (`scripts/canonical/ROADMAP.md`, June–July 2026; found by the first review of 07c):
+  - the search ran `asian_range_break`, both directions, on gold over the pinned in-sample (2015 on);
+  - it deployed "AsianRangeBreak-Long 4h" with a daily-bias filter (the ARB pair).
+  - **D4's up-break fade takes its trigger from that primitive,** so that form of D4 was partly shaped by our own runs on its proof years (07c §2.3). The operator picks D4's form (§1).
+- **Round 1 (06b):** the five deployed rules, the ARB pair among them, on 2007–2014 and 2015–2026. MM's direction was not run.
 - **The cost screen of 16 December, and 08b:** desk arithmetic, no run.
 - **Li, Sakkas and Urquhart:** cash indices 2005–2017, before MM's proof years.
 - **No study of gold's London-morning pattern after 2018 was read,** and none of intraday index momentum after May 2020.
 
-So neither proof start moves (07c §2.3).
+So MM's proof start does not move. D4's follows from the operator's pick: from 2019 for the paper's own trade; the hold-out, outside P1, for the up-break fade.
 
 ---
 
@@ -165,11 +182,7 @@ So neither proof start moves (07c §2.3).
 
 - **This is one trial.** It spends D4's 2019–2026 and MM's 2020–2026 as proof, for both members.
 - **No member is later evaluated alone on those years.** Neither D4's cell B nor MM's cell B is run on them.
-- **The hold-out replication reads 2007–2014 for these two effects only after the proof passes.** Once read, it is no longer clean for any later in-house direction that shares a market and hours with them:
-  - gold's London morning, for D4;
-  - the four indices' last half-hour, for MM.
-
-  The ledger records that. For in-house directions elsewhere, 2007–2014 stays clean.
+- **The hold-out replication is not read** (§5), so 2007–2014 stays clean for every later direction, in-house ones on gold's London morning and on the four indices' last half-hour included.
 
 ---
 

@@ -2,7 +2,7 @@
  "generated_by": "review/scripts/07c-proof-legs.ts --w=0.8 --proof-years=7.5",
  "seed": 20261221,
  "w_used": 0.8,
- "w_mean_of_grid_thresholds": 0.47,
+ "w_mean_any_risk_unused": 0.47,
  "h_by_proof_years": {
   "6.2": 0.999,
   "7.5": 0.908,
@@ -205,11 +205,16 @@
    "0.6": 23.788,
    "0.8": 13.381
   },
-  "note": "a passing proof always has its 90% upper bound ≥ (z95+z90)/√T in SR; it clears W whenever T ≤ T*"
+  "t_star_years_by_w_at_vif_1_29": {
+   "1": 11.047,
+   "0.6": 30.687,
+   "0.8": 17.262
+  },
+  "note": "a passing proof always has its 90% upper bound ≥ (z95+z90)·√VIF/√T in SR; it clears W whenever T ≤ T* = VIF·((z95+z90)/W)²"
  },
  "h3_selected": {
   "bets_per_year": 120,
-  "w": 1,
+  "w": 0.8,
   "replication_rule": "stop if the published SR lies above our replication's one-sided 99% upper bound",
   "rows": [
    {
@@ -848,29 +853,64 @@
   "forward_months_floor": 2.299,
   "rows": [
    {
+    "vif": 1,
     "true_sr": 0,
-    "p_proof": 0.049,
+    "p_proof": 0.051,
+    "p_reach_decision": 0.042
+   },
+   {
+    "vif": 1,
+    "true_sr": 0.3,
+    "p_proof": 0.2,
+    "p_reach_decision": 0.172
+   },
+   {
+    "vif": 1,
+    "true_sr": 0.6,
+    "p_proof": 0.499,
+    "p_reach_decision": 0.442
+   },
+   {
+    "vif": 1,
+    "true_sr": 1,
+    "p_proof": 0.856,
+    "p_reach_decision": 0.782
+   },
+   {
+    "vif": 1,
+    "true_sr": 1.5,
+    "p_proof": 0.983,
+    "p_reach_decision": 0.926
+   },
+   {
+    "vif": 1.29,
+    "true_sr": 0,
+    "p_proof": 0.05,
     "p_reach_decision": 0.041
    },
    {
+    "vif": 1.29,
     "true_sr": 0.3,
-    "p_proof": 0.206,
-    "p_reach_decision": 0.176
+    "p_proof": 0.178,
+    "p_reach_decision": 0.153
    },
    {
+    "vif": 1.29,
     "true_sr": 0.6,
-    "p_proof": 0.495,
-    "p_reach_decision": 0.438
+    "p_proof": 0.417,
+    "p_reach_decision": 0.369
    },
    {
+    "vif": 1.29,
     "true_sr": 1,
-    "p_proof": 0.86,
-    "p_reach_decision": 0.786
+    "p_proof": 0.77,
+    "p_reach_decision": 0.705
    },
    {
+    "vif": 1.29,
     "true_sr": 1.5,
-    "p_proof": 0.984,
-    "p_reach_decision": 0.921
+    "p_proof": 0.966,
+    "p_reach_decision": 0.908
    }
   ]
  }

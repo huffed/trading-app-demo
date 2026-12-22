@@ -170,7 +170,8 @@ function killOnProof() {
     }
   }
   const tStar = Object.fromEntries([0.6, 0.8, 1.0].map((w) => [w, r3(((Z95 + Z90) / w) ** 2)]));
-  return { rows: out, t_star_years_by_w: tStar, note: "a passing proof always has its 90% upper bound ≥ (z95+z90)/√T in SR; it clears W whenever T ≤ T*" };
+  const tStarVif = Object.fromEntries([0.6, 0.8, 1.0].map((w) => [w, r3(1.29 * ((Z95 + Z90) / w) ** 2)]));
+  return { rows: out, t_star_years_by_w: tStar, t_star_years_by_w_at_vif_1_29: tStarVif, note: "a passing proof always has its 90% upper bound ≥ (z95+z90)·√VIF/√T in SR; it clears W whenever T ≤ T* = VIF·((z95+z90)/W)²" };
 }
 
 // ---------------------------------------------------------------- 2. H3: no edge, selected at t ≥ 2
@@ -182,9 +183,8 @@ interface H3Shape {
   rinInside: number;
   proof: number;
 }
-function h3Selected() {
+function h3Selected(w: number) {
   const bpy = 120;
-  const w = 1.0;
   const shapes: H3Shape[] = [
     { label: "D4/D11-like: authors 2001–2018; ours inside: hold-out 2007–2014, in-sample 2015–2018; proof 2019–Jul 2026", authorsOnly: 6, holdInside: 8, rinInside: 4, proof: 7.5 },
     { label: "MM-like: authors 1974–Apr 2020; ours inside: hold-out 2007–2014, in-sample 2015–Apr 2020; proof May 2020–Jul 2026", authorsOnly: 33, holdInside: 8, rinInside: 5.33, proof: 6.2 },
@@ -383,29 +383,33 @@ function fundedCheck(wLine: number) {
 }
 
 // ---------------------------------------------------------------- 6. the route table
+// 22 December, after the first review of 07c (its M1 and M5): the hold-out replication is not on the route (its power
+// against a half-size bench error is about 5–9%, so it is not read; 07c §1). The legs are drawn on the normal
+// approximation of the SR estimate, so that a VIF can be applied to the data as well as to the bound:
+// estimate ~ N(SR, VIF / years). The replication on 4 in-sample years is kept (published = true SR here).
 function routeTable(wLine: number, proofYears: number) {
   const dpy = 261;
+  const fwdYears = MIN_FORWARD_BETS / dpy;
   const out = [];
-  for (const sr of [0, 0.3, 0.6, 1.0, 1.5]) {
-    const sR = stage(4, sr, dpy);
-    const sP = stage(proofYears, sr, dpy);
-    const sH = stage(8, sr, dpy);
-    const sF = stage(MIN_FORWARD_BETS / dpy, sr, dpy);
-    const runs = 20000;
-    let reach = 0;
-    let proof = 0;
-    for (let r = 0; r < runs; r++) {
-      // replication: the published SR is taken as the true SR here (no selection, no decay)
-      if (srBound(sR(), dpy, Z99) < sr) continue;
-      const P = sP();
-      if (srBound(P, dpy, -Z95) <= 0) continue;
-      proof++;
-      if (srBound(P, dpy, Z90) < wLine) continue;
-      if (srBound(sH(), dpy, Z99) < sr) continue;
-      if (srBound(sF(), dpy, Z90) < wLine) continue;
-      reach++;
+  for (const vif of [1, 1.29]) {
+    for (const sr of [0, 0.3, 0.6, 1.0, 1.5]) {
+      const runs = 40000;
+      let reach = 0;
+      let proof = 0;
+      const seR = Math.sqrt(vif / 4);
+      const seP = Math.sqrt(vif / proofYears);
+      const seF = Math.sqrt(vif / fwdYears);
+      for (let r = 0; r < runs; r++) {
+        if (sr + seR * normal() + Z99 * seR < sr) continue;
+        const p = sr + seP * normal();
+        if (p - Z95 * seP <= 0) continue;
+        proof++;
+        if (p + Z90 * seP < wLine) continue;
+        if (sr + seF * normal() + Z90 * seF < wLine) continue;
+        reach++;
+      }
+      out.push({ vif, true_sr: sr, p_proof: r3(proof / runs), p_reach_decision: r3(reach / runs) });
     }
-    out.push({ true_sr: sr, p_proof: r3(proof / runs), p_reach_decision: r3(reach / runs) });
   }
   const forwardMonths = MIN_FORWARD_BETS / 21.75;
   return { proof_years: proofYears, w: wLine, forward_months_floor: r3(forwardMonths), rows: out };
@@ -431,10 +435,12 @@ const result = {
   generated_by: "review/scripts/07c-proof-legs.ts" + (W_ARG ? " " + W_ARG : "") + (PROOF_ARG ? " " + PROOF_ARG : ""),
   seed: SEED,
   w_used: W,
-  w_mean_of_grid_thresholds: wFromGrid,
+  // the mean over cells of W at any risk, account rolling included: not used, kept only for comparison (07c §2.5 uses the
+  // grid without account rolling, from 07c-fill.py)
+  w_mean_any_risk_unused: wFromGrid,
   h_by_proof_years: Object.fromEntries([6.2, 7.5, 17.5].map((t) => [t, r3((Z95 + Z80P) / Math.sqrt(t))])),
   kill_on_proof: killOnProof(),
-  h3_selected: h3Selected(),
+  h3_selected: h3Selected(W),
   proof_power: proofPower(),
   portfolio_span: portfolioSpan(),
   funded_check: fundedCheck(W),
