@@ -156,6 +156,11 @@ That is done:
 - They show the trial's login number and name, so **they do not go into this public repository.** They go to the protected store (B11) or the operator's own files.
 - The values the bench uses are transcribed into B4's specification, with each screenshot's sha-256 in its manifest.
 - Whether those few values may sit in a public file is the pin's question in small: 9.4.3 and 9.4.5 reach FTMO's content. My recommendation is that B4's specification also lives in the protected store, with only its hash public.
+- **Decided by the operator, 21 December:**
+  - a private repository of the operator's, created in January, holds B4's real values and every table derived from the platform;
+  - screenshots and exports stay in a folder of the operator's, each named by its sha-256;
+  - this public repository carries hashes only;
+  - dev-setup builds B4's loader to that.
 
 ### 1. The account
 
@@ -183,9 +188,17 @@ That is done:
 - minimal volume, maximal volume, volume step and volume limit;
 - swap type, swap long, swap short, and the 3-days swap weekday;
 - the margin rates, or the initial and maintenance margin;
-- the quote and trade sessions for each weekday.
+- the quote and trade sessions for each weekday;
+- *(added 21 December, from the review of F25 to F28):* the hedged margin row, and the account's margin mode, hedging or netting (from the account details or the Trade tab). F28's margin sum depends on both.
 
-**Which symbols,** under the names the platform gives them:
+**Which symbols,** under the names the platform gives them. *21 December: the operator fixes the full list by 8 January, from the portfolio's members. Today's draft:*
+- *gold; US500, GER40, JP225 (D4 and MM);*
+- *EURUSD (if Breedon and Ranaldo's legs are picked; its forex commission basis then also needs step 3's optional trade);*
+- *UK100 and FRA40 (only if the turn of the month is picked);*
+- *BTCUSD and ETHUSD, the Specification window only (08b §8.4 (f), a cost check).*
+
+*Silver and platinum leave the list: CAL is dropped and MM's commodity legs fail on cost (08b §8.4 (e)). The list of 17 December follows, for reference.*
+
 - **Tier 1, needed (the four drafts):**
   - gold, silver and platinum against the dollar;
   - US500, GER40, UK100 and JP225 (the `.cash` CFDs).
@@ -208,13 +221,124 @@ That is done:
   - how it is rounded.
 
   At about $3,700 an ounce, 1 lot is about $370,000 of notional, so 0.0014% is about $5.18 on each fill.
+- *(Added 21 December, from the review of F28):* while the trade is open, one screenshot of the Trade tab and the account's margin line, with the Market Watch bid and ask beside it. It shows on which side's price the margin is taken. At 1 lot, the difference between the two is about $2.
 - **Optional, the same way: EURUSD, 1.00 lot.** It settles the forex flat $5's basis (per side or per round turn). It is needed only if a forex direction is registered.
 - **Optional, the swap's unit and its time (F7).**
   - Hold 0.10 lot of gold long from Tuesday 16:30 New York to Thursday 17:30 New York.
   - Capture the Trade tab's Swap column just after each rollover, on Tuesday, Wednesday and Thursday at 17:10 New York (22:10 UK).
   - The three charges should read one night, three nights and one night, if Wednesday is the triple day.
 
-### 4. Market Watch readings: scaling OANDA's spread table to FTMO's
+### 4. FTMO's own history, exported by hand: first choice (rewritten 21 December)
+
+**The change** (the operator, 21 December, to evaluate before doing any of it). MT5's Symbols window (View → Symbols, Ctrl+U) has **Bars** and **Ticks** tabs. Each requests a symbol's history from the broker's server and exports it to a CSV file, by hand.
+
+**If FTMO's server gives tick history with bid and ask,** one export a symbol replaces most of the screenshot sessions below, and gives more than they could:
+- **the spread by half-hour of the week** (07 R2.1), from FTMO's own quotes rather than OANDA's scaled;
+- **the slippage around releases** (07 §13, F25), from FTMO's own ticks around each payrolls, CPI and Fed release the server holds, rather than OANDA's gold ticks of March to September 2026;
+- **the minutes around the daily break** (F23, F24): the last quote before it, the first after, and the spread in each minute;
+- **as far back as the server holds them,** which nobody knows yet.
+
+**My evaluation: worth doing, first.** Three things are unknown until the first export, and the plan is built to find them out at once:
+1. **Whether the trial's server holds tick history at all,** and how far back. Demo servers often hold weeks or months, not years.
+2. **Whether the Ticks tab carries both bid and ask.** From memory, MT5's tick export has the columns `<DATE> <TIME> <BID> <ASK> <LAST> <VOLUME> <FLAGS>`. Forex and CFD ticks fill bid and ask; `<LAST>` is empty.
+3. **What the Bars tab's `<SPREAD>` column holds.** From memory, MT5's bar export carries `<SPREAD>` per bar, in points: the bar's minimum spread, which is not its mean.
+   - If that is right, M1 bars give a long but lower-bound spread history.
+   - Ticks give the true spread.
+
+All three are from memory, unverified. The first file answers them (step 4.1).
+
+**One question comes before any of it:** whether FTMO's terms allow a hand export for private analysis (below, "The terms question"). If the operator asks FTMO's support, the export waits for the answer, and so do the screenshots, which the same clauses reach in small.
+
+#### 4.1 The first export: a test, one file
+
+- **Symbol:** gold (FTMO's name for XAU/USD).
+- **Ticks tab:** request one recent week, Monday to Friday. Export it.
+- **Bars tab:** M1, the same week. Export it.
+- **Then send me only these facts, typed, not the files:**
+  - the column header line of each file;
+  - the number of rows;
+  - the first and last timestamps;
+  - the earliest date the server offers on each tab (scroll the date picker back until it stops).
+
+  From those I say whether the plan below holds.
+
+#### 4.2 The exports
+
+**The symbols:** the list fixed by 8 January (§2). Today's draft, from the portfolio and its two proposed additions (08b §8.6):
+- gold;
+- US500, GER40, JP225;
+- EURUSD, if Breedon and Ranaldo's legs are picked;
+- UK100 and FRA40, only if the turn of the month is picked.
+
+**The ranges:**
+- **Ticks:** the most recent 12 months the server holds, or all of it if less. **One file a calendar month.**
+  - Twelve months holds about 12 payrolls, 12 CPI releases and 8 Fed decisions: enough for F25's rows by release type.
+  - A month of gold ticks may run to a few hundred megabytes. That is why the files are monthly.
+- **M1 bars:** everything the server holds, one file a calendar year.
+
+**The file names,** as exported, renamed to:
+- `ftmo_<SYMBOL>_ticks_<YYYY-MM>.csv`;
+- `ftmo_<SYMBOL>_M1_<YYYY>.csv`.
+
+The symbol is exactly as the platform shows it.
+
+**Where they go** (the operator, 21 December):
+- the files: the operator's own folder, each stored under its sha-256;
+- the derived tables and B4's real values: the operator's private repository, created in January;
+- **this public repository: the hashes only,** in a manifest (`review/inputs/ftmo-capture-2027-01.manifest.json`). It lists each file's original name, size, sha-256, first and last timestamp, and row count, and no prices.
+
+#### 4.3 How I check them
+
+A script in this repository, holding no data and reading only the operator's files where they are, prints per file:
+- **the header and column count,** and any malformed row;
+- **the first and last timestamps, and the server's offset from UTC.** The offset is found from the Sunday reopen and the daily break against their known UTC times (UTC+2 in winter, UTC+3 in summer).
+- **monotonic time:** the count of out-of-order or duplicate timestamps;
+- **bid ≤ ask:** the count of crossed or locked quotes;
+- **gaps:** minutes without a tick inside each session, by weekday;
+- **the spread's distribution by half-hour of the week** (median, 90th percentile, maximum).
+  - This, and every table derived from it, is FTMO's data, so it goes to the private repository, not here.
+  - Here only the check's pass or fail goes.
+- **The cross-check:** the median spread at each of a few screenshot times (4.4) against the ticks' spread at the same second. A difference beyond one tick, at more than a few of them, fails the export as a source.
+
+#### 4.4 The screenshot pairs: now the cross-check only
+
+- **Each reading:**
+  - MT5's Market Watch, with the Bid, Ask, Spread and Time columns, beside OANDA's practice quote list;
+  - three screenshots about 15 seconds apart.
+- **When:** 19 to 21 January 2027 stands. I check it against the calendars before you start.
+- **How many:** fewer than before. One day, at four of the eight times:
+  - 03:15 (the London open);
+  - 10:00 (the PM fix);
+  - 15:45 (US500's last half-hour);
+  - 18:10 (just after the reopen, usually the day's widest spread).
+
+  That is twelve screenshot pairs.
+- **If the export fails** (no tick history, no bid and ask, or the terms answer is no), the plan of 17 December below comes back whole: eight times, Tuesday to Thursday, about 72 pairs a symbol.
+
+#### The terms question: is a hand export for private analysis in doubt?
+
+**Yes,** on my notes of 16 December (above, "The website terms"). The terms are not fetched again.
+
+- **Not clause 9.4.6, as I read it.** That clause forbids "automated means to view, display or collect information" available through the Website, the Services or the Content. A hand export from the platform's own menu is the platform's own feature, used by hand, so it is not plainly automated means.
+  - It is arguable either way: the export tool collects in bulk.
+- **Clause 9.4.3 is the doubt.** It says no copies or back-ups of the Website, the Services or the Content, and clause 21 defines the Content to include data and information.
+  - A file of FTMO's ticks is a copy of Content.
+  - So, in small, is a screenshot of a Specification window, which the capture already plans.
+- **Clause 9.1 frames it.** The Content is FTMO's or its licensors', used under a limited, revocable licence for personal use of the Services.
+  - Private analysis of one's own trading may well be personal use.
+  - Keeping a copy of the price history for that use is the open point.
+- **9.4.5** (no distributing or reproducing) is met by keeping the files private. Nothing derived from them goes into this public repository but hashes.
+- **So my recommendation is to ask FTMO's support in writing before the capture,** covering both the export and the screenshots. Wording for the operator to adapt:
+
+  > "May I export, by hand, the bar and tick history that FTMO's MT5 server shows in the Symbols window for a few instruments (for example XAUUSD, US500, GER40), and keep it, together with screenshots of the Specification windows, privately for my own analysis of my own trading? It would not be shared with anyone or published. If not, which of these may I keep?"
+
+- **A breach of clause 9 ends every agreement (11.1), and clause 9 survives termination (13.3).** So asking costs a few days; not asking risks the account.
+
+#### Earlier plan (17 December), kept for reference
+
+The section below, "Market Watch readings", was the first choice until 21 December. It is now the fallback (4.4).
+
+#### Market Watch readings: scaling OANDA's spread table to FTMO's (the plan of 17 December, now the fallback)
 
 **The idea.** The bench's spread table is OANDA's (07 R2.1). Each FTMO reading is paired with OANDA's quote **at the same second**, and the scale factor is FTMO's spread ÷ OANDA's, per symbol and per window.
 - Pairing at the same second takes the market's own spread out of the ratio.
@@ -249,6 +373,7 @@ Take three screenshots about 15 seconds apart. If the OANDA screen cannot be had
 These verify 07a §1, which was read by fetch. None blocks the bench.
 - **FTMO's Trading Objectives page, the 2-Step tab:** the profit targets, the maximum daily loss (its Prague-midnight wording), the maximum loss and the minimum trading days. 07a's challenge simulation and the engine's halts rest on these.
 - **The account-specifications FAQ:** the server time and when swaps are charged. The capture's clock screenshot covers the offset.
+- *(Added 21 December):* **whether FTMO offers a swap-free account for the 2-Step Swing,** and what it charges in place of the swap: an administration fee per night, a wider spread, or a higher commission, and from which night. It bears on 08b §8.5's swap column.
 
 ---
 
