@@ -1,6 +1,6 @@
 # Project context — the long-form notes that used to be CLAUDE.md
 
-Moved here verbatim on 2026-10-30 (Phase C of the tooling mission) so that `CLAUDE.md` can stay short and nothing is lost. This file is **reference, not instruction**, and parts of it are stale: production cron runs on the VPS, not the operator's Mac (`docs/STACK.md` §4); `scripts/canonical/algo-search.ts` is superseded by `algo-search-2026-10.ts`; the Groq line was corrected in B8. Contradictions with the code are tracked in `docs/DEBT.md` D-16. For the current state read, in order: `CLAUDE.md`, `docs/DEV_SETUP.md`, `docs/STACK.md`, `docs/DEBT.md`, `docs/CODE_QUALITY.md`, `scripts/canonical/ROADMAP.md`.
+Moved here verbatim on 2026-10-30 (Phase C of the tooling mission) so that `CLAUDE.md` can stay short and nothing is lost. This file is **reference, not instruction**, and parts of it are stale: production cron runs on the VPS, not the operator's Mac (`docs/STACK.md` §4); `scripts/canonical/algo-search.ts` is superseded by `algo-search-2026-10.ts` (Phase E step D2 deleted both, VERDICT P7); the Groq line was corrected in B8. Contradictions with the code are tracked in `docs/DEBT.md` D-16. For the current state read, in order: `CLAUDE.md`, `docs/DEV_SETUP.md`, `docs/STACK.md`, `docs/DEBT.md`, `docs/CODE_QUALITY.md`, `scripts/canonical/ROADMAP.md`.
 
 ---
 
@@ -213,8 +213,8 @@ referenced below (`scripts/library-walk-forward.ts`, `scripts/sweep-algo-geometr
 are in `scripts/archive/2026-06-18/`.
 
 **For current pre-deploy validation:**
-- Layer A enumeration + per-candidate v2 criteria → `scripts/canonical/algo-search.ts MODE=full` + `src/lib/algo-search/criteria.ts` + `src/lib/algo-search/state.ts`
-- Layer B geometry sweep on per-candidate passers → `scripts/canonical/algo-search.ts MODE=layer-b BASE_NAMES=...`
+- Layer A enumeration + per-candidate v2 criteria → `scripts/canonical/algo-search.ts MODE=full` (deleted in Phase E step D2; do not run) + `src/lib/algo-search/criteria.ts` + `src/lib/algo-search/state.ts`
+- Layer B geometry sweep on per-candidate passers → `scripts/canonical/algo-search.ts MODE=layer-b BASE_NAMES=...` (deleted in Phase E step D2; do not run)
 - Phase F overfit gating (deflated Sharpe + PBO + purged k-fold CV) → **BUILT** in `src/lib/stats/` (deflated-sharpe / pbo / purged-kfold / bootstrap / multiple-comparisons). NOTE (E2.25.g): raise `BOOTSTRAP_ITERATIONS` ≥ 10k before re-arming any α/N Bonferroni gate — the old 2000 put the p-floor above α/308, making it unpassable-by-construction. Not currently in the deploy path (v4 gate displaced it; re-enters at any permanent-capital decision).
 - The ACTUAL deploy gate is **Deploy methodology v4** (operator bar + sibling-aware dollar-pool ML stress on pinned data) — see ROADMAP.md. The F.6/v3 acceptance packet was never stamped; its survivor is `status='draft'`.
 - Pre-registration in writing BEFORE any live trade → `scripts/canonical/preregistration.json` (currently `{}` — population + G.8 rewrite are the active E2.24.e work) + `scripts/canonical/validate-preregistration.ts`
