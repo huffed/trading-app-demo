@@ -1,0 +1,877 @@
+{
+ "generated_by": "review/scripts/07c-proof-legs.ts --w=0.8 --proof-years=7.5",
+ "seed": 20261221,
+ "w_used": 0.8,
+ "w_mean_of_grid_thresholds": 0.47,
+ "h_by_proof_years": {
+  "6.2": 0.999,
+  "7.5": 0.908,
+  "17.5": 0.594
+ },
+ "kill_on_proof": {
+  "rows": [
+   {
+    "proof_years": 6.2,
+    "w": 0.6,
+    "true_sr": 0.3,
+    "p_proof": 0.182,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 6.2,
+    "w": 0.6,
+    "true_sr": 0.6,
+    "p_proof": 0.453,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 6.2,
+    "w": 0.6,
+    "true_sr": 1,
+    "p_proof": 0.813,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 6.2,
+    "w": 0.8,
+    "true_sr": 0.3,
+    "p_proof": 0.18,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 6.2,
+    "w": 0.8,
+    "true_sr": 0.6,
+    "p_proof": 0.449,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 6.2,
+    "w": 0.8,
+    "true_sr": 1,
+    "p_proof": 0.811,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 6.2,
+    "w": 1,
+    "true_sr": 0.3,
+    "p_proof": 0.183,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 6.2,
+    "w": 1,
+    "true_sr": 0.6,
+    "p_proof": 0.448,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 6.2,
+    "w": 1,
+    "true_sr": 1,
+    "p_proof": 0.808,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 7.5,
+    "w": 0.6,
+    "true_sr": 0.3,
+    "p_proof": 0.207,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 7.5,
+    "w": 0.6,
+    "true_sr": 0.6,
+    "p_proof": 0.491,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 7.5,
+    "w": 0.6,
+    "true_sr": 1,
+    "p_proof": 0.868,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 7.5,
+    "w": 0.8,
+    "true_sr": 0.3,
+    "p_proof": 0.205,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 7.5,
+    "w": 0.8,
+    "true_sr": 0.6,
+    "p_proof": 0.484,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 7.5,
+    "w": 0.8,
+    "true_sr": 1,
+    "p_proof": 0.865,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 7.5,
+    "w": 1,
+    "true_sr": 0.3,
+    "p_proof": 0.204,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 7.5,
+    "w": 1,
+    "true_sr": 0.6,
+    "p_proof": 0.486,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 7.5,
+    "w": 1,
+    "true_sr": 1,
+    "p_proof": 0.87,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 17.5,
+    "w": 0.6,
+    "true_sr": 0.3,
+    "p_proof": 0.346,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 17.5,
+    "w": 0.6,
+    "true_sr": 0.6,
+    "p_proof": 0.802,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 17.5,
+    "w": 0.6,
+    "true_sr": 1,
+    "p_proof": 0.994,
+    "p_killed_given_proof": 0
+   },
+   {
+    "proof_years": 17.5,
+    "w": 0.8,
+    "true_sr": 0.3,
+    "p_proof": 0.345,
+    "p_killed_given_proof": 0.386
+   },
+   {
+    "proof_years": 17.5,
+    "w": 0.8,
+    "true_sr": 0.6,
+    "p_proof": 0.805,
+    "p_killed_given_proof": 0.155
+   },
+   {
+    "proof_years": 17.5,
+    "w": 0.8,
+    "true_sr": 1,
+    "p_proof": 0.995,
+    "p_killed_given_proof": 0.013
+   },
+   {
+    "proof_years": 17.5,
+    "w": 1,
+    "true_sr": 0.3,
+    "p_proof": 0.344,
+    "p_killed_given_proof": 0.846
+   },
+   {
+    "proof_years": 17.5,
+    "w": 1,
+    "true_sr": 0.6,
+    "p_proof": 0.801,
+    "p_killed_given_proof": 0.559
+   },
+   {
+    "proof_years": 17.5,
+    "w": 1,
+    "true_sr": 1,
+    "p_proof": 0.994,
+    "p_killed_given_proof": 0.095
+   }
+  ],
+  "t_star_years_by_w": {
+   "1": 8.564,
+   "0.6": 23.788,
+   "0.8": 13.381
+  },
+  "note": "a passing proof always has its 90% upper bound ≥ (z95+z90)/√T in SR; it clears W whenever T ≤ T*"
+ },
+ "h3_selected": {
+  "bets_per_year": 120,
+  "w": 1,
+  "replication_rule": "stop if the published SR lies above our replication's one-sided 99% upper bound",
+  "rows": [
+   {
+    "shape": "D4/D11-like: authors 2001–2018; ours inside: hold-out 2007–2014, in-sample 2015–2018; proof 2019–Jul 2026",
+    "runs": 400000,
+    "p_selected": 0.023,
+    "selected": 9081,
+    "old_design_p_holdout_proof_passes": 0.463,
+    "new_p_replication_in_sample_passes": 0.996,
+    "new_p_proof_passes": 0.049,
+    "new_p_proof_and_replication": 0.049,
+    "new_p_after_kill": 0.049,
+    "new_p_after_holdout_replication": 0.049,
+    "new_p_reach_decision": 0.037
+   },
+   {
+    "shape": "MM-like: authors 1974–Apr 2020; ours inside: hold-out 2007–2014, in-sample 2015–Apr 2020; proof May 2020–Jul 2026",
+    "runs": 400000,
+    "p_selected": 0.023,
+    "selected": 9229,
+    "old_design_p_holdout_proof_passes": 0.238,
+    "new_p_replication_in_sample_passes": 0.993,
+    "new_p_proof_passes": 0.05,
+    "new_p_proof_and_replication": 0.05,
+    "new_p_after_kill": 0.05,
+    "new_p_after_holdout_replication": 0.05,
+    "new_p_reach_decision": 0.039
+   }
+  ]
+ },
+ "proof_power": {
+  "rows": [
+   {
+    "bets_per_year": 120,
+    "proof_years": 6.2,
+    "vif": 1,
+    "true_sr": 0,
+    "p_pass_sim": 0.051,
+    "p_pass_analytic": 0.05
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 6.2,
+    "vif": 1,
+    "true_sr": 0.3,
+    "p_pass_sim": 0.179,
+    "p_pass_analytic": 0.185
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 6.2,
+    "vif": 1,
+    "true_sr": 0.6,
+    "p_pass_sim": 0.454,
+    "p_pass_analytic": 0.44
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 6.2,
+    "vif": 1,
+    "true_sr": 1,
+    "p_pass_sim": 0.808,
+    "p_pass_analytic": 0.801
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 6.2,
+    "vif": 1,
+    "true_sr": 1.5,
+    "p_pass_sim": 0.98,
+    "p_pass_analytic": 0.982
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 6.2,
+    "vif": 1.29,
+    "true_sr": 0,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.05
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 6.2,
+    "vif": 1.29,
+    "true_sr": 0.3,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.162
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 6.2,
+    "vif": 1.29,
+    "true_sr": 0.6,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.371
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 6.2,
+    "vif": 1.29,
+    "true_sr": 1,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.708
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 6.2,
+    "vif": 1.29,
+    "true_sr": 1.5,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.95
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 7.5,
+    "vif": 1,
+    "true_sr": 0,
+    "p_pass_sim": 0.049,
+    "p_pass_analytic": 0.05
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 7.5,
+    "vif": 1,
+    "true_sr": 0.3,
+    "p_pass_sim": 0.204,
+    "p_pass_analytic": 0.205
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 7.5,
+    "vif": 1,
+    "true_sr": 0.6,
+    "p_pass_sim": 0.486,
+    "p_pass_analytic": 0.499
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 7.5,
+    "vif": 1,
+    "true_sr": 1,
+    "p_pass_sim": 0.866,
+    "p_pass_analytic": 0.863
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 7.5,
+    "vif": 1,
+    "true_sr": 1.5,
+    "p_pass_sim": 0.993,
+    "p_pass_analytic": 0.993
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 7.5,
+    "vif": 1.29,
+    "true_sr": 0,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.05
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 7.5,
+    "vif": 1.29,
+    "true_sr": 0.3,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.178
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 7.5,
+    "vif": 1.29,
+    "true_sr": 0.6,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.421
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 7.5,
+    "vif": 1.29,
+    "true_sr": 1,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.778
+   },
+   {
+    "bets_per_year": 120,
+    "proof_years": 7.5,
+    "vif": 1.29,
+    "true_sr": 1.5,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.976
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 6.2,
+    "vif": 1,
+    "true_sr": 0,
+    "p_pass_sim": 0.045,
+    "p_pass_analytic": 0.05
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 6.2,
+    "vif": 1,
+    "true_sr": 0.3,
+    "p_pass_sim": 0.192,
+    "p_pass_analytic": 0.185
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 6.2,
+    "vif": 1,
+    "true_sr": 0.6,
+    "p_pass_sim": 0.446,
+    "p_pass_analytic": 0.44
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 6.2,
+    "vif": 1,
+    "true_sr": 1,
+    "p_pass_sim": 0.802,
+    "p_pass_analytic": 0.801
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 6.2,
+    "vif": 1,
+    "true_sr": 1.5,
+    "p_pass_sim": 0.982,
+    "p_pass_analytic": 0.982
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 6.2,
+    "vif": 1.29,
+    "true_sr": 0,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.05
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 6.2,
+    "vif": 1.29,
+    "true_sr": 0.3,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.162
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 6.2,
+    "vif": 1.29,
+    "true_sr": 0.6,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.371
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 6.2,
+    "vif": 1.29,
+    "true_sr": 1,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.708
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 6.2,
+    "vif": 1.29,
+    "true_sr": 1.5,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.95
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 7.5,
+    "vif": 1,
+    "true_sr": 0,
+    "p_pass_sim": 0.054,
+    "p_pass_analytic": 0.05
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 7.5,
+    "vif": 1,
+    "true_sr": 0.3,
+    "p_pass_sim": 0.196,
+    "p_pass_analytic": 0.205
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 7.5,
+    "vif": 1,
+    "true_sr": 0.6,
+    "p_pass_sim": 0.512,
+    "p_pass_analytic": 0.499
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 7.5,
+    "vif": 1,
+    "true_sr": 1,
+    "p_pass_sim": 0.868,
+    "p_pass_analytic": 0.863
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 7.5,
+    "vif": 1,
+    "true_sr": 1.5,
+    "p_pass_sim": 0.993,
+    "p_pass_analytic": 0.993
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 7.5,
+    "vif": 1.29,
+    "true_sr": 0,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.05
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 7.5,
+    "vif": 1.29,
+    "true_sr": 0.3,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.178
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 7.5,
+    "vif": 1.29,
+    "true_sr": 0.6,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.421
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 7.5,
+    "vif": 1.29,
+    "true_sr": 1,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.778
+   },
+   {
+    "bets_per_year": 261,
+    "proof_years": 7.5,
+    "vif": 1.29,
+    "true_sr": 1.5,
+    "p_pass_sim": null,
+    "p_pass_analytic": 0.976
+   }
+  ]
+ },
+ "portfolio_span": {
+  "note": "member 1 enters 1.33 years before member 2 (D4 from January 2019, MM from May 2020); 'scaled' runs member 1 alone at the portfolio's volatility",
+  "rows": [
+   {
+    "member1_sr": 0,
+    "member2_sr": 0,
+    "portfolio_sr_both": 0,
+    "p_pass_common_6_2y": 0.049,
+    "p_pass_staggered_7_5y": 0.052,
+    "p_pass_staggered_scaled_7_5y": 0.05
+   },
+   {
+    "member1_sr": 0.3,
+    "member2_sr": 0.3,
+    "portfolio_sr_both": 0.424,
+    "p_pass_common_6_2y": 0.269,
+    "p_pass_staggered_7_5y": 0.285,
+    "p_pass_staggered_scaled_7_5y": 0.282
+   },
+   {
+    "member1_sr": 0.6,
+    "member2_sr": 0.6,
+    "portfolio_sr_both": 0.849,
+    "p_pass_common_6_2y": 0.688,
+    "p_pass_staggered_7_5y": 0.73,
+    "p_pass_staggered_scaled_7_5y": 0.725
+   },
+   {
+    "member1_sr": 0.6,
+    "member2_sr": 0.3,
+    "portfolio_sr_both": 0.636,
+    "p_pass_common_6_2y": 0.492,
+    "p_pass_staggered_7_5y": 0.546,
+    "p_pass_staggered_scaled_7_5y": 0.548
+   },
+   {
+    "member1_sr": 0.3,
+    "member2_sr": 0.6,
+    "portfolio_sr_both": 0.636,
+    "p_pass_common_6_2y": 0.48,
+    "p_pass_staggered_7_5y": 0.492,
+    "p_pass_staggered_scaled_7_5y": 0.475
+   },
+   {
+    "member1_sr": 0.6,
+    "member2_sr": 0,
+    "portfolio_sr_both": 0.424,
+    "p_pass_common_6_2y": 0.283,
+    "p_pass_staggered_7_5y": 0.345,
+    "p_pass_staggered_scaled_7_5y": 0.353
+   },
+   {
+    "member1_sr": 0,
+    "member2_sr": 0.6,
+    "portfolio_sr_both": 0.424,
+    "p_pass_common_6_2y": 0.276,
+    "p_pass_staggered_7_5y": 0.261,
+    "p_pass_staggered_scaled_7_5y": 0.247
+   },
+   {
+    "member1_sr": 1,
+    "member2_sr": 1,
+    "portfolio_sr_both": 1.414,
+    "p_pass_common_6_2y": 0.969,
+    "p_pass_staggered_7_5y": 0.982,
+    "p_pass_staggered_scaled_7_5y": 0.98
+   }
+  ]
+ },
+ "funded_check": {
+  "looks_bets": [
+   50,
+   100,
+   200,
+   400,
+   800
+  ],
+  "z_halving": [
+   1.6448536,
+   1.959964,
+   2.2414027,
+   2.4977055,
+   2.7343672
+  ],
+  "z_even": 2.0537489,
+  "rows": [
+   {
+    "bets_per_year": 180,
+    "true_sr": 0,
+    "w": 0.8,
+    "p_stopped_by_look_halving": [
+     0.1,
+     0.151,
+     0.189,
+     0.225,
+     0.296
+    ],
+    "p_stopped_by_look_even": [
+     0.057,
+     0.098,
+     0.167,
+     0.272,
+     0.436
+    ]
+   },
+   {
+    "bets_per_year": 180,
+    "true_sr": 0.3,
+    "w": 0.8,
+    "p_stopped_by_look_halving": [
+     0.076,
+     0.11,
+     0.132,
+     0.147,
+     0.171
+    ],
+    "p_stopped_by_look_even": [
+     0.043,
+     0.069,
+     0.107,
+     0.161,
+     0.246
+    ]
+   },
+   {
+    "bets_per_year": 180,
+    "true_sr": 0.6,
+    "w": 0.8,
+    "p_stopped_by_look_halving": [
+     0.054,
+     0.076,
+     0.087,
+     0.094,
+     0.098
+    ],
+    "p_stopped_by_look_even": [
+     0.028,
+     0.043,
+     0.066,
+     0.092,
+     0.121
+    ]
+   },
+   {
+    "bets_per_year": 180,
+    "true_sr": 0.8,
+    "w": 0.8,
+    "p_stopped_by_look_halving": [
+     0.047,
+     0.064,
+     0.069,
+     0.073,
+     0.074
+    ],
+    "p_stopped_by_look_even": [
+     0.025,
+     0.036,
+     0.05,
+     0.064,
+     0.075
+    ]
+   },
+   {
+    "bets_per_year": 180,
+    "true_sr": 1.5,
+    "w": 0.8,
+    "p_stopped_by_look_halving": [
+     0.023,
+     0.025,
+     0.026,
+     0.026,
+     0.026
+    ],
+    "p_stopped_by_look_even": [
+     0.011,
+     0.015,
+     0.016,
+     0.016,
+     0.017
+    ]
+   },
+   {
+    "bets_per_year": 261,
+    "true_sr": 0,
+    "w": 0.8,
+    "p_stopped_by_look_halving": [
+     0.099,
+     0.13,
+     0.163,
+     0.188,
+     0.232
+    ],
+    "p_stopped_by_look_even": [
+     0.056,
+     0.097,
+     0.145,
+     0.224,
+     0.345
+    ]
+   },
+   {
+    "bets_per_year": 261,
+    "true_sr": 0.3,
+    "w": 0.8,
+    "p_stopped_by_look_halving": [
+     0.08,
+     0.102,
+     0.121,
+     0.132,
+     0.15
+    ],
+    "p_stopped_by_look_even": [
+     0.045,
+     0.074,
+     0.105,
+     0.15,
+     0.211
+    ]
+   },
+   {
+    "bets_per_year": 261,
+    "true_sr": 0.6,
+    "w": 0.8,
+    "p_stopped_by_look_halving": [
+     0.063,
+     0.079,
+     0.091,
+     0.095,
+     0.099
+    ],
+    "p_stopped_by_look_even": [
+     0.035,
+     0.056,
+     0.074,
+     0.095,
+     0.12
+    ]
+   },
+   {
+    "bets_per_year": 261,
+    "true_sr": 0.8,
+    "w": 0.8,
+    "p_stopped_by_look_halving": [
+     0.05,
+     0.062,
+     0.07,
+     0.073,
+     0.074
+    ],
+    "p_stopped_by_look_even": [
+     0.027,
+     0.042,
+     0.055,
+     0.069,
+     0.081
+    ]
+   },
+   {
+    "bets_per_year": 261,
+    "true_sr": 1.5,
+    "w": 0.8,
+    "p_stopped_by_look_halving": [
+     0.028,
+     0.033,
+     0.034,
+     0.034,
+     0.034
+    ],
+    "p_stopped_by_look_even": [
+     0.007,
+     0.014,
+     0.016,
+     0.018,
+     0.018
+    ]
+   }
+  ]
+ },
+ "route_table": {
+  "proof_years": 7.5,
+  "w": 0.8,
+  "forward_months_floor": 2.299,
+  "rows": [
+   {
+    "true_sr": 0,
+    "p_proof": 0.049,
+    "p_reach_decision": 0.041
+   },
+   {
+    "true_sr": 0.3,
+    "p_proof": 0.206,
+    "p_reach_decision": 0.176
+   },
+   {
+    "true_sr": 0.6,
+    "p_proof": 0.495,
+    "p_reach_decision": 0.438
+   },
+   {
+    "true_sr": 1,
+    "p_proof": 0.86,
+    "p_reach_decision": 0.786
+   },
+   {
+    "true_sr": 1.5,
+    "p_proof": 0.984,
+    "p_reach_decision": 0.921
+   }
+  ]
+ }
+}
