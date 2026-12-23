@@ -1,4 +1,7 @@
-**B7a's fixes from its second review are written, and their full `make check` is running.** When it ends, I verify them, grep them for FTMO figures, commit them and send B7a to its third review, the last the rules allow.
+**B7a's second-review fixes are committed as `10cdb71`**, and the full `make check` passed on them (197 files, 4838 passed, 32 expected fail). After the check I reworded one README line, so that it no longer names the New York close by its hour.
+- **The Medium:** stated in two new readings and DEBT D-82 and D-87, with tests that go through a chain of covering series and without one.
+- **The Lows:** fixed or given rows D-88 and D-89. A fill inside a closure and an unknown timeframe are now refused.
+- **Its third review, the last the rules allow, is running.** If it finds a Critical or High, I stop and ask.
 
 **B7b, the costs, is still being built.**
 
@@ -17,4 +20,4 @@ BLOCKED ON YOU
 7. Did Saturday's window run? `../qt-window`, where its session was to leave the ledger rows, does not exist.
 8. The guard refuses removing the five journal and validate files under a `[param]` folder: will you remove them yourself, so D3 can delete the rest of both features?
 
-Next action: yours, questions 6, 7 and 8. Mine meanwhile: B7a's check ends, then its third review; B7b is built.
+Next action: yours, questions 6, 7 and 8. Mine meanwhile: B7a's third review; B7b is built.
