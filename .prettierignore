@@ -16,5 +16,8 @@ scripts/canonical/data
 scripts/canonical/e2-results
 scripts/canonical/bo-results
 scripts/python/.venv
+# The bench's pins are hashed byte for byte and its quality reports compared byte for byte (src/bench/pins/README.md)
+data/pins
+data/quality
 # Prose is not prettier-formatted (tables)
 *.md

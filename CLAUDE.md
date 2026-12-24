@@ -33,8 +33,8 @@ pnpm only. Node is pinned by `.nvmrc`. `pnpm build` and `make check` before ever
 ## Git
 
 - `dev` is the integration branch and what the VPS deploys; protected by the `protect-dev` ruleset (PR required, three CI checks and `live-path fence`, linear history). `main` is sorted out in Phase D.
-- **One concern per PR against `dev`, squash-merged.** Several independent PRs may be open at once. Never stack PRs: a dependent change waits for its base to merge, then rebases (`docs/decisions/0002`).
-- Branch names `tooling/…`, `feat/…`, `fix/…`. PRs under ~500 lines. Every PR updates the docs it affects (`docs/DEV_SETUP.md` for tooling, `docs/DEBT.md` for debt it adds or removes, `docs/decisions/` for a choice).
+- **One concern per PR against `dev`, squash-merged.** Several independent PRs may be open at once. Never stack PRs: a dependent change waits for its base to merge, then rebases (`docs/decisions/0002`). The bench's integration branch `feat/bench` alone reaches `dev` in operator-approved milestones instead (`docs/decisions/0018`).
+- Branch names `tooling/…`, `feat/…`, `fix/…`. PRs under ~500 lines (the bench's milestone PRs excepted, `docs/decisions/0018`). Every PR updates the docs it affects (`docs/DEV_SETUP.md` for tooling, `docs/DEBT.md` for debt it adds or removes, `docs/decisions/` for a choice).
 
 ## Working here as Claude
 
@@ -52,7 +52,7 @@ Decision 0013 holds these rules in full; the operator can only answer what they 
 - **A turn ends** with READY TO MERGE, then BLOCKED ON YOU, each only when it has items, then, when the session's own work is outstanding, a last `Next action:` line naming the next action and who starts it. Work carried on meanwhile is said and started above them; work longer than a few minutes runs in background agents.
 - **The queue:** the operator's order stands; the session's own findings go to the end as proposals.
 - **Claims** about how a tool behaves say what was run to check them.
-- **Merges** happen only on "merge the queue", for PRs listed as review-clean and green, each at its listed head (`gh pr merge <n> --squash --match-head-commit <sha>`); one behind `dev` is first rebased with `gh pr update-branch <n> --rebase`, then merged at the new head once green; one whose rebase conflicts leaves the list until it is resolved.
+- **Merges** happen only on "merge the queue", for PRs listed as review-clean and green, each at its listed head (`gh pr merge <n> --squash --match-head-commit <sha>`); one behind `dev` is first rebased with `gh pr update-branch <n> --rebase` (a milestone PR from `feat/bench`: `dev` is merged into the branch locally instead, decision 0018), then merged at the new head once green; one whose rebase conflicts leaves the list until it is resolved.
 - **Reviews:** a docs PR with no runnable command gets one, and one more after a Critical or High is fixed; code, tooling, runbooks and plans with host commands get at most three, ending at one with no Critical or High, else the session stops and asks the operator; Mediums and Lows are fixed or go to `docs/DEBT.md`. A later edit, or a rebase that needed a conflict resolved, gets one review of that diff, unless the conflict is confined to `docs/DEBT.md` rows with both sides' rows kept whole, which needs no review and which the PR says so.
 - **Being visible:** sessions start with `caffeinate -is claude`; one frozen hook pushes waits and BLOCKED ON YOU turns to the phone (`docs/DEV_SETUP.md` §16). The session does not look into a failed push, and writes a BLOCKED ON YOU section again when the operator says it could not be read.
 - **Push files and merges:** no session reads `~/.config/quanttrader/`, and `gh pr merge` prompts (D-42, D-43).
